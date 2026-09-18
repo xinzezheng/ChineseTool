@@ -1,0 +1,6 @@
+{
+  "name": "学习工具箱",
+  "description": "集文言文研习、历史时间轴与课堂声贝检测于一体的综合古典学习工具箱。",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
