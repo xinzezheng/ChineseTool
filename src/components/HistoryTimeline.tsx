@@ -4,6 +4,8 @@ import {
   Search,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
+  ChevronDown,
   Globe2,
   Landmark,
   Clock,
@@ -21,7 +23,6 @@ import {
   Sparkles,
   Lightbulb,
   X,
-  ChevronDown,
   Layers,
   SlidersHorizontal,
   GitBranch,
@@ -43,20 +44,69 @@ interface HistoryTimelineProps {
   onBack: () => void;
 }
 
+// 维度三分类定义
+export interface DimensionCategory {
+  id: 'background' | 'subject' | 'impact';
+  title: string;
+  badge: string;
+  desc: string;
+  headerColor: string;
+  badgeClass: string;
+  borderClass: string;
+  bgClass: string;
+  itemKeys: string[];
+}
+
+export const DIMENSION_CATEGORIES: DimensionCategory[] = [
+  {
+    id: 'background',
+    title: '一、背景要素',
+    badge: '包含：时间 · 地点 · 人物',
+    desc: '构成历史事件发生的时空坐标与核心参与人物',
+    headerColor: 'text-[#8C2E22]',
+    badgeClass: 'bg-[#FAF1F0] text-[#8C2E22] border-[#ECCDC7]',
+    borderClass: 'border-[#EADCC8]',
+    bgClass: 'bg-[#FCFAF7]',
+    itemKeys: ['time', 'location', 'figures'],
+  },
+  {
+    id: 'subject',
+    title: '二、主体过程',
+    badge: '包含：背景 · 原因 · 经过 · 结果',
+    desc: '还原历史事件从起因渊源、发生过程到最终结果的脉络全貌',
+    headerColor: 'text-[#B45309]',
+    badgeClass: 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]',
+    borderClass: 'border-[#EBDBC6]',
+    bgClass: 'bg-[#FAF6F0]',
+    itemKeys: ['background', 'cause', 'process', 'result'],
+  },
+  {
+    id: 'impact',
+    title: '三、影响评价',
+    badge: '包含：影响 · 性质 · 地位 · 作用',
+    desc: '深度提炼历史事件的性质定性、历史地位、深远作用与启示',
+    headerColor: 'text-[#2B4C7E]',
+    badgeClass: 'bg-[#EFF5FC] text-[#1E3A8A] border-[#BFDBFE]',
+    borderClass: 'border-[#D9E6F5]',
+    bgClass: 'bg-[#F4F8FC]',
+    itemKeys: ['impact', 'nature', 'status', 'action', 'insight'],
+  },
+];
+
 // 维度配置列表
 const DIMENSION_CONFIG = [
-  { key: 'time', label: '时间', icon: Clock, color: 'text-[#8C2E22] bg-[#FAF1F0] border-[#ECCDC7]' },
-  { key: 'location', label: '地点', icon: MapPin, color: 'text-[#2B4C7E] bg-[#EFF5FC] border-[#D0E2F7]' },
-  { key: 'figures', label: '人物', icon: Users, color: 'text-[#5B4636] bg-[#F5EFE6] border-[#DFD3C3]' },
-  { key: 'background', label: '背景', icon: Compass, color: 'text-[#475569] bg-[#F1F5F9] border-[#CBD5E1]' },
-  { key: 'cause', label: '原因', icon: HelpCircle, color: 'text-[#B45309] bg-[#FEF3C7] border-[#FDE68A]' },
-  { key: 'process', label: '经过', icon: Milestone, color: 'text-[#047857] bg-[#ECFDF5] border-[#A7F3D0]' },
-  { key: 'result', label: '结果', icon: CheckCircle2, color: 'text-[#0369A1] bg-[#E0F2FE] border-[#BAE6FD]' },
-  { key: 'impact', label: '影响', icon: Flame, color: 'text-[#BE123C] bg-[#FFE4E6] border-[#FECDD3]' },
-  { key: 'nature', label: '性质', icon: Tag, color: 'text-[#6D28D9] bg-[#F5F3FF] border-[#DDD6FE]' },
-  { key: 'status', label: '地位', icon: Award, color: 'text-[#B91C1C] bg-[#FEF2F2] border-[#FECACA]' },
-  { key: 'action', label: '作用', icon: Sparkles, color: 'text-[#1D4ED8] bg-[#EFF6FF] border-[#BFDBFE]' },
-  { key: 'insight', label: '认识/启示', icon: Lightbulb, color: 'text-[#A16207] bg-[#FEFCE8] border-[#FEF08A]' },
+  { key: 'time', label: '时间', icon: Clock, category: 'background', color: 'text-[#8C2E22] bg-[#FAF1F0] border-[#ECCDC7]' },
+  { key: 'location', label: '地点', icon: MapPin, category: 'background', color: 'text-[#2B4C7E] bg-[#EFF5FC] border-[#D0E2F7]' },
+  { key: 'figures', label: '人物', icon: Users, category: 'background', color: 'text-[#5B4636] bg-[#F5EFE6] border-[#DFD3C3]' },
+  { key: 'background', label: '背景', icon: Compass, category: 'subject', color: 'text-[#475569] bg-[#F1F5F9] border-[#CBD5E1]' },
+  { key: 'cause', label: '原因', icon: HelpCircle, category: 'subject', color: 'text-[#B45309] bg-[#FEF3C7] border-[#FDE68A]' },
+  { key: 'process', label: '经过', icon: Milestone, category: 'subject', color: 'text-[#047857] bg-[#ECFDF5] border-[#A7F3D0]' },
+  { key: 'result', label: '结果', icon: CheckCircle2, category: 'subject', color: 'text-[#0369A1] bg-[#E0F2FE] border-[#BAE6FD]' },
+  { key: 'impact', label: '影响', icon: Flame, category: 'impact', color: 'text-[#BE123C] bg-[#FFE4E6] border-[#FECDD3]' },
+  { key: 'nature', label: '性质', icon: Tag, category: 'impact', color: 'text-[#6D28D9] bg-[#F5F3FF] border-[#DDD6FE]' },
+  { key: 'status', label: '地位', icon: Award, category: 'impact', color: 'text-[#B91C1C] bg-[#FEF2F2] border-[#FECACA]' },
+  { key: 'action', label: '作用', icon: Sparkles, category: 'impact', color: 'text-[#1D4ED8] bg-[#EFF6FF] border-[#BFDBFE]' },
+  { key: 'insight', label: '认识/启示', icon: Lightbulb, category: 'impact', color: 'text-[#A16207] bg-[#FEFCE8] border-[#FEF08A]' },
 ] as const;
 
 export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
@@ -130,10 +180,10 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
     return currentEvents.find((e) => e.id === selectedEventId) || null;
   }, [selectedEventId, currentEvents]);
 
-  // 获取当前选中事件的前因后果相关史事
+  // 获取当前选中事件的前因后果相关史事（传入 details 作为兜底，100% 完整补齐）
   const causalityData: CausalityQueryResult = useMemo(() => {
     if (!selectedEvent) return { causes: [], effects: [] };
-    return getEventCausality(selectedEvent.title);
+    return getEventCausality(selectedEvent.title, selectedEvent.details);
   }, [selectedEvent]);
 
   // 当切换事件时，清空当前激活的维度与弹窗状态
@@ -237,7 +287,7 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
     return () => el.removeEventListener('scroll', onScroll);
   }, [updateScrollState, timelineGroups]);
 
-  // 鼠标拖拽横向与纵向自由滚动
+  // 鼠标与触控拖拽横向与纵向自由滚动
   const handleMouseDown = (e: React.MouseEvent) => {
     if (!scrollContainerRef.current) return;
     const target = e.target as HTMLElement;
@@ -265,7 +315,36 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
     isDraggingRef.current = false;
   };
 
-  // 滚轮平滑滚动
+  // 手机移动端触屏上下左右滑动支持
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (!scrollContainerRef.current) return;
+    const target = e.target as HTMLElement;
+    if (target.closest('button') || target.closest('input')) return;
+
+    const touch = e.touches[0];
+    isDraggingRef.current = true;
+    startXRef.current = touch.pageX - scrollContainerRef.current.offsetLeft;
+    startYRef.current = touch.pageY - scrollContainerRef.current.offsetTop;
+    scrollLeftRef.current = scrollContainerRef.current.scrollLeft;
+    scrollTopRef.current = scrollContainerRef.current.scrollTop;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!isDraggingRef.current || !scrollContainerRef.current) return;
+    const touch = e.touches[0];
+    const x = touch.pageX - scrollContainerRef.current.offsetLeft;
+    const y = touch.pageY - scrollContainerRef.current.offsetTop;
+    const walkX = (x - startXRef.current) * 1.3;
+    const walkY = (y - startYRef.current) * 1.3;
+    scrollContainerRef.current.scrollLeft = scrollLeftRef.current - walkX;
+    scrollContainerRef.current.scrollTop = scrollTopRef.current - walkY;
+  };
+
+  const handleTouchEnd = () => {
+    isDraggingRef.current = false;
+  };
+
+  // 滚轮平滑滚动（支持纵向和横向双向平滑滑动）
   const handleWheel = (e: React.WheelEvent) => {
     if (scrollContainerRef.current) {
       if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
@@ -282,10 +361,26 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
     }
   };
 
-  // 左右控制箭头平滑滚动
+  // 左右与上下控制箭头平滑滚动
   const scrollByAmount = (amount: number) => {
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollBy({ left: amount, behavior: 'smooth' });
+    }
+  };
+
+  const scrollVerticalByAmount = (amount: number) => {
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollBy({ top: amount, behavior: 'smooth' });
+    }
+  };
+
+  const scrollToVerticalPosition = (position: 'top' | 'bottom') => {
+    if (scrollContainerRef.current) {
+      if (position === 'top') {
+        scrollContainerRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        scrollContainerRef.current.scrollTo({ top: scrollContainerRef.current.scrollHeight, behavior: 'smooth' });
+      }
     }
   };
 
@@ -341,6 +436,55 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
       scrollToEvent(searchResults[0]);
     }
   };
+
+  // 当前选中的考点分类标签：'all' | 'background' | 'subject' | 'impact'
+  const [activeCategoryTab, setActiveCategoryTab] = useState<'all' | 'background' | 'subject' | 'impact'>('all');
+
+  // 将考点要素精准规整为三大类别：一、背景（时间·地点·人物）、二、主体（背景·原因·经过·结果）、三、影响（影响·性质·地位·作用·启示）
+  // 严格执行去重逻辑：如果10类要素中有内容相同的，只保留第一个，彻底消除重复显示
+  const categorizedDimensions = useMemo(() => {
+    if (!selectedEvent) return [];
+    const details = selectedEvent.details;
+    const seenContentSet = new Set<string>();
+
+    return DIMENSION_CATEGORIES.map((cat) => {
+      const catItems = cat.itemKeys
+        .map((key) => {
+          const config = DIMENSION_CONFIG.find((d) => d.key === key);
+          if (!config) return null;
+          let content = '';
+          if (details && (details as any)[key]) {
+            content = (details as any)[key];
+          } else {
+            if (key === 'time') content = selectedEvent.date;
+            if (key === 'background' && selectedEvent.era) content = `所属时期：${selectedEvent.era}`;
+          }
+
+          const trimmed = content.trim();
+          if (!trimmed) return null;
+
+          // 标准化去标点空白进行内容去重比对
+          const normalizedContent = trimmed.replace(/[\s\p{P}]/gu, '');
+          if (seenContentSet.has(normalizedContent)) {
+            return null; // 去重：若此前分类或维度已展示过完全相同的内容，直接过滤
+          }
+          seenContentSet.add(normalizedContent);
+
+          return {
+            ...config,
+            content: trimmed,
+            hasContent: true,
+          };
+        })
+        .filter((item): item is NonNullable<typeof item> => item !== null && item.hasContent);
+
+      return {
+        ...cat,
+        items: catItems,
+        hasContent: catItems.length > 0,
+      };
+    }).filter((cat) => cat.hasContent);
+  }, [selectedEvent]);
 
   // 获取当前选中事件的可用维度列表
   const availableDimensions = useMemo(() => {
@@ -525,10 +669,13 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
           onMouseMove={handleMouseMove}
           onMouseUp={handleMouseUpOrLeave}
           onMouseLeave={handleMouseUpOrLeave}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
           onWheel={handleWheel}
-          className="flex-1 overflow-x-auto overflow-y-auto select-none cursor-grab active:cursor-grabbing classical-scroll-x classical-scroll-y relative flex flex-col justify-end"
+          className="flex-1 overflow-x-auto overflow-y-auto select-none cursor-grab active:cursor-grabbing classical-scroll-x classical-scroll-y relative flex flex-col"
         >
-          <div className="min-w-max min-h-full flex flex-col justify-end relative px-10 sm:px-20 pb-6 pt-10">
+          <div className="min-w-max min-h-full flex flex-col justify-end mt-auto relative px-10 sm:px-20 pb-6 pt-10">
             
             {/* 上半部分：分层排布（常规事件柱 + 跨度分级显示：国内大括号/国外右侧虚线） */}
             <div
@@ -779,32 +926,32 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
                                 {/* 起止方格与跨度显示 */}
                                 {event.isOverCentury ? (
                                   <div className="mt-2 pt-1.5 border-t border-[#E8DEC8] flex flex-col gap-1 text-xs font-sans">
-                                    <div className="flex items-center justify-between gap-1.5">
+                                    <div className="flex items-center justify-between gap-1 flex-wrap">
                                       {/* 起始方格 */}
-                                      <div className="flex items-center gap-1 px-2 py-0.5 rounded bg-[#FAF3E8] border border-[#E0D0BD] text-[#8C2E22] font-bold shrink-0 whitespace-nowrap">
-                                        <span className="text-[10px] text-[#A65B32] font-serif">起:</span>
-                                        <span>{event.startDateStr || event.yearDisplay}</span>
+                                      <div className="flex items-center gap-1 px-2 py-0.5 rounded bg-[#FAF3E8] border border-[#E0D0BD] text-[#8C2E22] font-bold text-[11px] sm:text-xs min-w-0 max-w-full">
+                                        <span className="text-[10px] text-[#A65B32] font-serif shrink-0">起:</span>
+                                        <span className="truncate">{event.startDateStr || event.yearDisplay}</span>
                                       </div>
 
                                       {/* 跨度渐变连线 */}
-                                      <div className="flex-1 flex items-center justify-center relative px-1">
+                                      <div className="hidden min-[360px]:flex flex-1 items-center justify-center relative px-1 min-w-[10px]">
                                         <div className="w-full h-0.5 bg-gradient-to-r from-[#A33526]/40 via-[#8A5A2B]/40 to-[#2B4C7E]/40 rounded-full" />
                                       </div>
 
                                       {/* 终止方格 */}
-                                      <div className="flex items-center gap-1 px-2 py-0.5 rounded bg-[#EFF5FC] border border-[#CBDDF5] text-[#2B4C7E] font-bold shrink-0 whitespace-nowrap">
-                                        <span className="text-[10px] text-[#4A72A8] font-serif">止:</span>
-                                        <span>{event.endDateStr || '—'}</span>
+                                      <div className="flex items-center gap-1 px-2 py-0.5 rounded bg-[#EFF5FC] border border-[#CBDDF5] text-[#2B4C7E] font-bold text-[11px] sm:text-xs min-w-0 max-w-full">
+                                        <span className="text-[10px] text-[#4A72A8] font-serif shrink-0">止:</span>
+                                        <span className="truncate">{event.endDateStr || '—'}</span>
                                       </div>
                                     </div>
 
                                     {/* 跨度时间备注胶囊 */}
-                                    <div className="flex items-center justify-between gap-1 mt-0.5">
-                                      <span className="px-2 py-0.5 text-[10px] bg-[#FAF3E8] text-[#8C5D30] font-bold border border-[#E0D0BD] rounded-md shadow-2xs whitespace-nowrap">
+                                    <div className="flex items-center justify-between gap-1 mt-0.5 flex-wrap">
+                                      <span className="px-2 py-0.5 text-[10px] sm:text-xs bg-[#FAF3E8] text-[#8C5D30] font-bold border border-[#E0D0BD] rounded-md shadow-2xs whitespace-nowrap">
                                         跨度约 {Math.round(event.spanYears)} 年
                                       </span>
                                       {event.durationNote && (
-                                        <span className="text-[10px] text-[#7A6B5D] truncate font-serif" title={event.durationNote}>
+                                        <span className="text-[10px] sm:text-xs text-[#7A6B5D] truncate font-serif" title={event.durationNote}>
                                           {event.durationNote}
                                         </span>
                                       )}
@@ -812,24 +959,24 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
                                   </div>
                                 ) : event.showStartEndBracket && event.startDateStr && event.endDateStr ? (
                                   <div className="mt-2 pt-1.5 border-t border-[#E8DEC8] flex flex-col gap-1 text-xs font-sans">
-                                    <div className="flex items-center justify-between gap-2">
-                                      <div className="flex items-center gap-1 px-2 py-0.5 rounded bg-[#FAF3E8] border border-[#E0D0BD] text-[#8C2E22] font-bold shrink-0 whitespace-nowrap">
-                                        <span className="text-[10px] text-[#A65B32] font-serif">起:</span>
-                                        <span>{event.startDateStr}</span>
+                                    <div className="flex items-center justify-between gap-1 flex-wrap">
+                                      <div className="flex items-center gap-1 px-2 py-0.5 rounded bg-[#FAF3E8] border border-[#E0D0BD] text-[#8C2E22] font-bold text-[11px] sm:text-xs min-w-0 max-w-full">
+                                        <span className="text-[10px] text-[#A65B32] font-serif shrink-0">起:</span>
+                                        <span className="truncate">{event.startDateStr}</span>
                                       </div>
 
-                                      <div className="flex-1 flex items-center justify-center relative px-2">
+                                      <div className="hidden min-[360px]:flex flex-1 items-center justify-center relative px-1 min-w-[10px]">
                                         <div className="w-full h-0.5 bg-gradient-to-r from-[#A33526]/40 via-[#8A5A2B]/40 to-[#2B4C7E]/40 rounded-full" />
                                       </div>
 
-                                      <div className="flex items-center gap-1 px-2 py-0.5 rounded bg-[#EFF5FC] border border-[#CBDDF5] text-[#2B4C7E] font-bold shrink-0 whitespace-nowrap">
-                                        <span className="text-[10px] text-[#4A72A8] font-serif">止:</span>
-                                        <span>{event.endDateStr}</span>
+                                      <div className="flex items-center gap-1 px-2 py-0.5 rounded bg-[#EFF5FC] border border-[#CBDDF5] text-[#2B4C7E] font-bold text-[11px] sm:text-xs min-w-0 max-w-full">
+                                        <span className="text-[10px] text-[#4A72A8] font-serif shrink-0">止:</span>
+                                        <span className="truncate">{event.endDateStr}</span>
                                       </div>
                                     </div>
                                     {event.spanYears >= 1 && (
                                       <div className="flex items-center justify-end">
-                                        <span className="text-[10px] text-[#8C5D30] font-sans font-medium">
+                                        <span className="text-[10px] sm:text-xs text-[#8C5D30] font-sans font-medium">
                                           历时约 {Math.round(event.spanYears)} 年
                                         </span>
                                       </div>
@@ -955,6 +1102,44 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
         >
           <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2]" />
         </button>
+        {/* 垂直上下滑动悬浮辅助导航条（支持用户在密集/横屏高度不足时随时一键滑动至高位事件或主轴） */}
+        <div className="absolute right-3 sm:right-6 bottom-5 flex flex-col items-center gap-1.5 z-30 bg-white/90 backdrop-blur-xs p-1 rounded-xl shadow-lg border border-[#DDD2C2]">
+          <button
+            type="button"
+            onClick={() => scrollToVerticalPosition('top')}
+            className="w-8 h-8 rounded-lg bg-[#FAF5EE] hover:bg-[#8C2E22] text-[#6B5A49] hover:text-white flex items-center justify-center transition-all cursor-pointer shadow-2xs group"
+            title="一键滑至顶部（查看最高层级事件）"
+          >
+            <ChevronUp className="w-4 h-4 stroke-[2.5]" />
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollVerticalByAmount(-220)}
+            className="w-8 h-8 rounded-lg bg-[#FAF5EE] hover:bg-[#8C2E22] text-[#6B5A49] hover:text-white flex items-center justify-center transition-all cursor-pointer shadow-2xs"
+            title="向上微移"
+          >
+            <span className="text-[11px] font-bold">▲</span>
+          </button>
+          <span className="text-[9px] font-classical font-bold text-[#8C2E22] select-none py-0.5">
+            上下
+          </span>
+          <button
+            type="button"
+            onClick={() => scrollVerticalByAmount(220)}
+            className="w-8 h-8 rounded-lg bg-[#FAF5EE] hover:bg-[#8C2E22] text-[#6B5A49] hover:text-white flex items-center justify-center transition-all cursor-pointer shadow-2xs"
+            title="向下微移"
+          >
+            <span className="text-[11px] font-bold">▼</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollToVerticalPosition('bottom')}
+            className="w-8 h-8 rounded-lg bg-[#FAF5EE] hover:bg-[#8C2E22] text-[#6B5A49] hover:text-white flex items-center justify-center transition-all cursor-pointer shadow-2xs"
+            title="一键滑至底部时间轴"
+          >
+            <ChevronDown className="w-4 h-4 stroke-[2.5]" />
+          </button>
+        </div>
       </div>
 
       {/* 独立时空漫游进度条 */}
@@ -996,7 +1181,7 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
           </div>
         </div>
 
-        {/* 快捷步进控制按钮组 */}
+        {/* 快捷步进控制按钮组（含横向与纵向快速滑动） */}
         <div className="flex items-center gap-0.5 sm:gap-1 shrink-0 text-xs font-sans text-[#5A4F42]">
           <button
             type="button"
@@ -1030,67 +1215,63 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
           >
             末端 ⏭
           </button>
+          <div className="h-3.5 w-px bg-[#D5C7B4] mx-0.5 hidden sm:block" />
+          <button
+            type="button"
+            onClick={() => scrollToVerticalPosition('top')}
+            className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-1 rounded bg-[#E8E2D5] hover:bg-[#DCD4C4] text-[#8C2E22] transition-colors cursor-pointer text-[10px] font-medium whitespace-nowrap"
+            title="滑至顶层事件"
+          >
+            <ChevronUp className="w-3 h-3" />
+            <span>置顶</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollToVerticalPosition('bottom')}
+            className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-1 rounded bg-[#E8E2D5] hover:bg-[#DCD4C4] text-[#8C2E22] transition-colors cursor-pointer text-[10px] font-medium whitespace-nowrap"
+            title="滑至轴心基线"
+          >
+            <ChevronDown className="w-3 h-3" />
+            <span>归轴</span>
+          </button>
         </div>
       </div>
 
-      {/* 底部关键考点研读看板：包含【相关史事】专属按钮与各考点要素 */}
+      {/* 底部关键考点研读看板：三列并排布局（左侧：全景三类总览 | 中间：【前因】此前史事引起 | 右侧：【后果】影响并引发后事） */}
       {selectedEvent && (
-        <div className="flex-none bg-[#FAF7F0] border-t-2 border-[#D8C7B0] px-4 sm:px-8 py-3 shadow-2xl relative z-30 transition-all duration-300">
-          <div className="max-w-7xl mx-auto space-y-2.5">
-            {/* 上部标题栏：事件名称 + 完整时间 + 起止跨度 + 【相关史事】核心按钮 + 关闭按钮 */}
-            <div className="flex items-center justify-between gap-3 flex-wrap">
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <h2 className="text-base sm:text-lg font-classical font-bold text-[#1F1C18] tracking-wide">
-                  {selectedEvent.title}
+        <div className="flex-none bg-[#FAF7F0] border-t-2 border-[#D8C7B0] px-3 sm:px-6 py-2 shadow-2xl relative z-30 transition-all duration-300 max-h-[46vh] sm:max-h-[350px] flex flex-col w-full">
+          <div className="w-full flex flex-col h-full min-h-0 space-y-1.5">
+            {/* 上部标题栏：事件名称 + 完整时间 + 起止跨度 + 关闭按钮 */}
+            <div className="flex items-center justify-between gap-2 shrink-0 pb-1.5 border-b border-[#E8DCCB]">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="text-sm sm:text-base font-classical font-bold text-[#1F1C18] tracking-wide flex items-center gap-1.5">
+                  <span className={`w-2 h-3.5 rounded-xs ${selectedEvent.region === 'domestic' ? 'bg-[#8C2E22]' : 'bg-[#2B4C7E]'}`} />
+                  <span>{selectedEvent.title}</span>
                 </h2>
 
-                <div className="flex items-center gap-1.5 text-xs text-[#7A6C5C] font-sans bg-[#F0E9DC] px-2.5 py-0.5 rounded-md border border-[#DFD4C2]">
-                  <Clock className="w-3.5 h-3.5 text-[#8C2E22]" />
+                <div className="flex items-center gap-1 text-[11px] sm:text-xs text-[#7A6C5C] font-sans bg-[#F0E9DC] px-2 py-0.5 rounded-md border border-[#DFD4C2]">
+                  <Clock className="w-3 h-3 text-[#8C2E22]" />
                   <span>{selectedEvent.date}</span>
                 </div>
 
                 {selectedEvent.showStartEndBracket && selectedEvent.startDateStr && selectedEvent.endDateStr && (
-                  <div className="flex items-center gap-1.5 text-[11px] font-sans">
-                    <span className="px-2 py-0.5 rounded bg-[#FAF2E6] text-[#8A5A2B] border border-[#E5D7C3] font-medium">
+                  <div className="hidden sm:flex items-center gap-1 text-[11px] font-sans">
+                    <span className="px-1.5 py-0.5 rounded bg-[#FAF2E6] text-[#8A5A2B] border border-[#E5D7C3] font-medium">
                       起：{selectedEvent.startDateStr}
                     </span>
                     <span className="text-[#8A5A2B]">→</span>
-                    <span className="px-2 py-0.5 rounded bg-[#EFF5FC] text-[#2B4C7E] border border-[#D0E2F7] font-medium">
+                    <span className="px-1.5 py-0.5 rounded bg-[#EFF5FC] text-[#2B4C7E] border border-[#D0E2F7] font-medium">
                       止：{selectedEvent.endDateStr}
                     </span>
                     <span className="text-[#7A6D5E]">
-                      (跨度约 {Math.round(selectedEvent.spanYears)} 年)
+                      (约 {Math.round(selectedEvent.spanYears)} 年)
                     </span>
                   </div>
                 )}
               </div>
 
-              {/* 右侧操作按钮组：醒目的【相关史事】大按钮 + 关闭看板 */}
-              <div className="flex items-center gap-2">
-                {/* 核心需求：图一位置【相关史事】高亮按钮 */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowCausalityModal((prev) => !prev);
-                    setActiveDimension(null);
-                  }}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-classical font-bold transition-all duration-200 cursor-pointer shadow-xs ${
-                    showCausalityModal
-                      ? 'bg-[#8C2E22] text-white ring-2 ring-[#8C2E22]/30 scale-105'
-                      : 'bg-[#8C2E22] hover:bg-[#A33526] text-white'
-                  }`}
-                  title="展开本事件的前因后果历史脉络"
-                >
-                  <GitBranch className="w-4 h-4 stroke-[2.2]" />
-                  <span>相关史事</span>
-                  {(causalityData.causes.length > 0 || causalityData.effects.length > 0) && (
-                    <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-white/20 text-white font-sans">
-                      {causalityData.causes.length + causalityData.effects.length}
-                    </span>
-                  )}
-                </button>
-
-                {/* 关闭考点看板 */}
+              {/* 右侧关闭看板 */}
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => {
@@ -1098,271 +1279,272 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
                     setActiveDimension(null);
                     setShowCausalityModal(false);
                   }}
-                  className="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-md text-[#7A6D5E] hover:text-[#231F1B] hover:bg-[#ECE3D2] border border-transparent hover:border-[#D5C7B4] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-md text-[#7A6D5E] hover:text-[#231F1B] hover:bg-[#ECE3D2] border border-transparent hover:border-[#D5C7B4] transition-colors cursor-pointer"
                   title="关闭考点卡片"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-3.5 h-3.5" />
                   <span>关闭</span>
                 </button>
               </div>
             </div>
 
-            {/* 关键考点要素按钮矩阵（互斥点击）：时间、地点、人物、背景、原因、经过、结果、影响、性质、地位、作用、认识/启示 */}
-            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-1 classical-scroll-x">
-              {availableDimensions.map((dim) => {
-                const Icon = dim.icon;
-                const isActive = activeDimension === dim.key && !showCausalityModal;
-
-                return (
-                  <button
-                    key={dim.key}
-                    type="button"
-                    onClick={() => toggleDimension(dim.key)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-classical font-bold transition-all duration-200 cursor-pointer border shrink-0 ${
-                      isActive
-                        ? 'bg-[#8C2E22] text-white border-[#8C2E22] shadow-sm scale-105 ring-2 ring-[#8C2E22]/20'
-                        : 'bg-white hover:bg-[#FAF6F0] text-[#4A3F33] border-[#DDD2C2] hover:border-[#BFAF9B]'
-                    }`}
-                  >
-                    <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-[#8A5A2B]'}`} />
-                    <span>{dim.label}</span>
-                    <span
-                      className={`text-[10px] ml-0.5 px-1 py-0.1 rounded-full ${
-                        isActive ? 'bg-white/20 text-white' : 'bg-[#EFE8DC] text-[#7A6C5C]'
-                      }`}
-                    >
-                      {isActive ? '显示中' : '研读'}
-                    </span>
-                  </button>
-                );
-              })}
+            {/* 移动端专属三列切换 Tab (小屏幕便捷切换，大屏幕直接呈现三列) */}
+            <div className="flex md:hidden items-center gap-1 shrink-0 pb-1 overflow-x-auto classical-scroll-x">
+              <button
+                type="button"
+                onClick={() => setActiveCategoryTab('all')}
+                className={`px-2.5 py-0.5 rounded-md text-xs font-classical font-bold transition-all cursor-pointer border ${
+                  activeCategoryTab === 'all'
+                    ? 'bg-[#2E2822] text-[#F5EFE6] border-[#2E2822]'
+                    : 'bg-white text-[#5C5042] border-[#DED3C4]'
+                }`}
+              >
+                全景三类总览
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveCategoryTab('subject')}
+                className={`px-2.5 py-0.5 rounded-md text-xs font-classical font-bold transition-all cursor-pointer border ${
+                  activeCategoryTab === 'subject'
+                    ? 'bg-[#B45309] text-white border-[#B45309]'
+                    : 'bg-white text-[#B45309] border-[#DED3C4]'
+                }`}
+              >
+                【前因】({causalityData.causes.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveCategoryTab('impact')}
+                className={`px-2.5 py-0.5 rounded-md text-xs font-classical font-bold transition-all cursor-pointer border ${
+                  activeCategoryTab === 'impact'
+                    ? 'bg-[#2B4C7E] text-white border-[#2B4C7E]'
+                    : 'bg-white text-[#2B4C7E] border-[#DED3C4]'
+                }`}
+              >
+                【后果】({causalityData.effects.length})
+              </button>
             </div>
 
-            {/* 单一互斥详情展示区：常规考点维度 */}
-            {activeDimension && !showCausalityModal && (
-              (() => {
-                const currentDim = availableDimensions.find((d) => d.key === activeDimension);
-                if (!currentDim) return null;
-                const Icon = currentDim.icon;
-
-                return (
-                  <div className="p-3 rounded-xl bg-white border border-[#E2D6C4] shadow-xs flex flex-col gap-1.5 animate-in fade-in slide-in-from-bottom-2 duration-200">
-                    <div className="flex items-center justify-between pb-1.5 border-b border-[#F0E6D8]">
-                      <div className="flex items-center gap-2 font-classical font-bold text-sm text-[#8C2E22]">
-                        <Icon className="w-4 h-4 text-[#8C2E22]" />
-                        <span>【{currentDim.label}】考点精解</span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setActiveDimension(null)}
-                        className="text-xs text-[#9E8F7F] hover:text-[#241F1A] px-2 py-0.5 rounded hover:bg-[#F2ECE1] cursor-pointer transition-colors"
-                      >
-                        收起 ✕
-                      </button>
-                    </div>
-                    <div className="text-[#383129] font-serif leading-relaxed text-xs sm:text-sm whitespace-pre-line max-h-32 sm:max-h-40 overflow-y-auto pr-2 classical-scroll-y">
-                      {currentDim.content}
-                    </div>
+            {/* 左右核心并排展示区：左侧 1/2 考点全景总览 | 右侧 1/2 前因与后果（各占 1/4） */}
+            <div className="flex flex-col md:flex-row gap-3 flex-1 min-h-0 overflow-hidden">
+              
+              {/* 左侧 1/2（50%）：全景考点总览（去重后 10 类要素精编，字号加大，层级明晰） */}
+              <div className={`p-3 rounded-xl bg-white border border-[#E3D7C5] shadow-xs flex flex-col min-h-0 overflow-hidden w-full md:w-1/2 ${
+                activeCategoryTab !== 'all' ? 'hidden md:flex' : 'flex'
+              }`}>
+                <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#F0E5D4] shrink-0">
+                  <div className="flex items-center gap-2 font-classical font-bold text-sm sm:text-base text-[#2E2822]">
+                    <span className="w-2 h-4 bg-[#8C2E22] rounded-xs" />
+                    <span>考点全景总览 (10维深度剖析)</span>
                   </div>
-                );
-              })()
-            )}
-
-            {/* 核心需求：向上弹出的【前因后果相关史事】详细看板 */}
-            {showCausalityModal && (
-              <div className="p-3.5 rounded-xl bg-white border-2 border-[#8C2E22]/30 shadow-lg flex flex-col gap-3 animate-in fade-in slide-in-from-bottom-3 duration-250">
-                {/* 弹窗头部 */}
-                <div className="flex items-center justify-between pb-2 border-b border-[#F0E6D8]">
-                  <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-lg bg-[#FAF1F0] border border-[#ECCDC7] flex items-center justify-center text-[#8C2E22]">
-                      <GitBranch className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <h4 className="font-classical font-bold text-sm sm:text-base text-[#1F1C18]">
-                        【{selectedEvent.title}】前因后果相关史事
-                      </h4>
-                      <p className="text-[11px] text-[#7A6D5E] font-serif">
-                        贯通历史因果逻辑：探寻历史事件的起因渊源与后续深远影响
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowCausalityModal(false)}
-                    className="text-xs text-[#9E8F7F] hover:text-[#241F1A] px-2.5 py-1 rounded hover:bg-[#F2ECE1] cursor-pointer transition-colors border border-transparent hover:border-[#D5C7B4]"
-                  >
-                    收起 ✕
-                  </button>
+                  <span className="text-xs text-[#8C765C] font-serif">
+                    背景 · 主体 · 影响
+                  </span>
                 </div>
 
-                {/* 前因后果内容展示栅格 */}
-                <div className="max-h-72 sm:max-h-80 overflow-y-auto pr-1 space-y-3.5 classical-scroll-y font-serif">
-                  {causalityData.causes.length === 0 && causalityData.effects.length === 0 ? (
-                    <div className="py-6 px-4 text-center rounded-xl bg-[#FAF7F2] border border-[#EDE4D6] space-y-2">
-                      <p className="text-xs text-[#6B5E4F]">
-                        该事件在当前数据库中暂无直接成链的考点因果数据，您可通过上方搜索栏检索关联年代或相关事件。
-                      </p>
-                      <div className="flex items-center justify-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSearchQuery(selectedEvent.title);
-                            setIsSearching(true);
-                          }}
-                          className="px-3 py-1 rounded-md bg-white border border-[#D5C9B8] text-xs text-[#8C2E22] hover:bg-[#FAF1F0] font-sans font-bold transition-colors cursor-pointer"
-                        >
-                          在全局中检索该事件
-                        </button>
+                <div className="flex-1 overflow-y-auto pr-1.5 space-y-3 classical-scroll-y">
+                  {categorizedDimensions.map((cat) => (
+                    <div
+                      key={cat.id}
+                      className={`p-2.5 sm:p-3 rounded-xl border ${cat.borderClass} ${cat.bgClass} shadow-2xs space-y-2`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className={`font-classical font-bold text-xs sm:text-sm ${cat.headerColor}`}>
+                          {cat.title}
+                        </span>
+                        <span className={`text-[10px] sm:text-xs px-2 py-0.5 rounded-full border font-sans font-medium ${cat.badgeClass}`}>
+                          {cat.badge}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-2">
+                        {cat.items.map((item) => {
+                          const Icon = item.icon;
+                          return (
+                            <div
+                              key={item.key}
+                              className="p-2 sm:p-2.5 rounded-lg bg-white border border-[#EADBCC] text-left space-y-1 shadow-2xs"
+                            >
+                              <div className="flex items-center gap-1.5 font-classical font-bold text-xs sm:text-sm text-[#332A20]">
+                                <span className={`p-1 rounded border ${item.color}`}>
+                                  <Icon className="w-3 h-3" />
+                                </span>
+                                <span>{item.label}</span>
+                              </div>
+                              <p className="text-xs sm:text-sm text-[#382E24] font-serif leading-relaxed pl-1 whitespace-pre-wrap">
+                                {item.content}
+                              </p>
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
-                  ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {/* 左栏：【前因】本事件发生的原因/由前事影响导致 */}
-                      <div className="p-3 rounded-xl bg-[#FAF5F0] border border-[#E8DCCB] space-y-2.5">
-                        <div className="flex items-center justify-between border-b border-[#E8D7C0] pb-1.5">
-                          <div className="flex items-center gap-1.5 font-classical font-bold text-xs sm:text-sm text-[#B45309]">
-                            <span className="px-2 py-0.5 rounded bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] text-[11px]">
-                              【前因】
-                            </span>
-                            <span>本事件由此前史事引起</span>
-                          </div>
-                          <span className="text-[11px] text-[#8C765C] font-sans font-bold">
-                            {causalityData.causes.length} 条起因
-                          </span>
-                        </div>
-
-                        {causalityData.causes.length === 0 ? (
-                          <div className="text-xs text-[#8C7E70] py-4 text-center">
-                            暂无直接前因记录
-                          </div>
-                        ) : (
-                          <div className="space-y-2.5">
-                            {causalityData.causes.map((cause, idx) => (
-                              <div
-                                key={`cause-${idx}`}
-                                className="p-2.5 rounded-lg bg-white border border-[#E6DACB] shadow-2xs space-y-1.5 hover:border-[#B45309] transition-all"
-                              >
-                                {/* 链条标题：前因事件 -> 本事件 */}
-                                <div className="flex items-center justify-between gap-1 flex-wrap">
-                                  <button
-                                    type="button"
-                                    onClick={() => jumpToEventByTitle(cause.fromEvent)}
-                                    className="font-classical font-bold text-xs sm:text-sm text-[#8C2E22] hover:underline flex items-center gap-1 cursor-pointer"
-                                    title="点击跳转定位该前因事件"
-                                  >
-                                    <span>{cause.fromEvent}</span>
-                                    <ArrowUpRight className="w-3 h-3 opacity-70" />
-                                  </button>
-                                  <span className="text-xs text-[#B45309] font-sans flex items-center gap-0.5">
-                                    <span>→ 导致</span>
-                                    <strong className="text-[#241F1A]">{selectedEvent.title}</strong>
-                                  </span>
-                                </div>
-
-                                {/* 原因 */}
-                                <div className="text-[11px] sm:text-xs text-[#4A3F33] leading-relaxed">
-                                  <span className="font-bold text-[#B45309] bg-[#FEF3C7] px-1 py-0.2 rounded mr-1">
-                                    原因
-                                  </span>
-                                  {cause.reason}
-                                </div>
-
-                                {/* 怎么影响 */}
-                                <div className="text-[11px] sm:text-xs text-[#4A3F33] leading-relaxed">
-                                  <span className="font-bold text-[#0369A1] bg-[#E0F2FE] px-1 py-0.2 rounded mr-1">
-                                    怎么影响
-                                  </span>
-                                  {cause.howItInfluences}
-                                </div>
-
-                                {/* 导致后果 */}
-                                <div className="text-[11px] sm:text-xs text-[#4A3F33] leading-relaxed">
-                                  <span className="font-bold text-[#8C2E22] bg-[#FAF1F0] px-1 py-0.2 rounded mr-1">
-                                    导致后果
-                                  </span>
-                                  {cause.resultingEffect}
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-
-                      {/* 右栏：【后果】本事件带来的深远影响/导致后事发生 */}
-                      <div className="p-3 rounded-xl bg-[#F0F5FA] border border-[#CBDDF2] space-y-2.5">
-                        <div className="flex items-center justify-between border-b border-[#C3D7EF] pb-1.5">
-                          <div className="flex items-center gap-1.5 font-classical font-bold text-xs sm:text-sm text-[#2B4C7E]">
-                            <span className="px-2 py-0.5 rounded bg-[#EFF5FC] text-[#1E3A8A] border border-[#BFDBFE] text-[11px]">
-                              【后果】
-                            </span>
-                            <span>本事件影响并引发后事</span>
-                          </div>
-                          <span className="text-[11px] text-[#486B9E] font-sans font-bold">
-                            {causalityData.effects.length} 条后续
-                          </span>
-                        </div>
-
-                        {causalityData.effects.length === 0 ? (
-                          <div className="text-xs text-[#738CA8] py-4 text-center">
-                            暂无直接后果记录
-                          </div>
-                        ) : (
-                          <div className="space-y-2.5">
-                            {causalityData.effects.map((effect, idx) => (
-                              <div
-                                key={`effect-${idx}`}
-                                className="p-2.5 rounded-lg bg-white border border-[#D0E2F7] shadow-2xs space-y-1.5 hover:border-[#2B4C7E] transition-all"
-                              >
-                                {/* 链条标题：本事件 -> 后果事件 */}
-                                <div className="flex items-center justify-between gap-1 flex-wrap">
-                                  <span className="text-xs text-[#2B4C7E] font-sans flex items-center gap-0.5">
-                                    <strong className="text-[#241F1A]">{selectedEvent.title}</strong>
-                                    <span>→ 引起</span>
-                                  </span>
-                                  <button
-                                    type="button"
-                                    onClick={() => jumpToEventByTitle(effect.toEvent)}
-                                    className="font-classical font-bold text-xs sm:text-sm text-[#2B4C7E] hover:underline flex items-center gap-1 cursor-pointer"
-                                    title="点击跳转定位该后果事件"
-                                  >
-                                    <span>{effect.toEvent}</span>
-                                    <ArrowUpRight className="w-3 h-3 opacity-70" />
-                                  </button>
-                                </div>
-
-                                {/* 原因 */}
-                                <div className="text-[11px] sm:text-xs text-[#4A3F33] leading-relaxed">
-                                  <span className="font-bold text-[#B45309] bg-[#FEF3C7] px-1 py-0.2 rounded mr-1">
-                                    原因
-                                  </span>
-                                  {effect.reason}
-                                </div>
-
-                                {/* 怎么影响 */}
-                                <div className="text-[11px] sm:text-xs text-[#4A3F33] leading-relaxed">
-                                  <span className="font-bold text-[#0369A1] bg-[#E0F2FE] px-1 py-0.2 rounded mr-1">
-                                    怎么影响
-                                  </span>
-                                  {effect.howItInfluences}
-                                </div>
-
-                                {/* 导致后果 */}
-                                <div className="text-[11px] sm:text-xs text-[#4A3F33] leading-relaxed">
-                                  <span className="font-bold text-[#8C2E22] bg-[#FAF1F0] px-1 py-0.2 rounded mr-1">
-                                    导致后果
-                                  </span>
-                                  {effect.resultingEffect}
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
+                  ))}
                 </div>
               </div>
-            )}
+
+              {/* 右侧 1/2（50%）：前因与后果结合区（内部平分为前因 25%、后果 25%） */}
+              <div className="w-full md:w-1/2 grid grid-cols-1 sm:grid-cols-2 gap-2.5 min-h-0 overflow-hidden flex-1 md:flex-initial">
+                
+                {/* 右侧前半（25%）：【前因】此前史事引起 */}
+                <div className={`p-2.5 rounded-xl bg-[#FAF5F0] border border-[#E8DCCB] shadow-xs flex flex-col min-h-0 overflow-hidden ${
+                  activeCategoryTab !== 'subject' && activeCategoryTab !== 'all' ? 'hidden md:flex' : 'flex'
+                }`}>
+                  <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#E8D7C0] shrink-0">
+                    <div className="flex items-center gap-1.5 font-classical font-bold text-xs sm:text-sm text-[#B45309]">
+                      <span className="px-1.5 py-0.5 rounded bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] text-xs font-sans">
+                        【前因】
+                      </span>
+                      <span>此前史事引起</span>
+                    </div>
+                    <span className="text-xs text-[#8C765C] font-sans font-bold">
+                      {causalityData.causes.length} 条起因
+                    </span>
+                  </div>
+
+                  <div className="flex-1 overflow-y-auto pr-1 space-y-2.5 classical-scroll-y font-serif">
+                    {causalityData.causes.length === 0 ? (
+                      <div className="text-xs sm:text-sm text-[#8C7E70] py-8 text-center">
+                        暂无直接前因记录
+                      </div>
+                    ) : (
+                      causalityData.causes.map((cause, idx) => (
+                        <div
+                          key={`cause-${idx}`}
+                          className="p-2.5 sm:p-3 rounded-xl bg-white border border-[#E6DACB] shadow-2xs space-y-2 hover:border-[#B45309] transition-all"
+                        >
+                          {/* 链条标题：前因事件 -> 本事件 */}
+                          <div className="flex items-center justify-between gap-1 flex-wrap pb-1.5 border-b border-[#F4EBE0]">
+                            <button
+                              type="button"
+                              onClick={() => jumpToEventByTitle(cause.fromEvent)}
+                              className="font-classical font-bold text-xs sm:text-sm text-[#8C2E22] hover:underline flex items-center gap-1 cursor-pointer"
+                              title="点击定位该前因事件"
+                            >
+                              <span>{cause.fromEvent}</span>
+                              <ArrowUpRight className="w-3.5 h-3.5 opacity-70" />
+                            </button>
+                            <span className="text-xs text-[#B45309] font-sans font-medium flex items-center gap-0.5">
+                              <span>→ 导致本事件</span>
+                            </span>
+                          </div>
+
+                          {/* 原因分块：独立标签与多行文本换行 */}
+                          <div className="space-y-0.5">
+                            <div className="inline-flex items-center font-bold text-[#B45309] bg-[#FEF3C7] px-1.5 py-0.5 rounded text-xs border border-[#FDE68A]">
+                              【原因】
+                            </div>
+                            <div className="text-xs sm:text-sm text-[#382E24] font-serif leading-relaxed pl-1 pt-0.5 whitespace-pre-wrap">
+                              {cause.reason}
+                            </div>
+                          </div>
+
+                          {/* 怎么影响分块：独立标签与多行文本换行 */}
+                          <div className="space-y-0.5">
+                            <div className="inline-flex items-center font-bold text-[#0369A1] bg-[#E0F2FE] px-1.5 py-0.5 rounded text-xs border border-[#BAE6FD]">
+                              【怎么影响】
+                            </div>
+                            <div className="text-xs sm:text-sm text-[#382E24] font-serif leading-relaxed pl-1 pt-0.5 whitespace-pre-wrap">
+                              {cause.howItInfluences}
+                            </div>
+                          </div>
+
+                          {/* 导致后果分块：独立标签与多行文本换行 */}
+                          <div className="space-y-0.5">
+                            <div className="inline-flex items-center font-bold text-[#8C2E22] bg-[#FAF1F0] px-1.5 py-0.5 rounded text-xs border border-[#ECCDC7]">
+                              【导致后果】
+                            </div>
+                            <div className="text-xs sm:text-sm text-[#382E24] font-serif leading-relaxed pl-1 pt-0.5 whitespace-pre-wrap">
+                              {cause.resultingEffect}
+                            </div>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+
+                {/* 右侧后半（25%）：【后果】本事件影响并引发后事 */}
+                <div className={`p-2.5 rounded-xl bg-[#F0F5FA] border border-[#CBDDF2] shadow-xs flex flex-col min-h-0 overflow-hidden ${
+                  activeCategoryTab !== 'impact' && activeCategoryTab !== 'all' ? 'hidden md:flex' : 'flex'
+                }`}>
+                  <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#C3D7EF] shrink-0">
+                    <div className="flex items-center gap-1.5 font-classical font-bold text-xs sm:text-sm text-[#2B4C7E]">
+                      <span className="px-1.5 py-0.5 rounded bg-[#EFF5FC] text-[#1E3A8A] border border-[#BFDBFE] text-xs font-sans">
+                        【后果】
+                      </span>
+                      <span>影响引发后事</span>
+                    </div>
+                    <span className="text-xs text-[#486B9E] font-sans font-bold">
+                      {causalityData.effects.length} 条后续
+                    </span>
+                  </div>
+
+                  <div className="flex-1 overflow-y-auto pr-1 space-y-2.5 classical-scroll-y font-serif">
+                    {causalityData.effects.length === 0 ? (
+                      <div className="text-xs sm:text-sm text-[#738CA8] py-8 text-center">
+                        暂无直接后果记录
+                      </div>
+                    ) : (
+                      causalityData.effects.map((effect, idx) => (
+                        <div
+                          key={`effect-${idx}`}
+                          className="p-2.5 sm:p-3 rounded-xl bg-white border border-[#D0E2F7] shadow-2xs space-y-2 hover:border-[#2B4C7E] transition-all"
+                        >
+                          {/* 链条标题：本事件 -> 后果事件 */}
+                          <div className="flex items-center justify-between gap-1 flex-wrap pb-1.5 border-b border-[#E2EEFC]">
+                            <span className="text-xs text-[#2B4C7E] font-sans font-medium flex items-center gap-0.5">
+                              <span>本事件 → 引起</span>
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => jumpToEventByTitle(effect.toEvent)}
+                              className="font-classical font-bold text-xs sm:text-sm text-[#2B4C7E] hover:underline flex items-center gap-1 cursor-pointer"
+                              title="点击定位该后果事件"
+                            >
+                              <span>{effect.toEvent}</span>
+                              <ArrowUpRight className="w-3.5 h-3.5 opacity-70" />
+                            </button>
+                          </div>
+
+                          {/* 原因分块：独立标签与多行文本换行 */}
+                          <div className="space-y-0.5">
+                            <div className="inline-flex items-center font-bold text-[#B45309] bg-[#FEF3C7] px-1.5 py-0.5 rounded text-xs border border-[#FDE68A]">
+                              【原因】
+                            </div>
+                            <div className="text-xs sm:text-sm text-[#382E24] font-serif leading-relaxed pl-1 pt-0.5 whitespace-pre-wrap">
+                              {effect.reason}
+                            </div>
+                          </div>
+
+                          {/* 怎么影响分块：独立标签与多行文本换行 */}
+                          <div className="space-y-0.5">
+                            <div className="inline-flex items-center font-bold text-[#0369A1] bg-[#E0F2FE] px-1.5 py-0.5 rounded text-xs border border-[#BAE6FD]">
+                              【怎么影响】
+                            </div>
+                            <div className="text-xs sm:text-sm text-[#382E24] font-serif leading-relaxed pl-1 pt-0.5 whitespace-pre-wrap">
+                              {effect.howItInfluences}
+                            </div>
+                          </div>
+
+                          {/* 导致后果分块：独立标签与多行文本换行 */}
+                          <div className="space-y-0.5">
+                            <div className="inline-flex items-center font-bold text-[#8C2E22] bg-[#FAF1F0] px-1.5 py-0.5 rounded text-xs border border-[#ECCDC7]">
+                              【导致后果】
+                            </div>
+                            <div className="text-xs sm:text-sm text-[#382E24] font-serif leading-relaxed pl-1 pt-0.5 whitespace-pre-wrap">
+                              {effect.resultingEffect}
+                            </div>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+
+              </div>
+
+            </div>
           </div>
         </div>
       )}

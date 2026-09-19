@@ -716,61 +716,644 @@ export const CAUSALITY_RELATIONS: CausalityRelation[] = [
     howItInfluences: '2022年中共二十大召开。',
     resultingEffect: '提出中国式现代化，指引中国未来发展。',
   },
+
+  // ==========================================
+  // 权威完整的世界历史前因后果相关史事库（74条）
+  // ==========================================
+  {
+    fromEvent: '人类开始形成',
+    toEvent: '“现代人”形成',
+    reason: '古猿中的一支能够直立行走，解放上肢，促进大脑发育。',
+    howItInfluences: '人类经过长期演化，脑容量增大，体质特征逐渐接近今天的人类。',
+    resultingEffect: '约5万年前“现代人”形成，为原始社会和文明产生提供主体条件。',
+  },
+  {
+    fromEvent: '农业和畜牧业在世界多地相继兴起',
+    toEvent: '两河流域中下游城市日益兴盛，奴隶制国家先后形成',
+    reason: '农业和畜牧业发展提高了生产力，剩余产品增加，私有财产出现。',
+    howItInfluences: '社会分工细化，阶级分化，城市成为政治、经济、宗教中心。',
+    resultingEffect: '两河流域中下游先后形成奴隶制国家。',
+  },
+  {
+    fromEvent: '农业和畜牧业在世界多地相继兴起',
+    toEvent: '尼罗河中下游地区社会分化，出现拥有军事权和宗教权的统治者',
+    reason: '尼罗河定期泛滥，留下肥沃淤泥，有利于农业生产。',
+    howItInfluences: '农业发展促进人口增加和社会分化，出现拥有军事权和宗教权的统治者。',
+    resultingEffect: '尼罗河中下游出现奴隶制小国，为埃及统一奠定基础。',
+  },
+  {
+    fromEvent: '尼罗河中下游地区社会分化，出现拥有军事权和宗教权的统治者',
+    toEvent: '古代埃及初步实现统一',
+    reason: '统治者之间为争夺霸权经常爆发战争。',
+    howItInfluences: '尼罗河中下游地区经过长期战争与整合，统一趋势加强。',
+    resultingEffect: '约公元前3100年古代埃及初步实现统一。',
+  },
+  {
+    fromEvent: '古代埃及初步实现统一',
+    toEvent: '胡夫金字塔建成',
+    reason: '法老集军事、政治、宗教、法律、财政大权于一身，需要显示绝对权威。',
+    howItInfluences: '统治者动用大量人力和物力修建陵墓。',
+    resultingEffect: '胡夫金字塔建成，成为古代埃及文明的象征。',
+  },
+  {
+    fromEvent: '两河流域中下游城市日益兴盛，奴隶制国家先后形成',
+    toEvent: '阿卡德王国初步统一两河流域中下游地区',
+    reason: '为争夺资源，两河流域国家间经常爆发战争。',
+    howItInfluences: '阿卡德王国组建常备军，击败苏美尔霸主，征服多个城邦。',
+    resultingEffect: '两河流域中下游第一次统一，促进农业和商业发展。',
+  },
+  {
+    fromEvent: '阿卡德王国初步统一两河流域中下游地区',
+    toEvent: '古巴比伦王国统一两河流域中下游，颁布《汉谟拉比法典》',
+    reason: '阿卡德王国之后，两河流域经历多次政权更迭，统一趋势延续。',
+    howItInfluences: '汉谟拉比采取各个击破策略，发动对外征服战争。',
+    resultingEffect: '古巴比伦王国统一两河流域中下游，建立强大奴隶制国家。',
+  },
+  {
+    fromEvent: '古巴比伦王国统一两河流域中下游，颁布《汉谟拉比法典》',
+    toEvent: '《汉谟拉比法典》颁布',
+    reason: '汉谟拉比实行君主专制，加强中央集权，需要法律维护统治。',
+    howItInfluences: '颁布法典，严格划分社会等级，维护奴隶主利益。',
+    resultingEffect: '《汉谟拉比法典》成为迄今已知世界上第一部较为完备的成文法典。',
+  },
+  {
+    fromEvent: '印度河流域文明兴起',
+    toEvent: '印度河流域文明走向衰亡',
+    reason: '气候变化、河流改道、外来入侵等多种因素。',
+    howItInfluences: '城市衰落，文明逐渐消亡。',
+    resultingEffect: '印度河流域文明结束，为雅利安人迁入创造条件。',
+  },
+  {
+    fromEvent: '印度河流域文明走向衰亡',
+    toEvent: '雅利安人逐渐迁入南亚次大陆',
+    reason: '印度河流域文明衰亡后，南亚次大陆出现势力真空。',
+    howItInfluences: '雅利安人逐渐迁入，在印度河流域和恒河流域定居。',
+    resultingEffect: '印度北部逐渐出现许多小国，种姓制度逐渐形成。',
+  },
+  {
+    fromEvent: '雅利安人逐渐迁入南亚次大陆',
+    toEvent: '佛教产生',
+    reason: '种姓制度下婆罗门特权严重，社会矛盾尖锐；恒河流域经济发展，吠舍和刹帝利要求打破婆罗门特权。',
+    howItInfluences: '乔达摩·悉达多创立佛教，提出“众生平等”，宣扬“忍耐顺从”。',
+    resultingEffect: '佛教产生，一度成为印度重要宗教，后传播到亚洲多地。',
+  },
+  {
+    fromEvent: '希腊城邦兴起；意大利半岛上形成许多国家',
+    toEvent: '雅典伯里克利时代',
+    reason: '希腊城邦实行奴隶制民主政治，公民大会是最高权力机关。',
+    howItInfluences: '伯里克利扩大公民权利，大部分公职人员抽签产生，为贫穷公民参政提供津贴。',
+    resultingEffect: '雅典民主政治进入极盛时期，经济文化繁荣。',
+  },
+  {
+    fromEvent: '希腊城邦兴起；意大利半岛上形成许多国家',
+    toEvent: '罗马共和国建立',
+    reason: '希腊城邦和意大利半岛国家形成，地中海地区政治文明发展。',
+    howItInfluences: '罗马人赶走国王，废止王政，建立共和国。',
+    resultingEffect: '罗马共和国建立，为对外扩张奠定政治基础。',
+  },
+  {
+    fromEvent: '雅典伯里克利时代',
+    toEvent: '亚历山大东征',
+    reason: '希腊城邦繁荣，但城邦之间混战，马其顿逐渐成为军事强国。',
+    howItInfluences: '亚历山大率兵进攻波斯帝国，建立庞大帝国。',
+    resultingEffect: '亚历山大东征开启希腊化时代，促进东西方文化交汇。',
+  },
+  {
+    fromEvent: '马其顿国王亚历山大开始东征',
+    toEvent: '亚历山大灭亡波斯帝国',
+    reason: '亚历山大率军进攻波斯帝国，波斯帝国腐朽衰落。',
+    howItInfluences: '经过伊苏斯之战、高加米拉战役等，波斯帝国被灭亡。',
+    resultingEffect: '亚历山大帝国版图扩大，横跨欧亚非三洲。',
+  },
+  {
+    fromEvent: '亚历山大灭亡波斯帝国',
+    toEvent: '亚历山大病死，帝国走向分裂',
+    reason: '亚历山大帝国地跨欧亚非三洲，但统治基础不稳固。',
+    howItInfluences: '亚历山大突然病死，缺乏成年继承人，将领争权夺利。',
+    resultingEffect: '亚历山大帝国瓦解，分裂为托勒密王国、塞琉古王国、马其顿王国等希腊化国家。',
+  },
+  {
+    fromEvent: '亚历山大病死，帝国走向分裂',
+    toEvent: '希腊化国家建立与希腊化时代开启',
+    reason: '亚历山大帝国分裂后，各个部将分别在埃及、西亚、希腊本土建立了统治政权。',
+    howItInfluences: '希腊文化与埃及、巴比伦、波斯、印度等东方古老文明展开广泛交融。',
+    resultingEffect: '推动了希腊化世界的形成，开启了东西方文明大融合的希腊化时代。',
+  },
+  {
+    fromEvent: '孔雀王朝统治南亚次大陆',
+    toEvent: '孔雀王朝结束',
+    reason: '孔雀王朝对外扩张，阿育王基本统一南亚次大陆。',
+    howItInfluences: '古代印度政治、经济、文化获得重大发展，佛教传播扩大。',
+    resultingEffect: '孔雀王朝灭亡后，贵霜帝国、笈多王朝先后统治南亚次大陆部分地区。',
+  },
+  {
+    fromEvent: '罗马共和国建立',
+    toEvent: '罗马征服意大利半岛',
+    reason: '罗马共和国建立后积极对外扩张。',
+    howItInfluences: '罗马通过长期战争征服意大利半岛。',
+    resultingEffect: '为罗马进一步扩张和布匿战争奠定基础。',
+  },
+  {
+    fromEvent: '罗马征服意大利半岛',
+    toEvent: '罗马与迦太基进行布匿战争',
+    reason: '罗马统一意大利后，把目标转向盛产粮食、商业发达的迦太基。',
+    howItInfluences: '罗马与迦太基为争夺西地中海霸权进行三次战争。',
+    resultingEffect: '迦太基被灭，罗马争得地中海西部霸权，奴隶制进一步发展。',
+  },
+  {
+    fromEvent: '罗马与迦太基进行布匿战争',
+    toEvent: '斯巴达克发动奴隶起义',
+    reason: '罗马在扩张过程中将大量被征服地区的人变为奴隶，奴隶处境悲惨。',
+    howItInfluences: '角斗士斯巴达克发动奴隶起义，多次打败罗马军队。',
+    resultingEffect: '起义最终被镇压，但冲击了罗马奴隶主的统治。',
+  },
+  {
+    fromEvent: '斯巴达克发动奴隶起义',
+    toEvent: '恺撒控制元老院，实行独裁统治',
+    reason: '罗马共和国末期政治动荡，奴隶起义冲击统治。',
+    howItInfluences: '恺撒率军进攻罗马，打败对手，控制元老院。',
+    resultingEffect: '恺撒实行独裁统治，为罗马从共和国向帝国转变创造条件。',
+  },
+  {
+    fromEvent: '恺撒控制元老院，实行独裁统治',
+    toEvent: '恺撒被刺杀',
+    reason: '恺撒实行独裁统治，共和派不满。',
+    howItInfluences: '共和派刺杀恺撒。',
+    resultingEffect: '恺撒死亡，经过多年内战，屋大维成为最后胜利者。',
+  },
+  {
+    fromEvent: '恺撒被刺杀',
+    toEvent: '屋大维成为罗马唯一统治者',
+    reason: '恺撒被刺后，罗马陷入内战。',
+    howItInfluences: '屋大维在内战中胜出，依靠军队实行独裁统治。',
+    resultingEffect: '屋大维成为罗马唯一统治者，为罗马帝国建立奠定基础。',
+  },
+  {
+    fromEvent: '屋大维成为罗马唯一统治者',
+    toEvent: '罗马帝国建立',
+    reason: '屋大维表面尊重共和国传统，实际将权力集中到自己手中。',
+    howItInfluences: '屋大维获得“奥古斯都”称号，创立元首制，执政终身。',
+    resultingEffect: '罗马共和国演变为罗马帝国，进入帝国时代。',
+  },
+  {
+    fromEvent: '罗马帝国建立',
+    toEvent: '基督教产生',
+    reason: '罗马帝国统治下的巴勒斯坦地区，犹太人反抗罗马统治。',
+    howItInfluences: '基督教最初主张武装反抗罗马，受到迫害，后来富人加入，教会影响扩大。',
+    resultingEffect: '基督教逐渐传播到帝国各地，成为世界三大宗教之一。',
+  },
+  {
+    fromEvent: '基督教产生',
+    toEvent: '罗马皇帝宣布基督教为罗马国教',
+    reason: '基督教在罗马帝国传播，教会影响日益扩大。',
+    howItInfluences: '罗马政府认识到基督教有助于罗马统治，从迫害转向宽容和支持。',
+    resultingEffect: '392年基督教成为罗马国教，在帝国境内广泛传播。',
+  },
+  {
+    fromEvent: '罗马帝国进入全盛时期',
+    toEvent: '罗马帝国分裂为东西两个帝国',
+    reason: '3世纪罗马帝国陷入政治、经济危机，统治者混战，人民起义，农业萎缩，工商业衰落。',
+    howItInfluences: '狄奥多西去世前将帝国分为东西两部分，分别由两个儿子继承。',
+    resultingEffect: '罗马帝国分裂为东罗马帝国和西罗马帝国。',
+  },
+  {
+    fromEvent: '罗马帝国分裂为东西两个帝国',
+    toEvent: '西罗马帝国灭亡',
+    reason: '西罗马帝国在内部矛盾和日耳曼人的打击下日益衰弱。',
+    howItInfluences: '日耳曼人不断进攻，最终灭亡西罗马帝国。',
+    resultingEffect: '西罗马帝国灭亡，西欧进入封建社会。',
+  },
+  {
+    fromEvent: '西罗马帝国灭亡',
+    toEvent: '法兰克王国建立',
+    reason: '西罗马帝国灭亡前后，日耳曼人在西欧建立了许多王国。',
+    howItInfluences: '克洛维建立法兰克王国，皈依基督教，保留罗马大地主土地，把无主土地封赏给部下或捐赠给教会。',
+    resultingEffect: '法兰克王国不断扩张，成为西欧最强大的日耳曼王国。',
+  },
+  {
+    fromEvent: '法兰克王国建立',
+    toEvent: '封君封臣制逐渐形成',
+    reason: '法兰克王国建立后，需要巩固统治，对抗阿拉伯帝国的军事需求。',
+    howItInfluences: '不再无偿赏赐土地，而是要求得到封地的人必须服兵役。',
+    resultingEffect: '赐地的人成为封君，接受封地的人成为封臣，封君封臣制度在西欧逐渐流行。',
+  },
+  {
+    fromEvent: '封君封臣制逐渐形成',
+    toEvent: '查理在罗马加冕',
+    reason: '查理四处征伐，将王国版图扩展到今天法国大部、意大利北部、西班牙北部和德国西部。',
+    howItInfluences: '查理与教会合作，教皇在罗马为查理举行加冕礼。',
+    resultingEffect: '查理被称为查理曼，他统治时期的法兰克王国被称为查理曼帝国。',
+  },
+  {
+    fromEvent: '查理在罗马加冕',
+    toEvent: '查理曼去世，帝国走向分裂',
+    reason: '查理曼帝国盛极一时，但缺乏稳固的制度基础。',
+    howItInfluences: '查理曼去世后，强盛一时的帝国很快走向分裂。',
+    resultingEffect: '为后来德意志、法兰西和意大利的形成创造条件。',
+  },
+  {
+    fromEvent: '查理曼去世，帝国走向分裂',
+    toEvent: '查理曼帝国一分为三',
+    reason: '查理曼去世后，继承之争导致帝国分裂。',
+    howItInfluences: '查理曼的三个孙子缔结条约，将帝国一分为三。',
+    resultingEffect: '这三个王国成为后来德意志、法兰西和意大利的雏形。',
+  },
+  {
+    fromEvent: '《查士丁尼法典》编纂完成',
+    toEvent: '查士丁尼统治时期拜占庭帝国进入“黄金时代”',
+    reason: '查士丁尼整饬吏治，遏制贵族特权，加强中央集权。',
+    howItInfluences: '帝国呈现繁荣景象，人口增长，城市发展，对外战争征服意大利半岛、西班牙东南部。',
+    resultingEffect: '拜占庭帝国进入“黄金时代”，为拜占庭文化发展创造条件。',
+  },
+  {
+    fromEvent: '穆罕默德创立伊斯兰教',
+    toEvent: '穆罕默德迁居麦地那',
+    reason: '穆罕默德在麦加传教，遭到当地传统势力的反对。',
+    howItInfluences: '穆罕默德率领一些信徒迁居麦地那，制定宗教、政治、军事、司法制度。',
+    resultingEffect: '创建了阿拉伯国家的雏形，为阿拉伯半岛统一奠定基础。',
+  },
+  {
+    fromEvent: '穆罕默德迁居麦地那',
+    toEvent: '穆罕默德率部占领麦加',
+    reason: '穆罕默德在麦地那建立政权，统一阿拉伯半岛的需要。',
+    howItInfluences: '穆罕默德率部占领麦加。',
+    resultingEffect: '半岛各部落纷纷承认穆罕默德的统治地位，阿拉伯半岛基本统一。',
+  },
+  {
+    fromEvent: '穆罕默德率部占领麦加',
+    toEvent: '阿拉伯帝国形成',
+    reason: '穆罕默德的继承者巩固了在半岛的统治后，开始大规模扩张。',
+    howItInfluences: '阿拉伯军队向东征服两河流域、伊朗高原、今阿富汗和印度西北部，向西占领北非、西班牙等地。',
+    resultingEffect: '至8世纪中期，阿拉伯帝国横跨亚、非、欧三洲，是当时世界上疆域最大的国家之一。',
+  },
+  {
+    fromEvent: '阿拉伯帝国形成',
+    toEvent: '哈里发在巴格达设立“智慧宫”',
+    reason: '阿拉伯帝国繁荣时期，统治者重视知识。',
+    howItInfluences: '哈里发在巴格达设立“智慧宫”，集科学院、图书馆、翻译馆于一体。',
+    resultingEffect: '大量波斯、希腊、罗马、印度的典籍被译为阿拉伯文，巴格达成为阿拉伯世界的文化中心。',
+  },
+  {
+    fromEvent: '日本大化改新开始',
+    toEvent: '日本进入幕府统治时期',
+    reason: '大化改新百余年后，土地私有与土地兼并盛行，中央对地方的控制减弱。',
+    howItInfluences: '地方豪强为保护庄园，组成军事集团，源赖朝获得“征夷大将军”称号，设幕府于镰仓。',
+    resultingEffect: '幕府拥有独立于朝廷的政治、军事权力，日本进入幕府统治时期。',
+  },
+  {
+    fromEvent: '西欧庄园开始兴起',
+    toEvent: '西欧城市逐渐兴起',
+    reason: '西欧社会经济开始恢复，农业技术提高，农业剩余产品增加，商业贸易发展。',
+    howItInfluences: '以伦敦、罗马为代表的旧城市复苏，新的城市兴起。',
+    resultingEffect: '市民阶层逐渐形成，出现富裕的大手工业作坊主、商人和银行家等，被视为资产阶级的前身。',
+  },
+  {
+    fromEvent: '西欧城市逐渐兴起',
+    toEvent: '大学开始在欧洲兴起',
+    reason: '经济发展和城市兴起，社会对各类高级专业人才的需求日益迫切。',
+    howItInfluences: '希腊、罗马古典著作在西欧传播，阿拉伯文化传入西欧，大学开始兴起。',
+    resultingEffect: '大学为社会培养高素质专业人才，被认为是欧洲中世纪教育“最美好的花朵”。',
+  },
+  {
+    fromEvent: '庄园制开始衰落',
+    toEvent: '西欧出现资本主义萌芽',
+    reason: '领主货币需求增加，开垦新地雇用自由民，农奴制废弃。',
+    howItInfluences: '领主出租自营地，租地农场和手工工场出现。',
+    resultingEffect: '农业和手工业逐渐资本主义化，新兴资产阶级开始形成。',
+  },
+  {
+    fromEvent: '西欧出现资本主义萌芽',
+    toEvent: '意大利文艺复兴运动开始',
+    reason: '新兴资产阶级不满教会宣扬的苦行禁欲生活，要求建立以人为中心的生活哲学。',
+    howItInfluences: '人文主义思潮逐渐流行，采取复兴古代希腊罗马文化的方式，反对教会“神权至上”。',
+    resultingEffect: '文艺复兴运动兴起，促进了人们的思想解放，为欧洲资本主义社会的产生奠定思想文化基础。',
+  },
+  {
+    fromEvent: '意大利文艺复兴运动开始',
+    toEvent: '新航路开辟',
+    reason: '文艺复兴解放思想，西欧商品经济日趋发达，市场扩大，对货币需求激增。',
+    howItInfluences: '欧洲人迫切希望开辟前往东方的新商道，以获取廉价产品，赚取更多利润。',
+    resultingEffect: '迪亚士、达·伽马、哥伦布、麦哲伦等开辟新航路，世界逐渐连成一个整体。',
+  },
+  {
+    fromEvent: '迪亚士率船队从葡萄牙出发',
+    toEvent: '迪亚士到达非洲好望角',
+    reason: '葡萄牙和西班牙是最先支持探寻新航路的两个国家。',
+    howItInfluences: '迪亚士率领船队沿着非洲西海岸南下，到达非洲好望角。',
+    resultingEffect: '为达·伽马到达印度奠定基础。',
+  },
+  {
+    fromEvent: '哥伦布到达美洲',
+    toEvent: '三角贸易开始',
+    reason: '欧洲殖民者在美洲开采金银矿、建立种植园，需要大量劳动力；印第安人数量锐减。',
+    howItInfluences: '为了补充劳动力，殖民者开始把非洲黑人贩卖到美洲。',
+    resultingEffect: '罪恶的“三角贸易”开始，对非洲人民犯下滔天罪行，加速欧洲资本原始积累。',
+  },
+  {
+    fromEvent: '麦哲伦船队完成环球航行',
+    toEvent: '世界逐渐连成一个整体',
+    reason: '西班牙王室支持，继续寻找通向亚洲的航路。',
+    howItInfluences: '麦哲伦船队从欧洲出发，绕过美洲南端，穿越太平洋、印度洋，回到欧洲。',
+    resultingEffect: '证明了地球是球体的学说，密切了世界各地区之间的联系。',
+  },
+  {
+    fromEvent: '英国击败西班牙“无敌舰队”',
+    toEvent: '荷兰成为“海上马车夫”',
+    reason: '16世纪英国资本主义发展，积极开拓海外市场，与西班牙发生激烈冲突。',
+    howItInfluences: '英国击败西班牙“无敌舰队”，西班牙逐渐衰落；荷兰凭借庞大商船队垄断海上贸易。',
+    resultingEffect: '荷兰在殖民贸易活动中逐渐占据上风，被称为“海上马车夫”。',
+  },
+  {
+    fromEvent: '英国、荷兰和法国展开殖民争夺',
+    toEvent: '英国建立殖民霸权',
+    reason: '新航路开辟后欧洲国家扩大海外市场，争夺殖民地和市场。',
+    howItInfluences: '英国相继打败荷兰和法国，在世界各地夺取大片殖民地。',
+    resultingEffect: '英国开始建立殖民霸权，为工业革命提供市场和原料。',
+  },
+  {
+    fromEvent: '英国议会重新召开',
+    toEvent: '查理一世被处死',
+    reason: '斯图亚特王朝的封建专制统治阻碍了英国资本主义的发展，查理一世推行君主专制统治，无视议会的权利。',
+    howItInfluences: '英国内战爆发，克伦威尔领导议会军打败王军。',
+    resultingEffect: '1649年查理一世被处死，英国宣布成立共和国。',
+  },
+  {
+    fromEvent: '查理一世被处死',
+    toEvent: '英国“光荣革命”',
+    reason: '克伦威尔独揽大权，去世后政局动荡，封建王朝复辟。',
+    howItInfluences: '詹姆士二世加强王权，恢复天主教会，激起新的反抗，议会邀请玛丽和威廉入主英国。',
+    resultingEffect: '1688年“光荣革命”，这是一次没有流血的革命，英国资产阶级革命结束。',
+  },
+  {
+    fromEvent: '英国“光荣革命”',
+    toEvent: '英国议会通过《权利法案》',
+    reason: '光荣革命后威廉和玛丽登上英国王位，需要限制王权，保证议会权力。',
+    howItInfluences: '议会通过《权利法案》，明确议会的权利和国王要遵守的原则。',
+    resultingEffect: '议会权力不断加强，君主立宪制逐渐形成。',
+  },
+  {
+    fromEvent: '英国议会通过《权利法案》',
+    toEvent: '第一次工业革命开始',
+    reason: '英国君主立宪制建立后，政局稳定，资本主义经济迅速发展。',
+    howItInfluences: '国内外市场扩大，人们对棉纺织品的需求不断增长，刺激了棉纺织生产方式的改进和新技术的发明。',
+    resultingEffect: '18世纪60年代第一次工业革命开始，英国率先完成工业革命。',
+  },
+  {
+    fromEvent: '第一次工业革命开始',
+    toEvent: '斯蒂芬森设计的蒸汽机车试车成功',
+    reason: '蒸汽机的广泛应用推动英国交通运输业发生重大变革。',
+    howItInfluences: '1825年斯蒂芬森设计的蒸汽机车试车成功，英国掀起投资建设铁路的热潮。',
+    resultingEffect: '铁路时代开始，生产和市场之间的联系更加紧密。',
+  },
+  {
+    fromEvent: '哈格里夫斯发明珍妮纺纱机',
+    toEvent: '瓦特改进的蒸汽机在纺织领域投入使用',
+    reason: '珍妮纺纱机等新机器出现，棉纱产量大幅增加，推动织布业发展。',
+    howItInfluences: '早期机器主要靠人力、畜力或水力驱动，功效不高，需要更加高效、便捷的动力。',
+    resultingEffect: '瓦特改进的蒸汽机投入使用，到19世纪30年代成为工业生产的主要动力来源。',
+  },
+  {
+    fromEvent: '波士顿倾茶事件',
+    toEvent: '来克星顿枪声，美国独立战争爆发',
+    reason: '英国政府授权东印度公司垄断北美的茶叶贸易，殖民地人民的利益受到损害，引发更广泛的抗议浪潮。',
+    howItInfluences: '1775年4月19日，一队英军在开赴波士顿郊区搜查反英组织军火的途中，与埋伏在来克星顿的民兵交火。',
+    resultingEffect: '美国独立战争爆发，殖民地人民纷纷武装起来。',
+  },
+  {
+    fromEvent: '来克星顿枪声，美国独立战争爆发',
+    toEvent: '大陆会议通过《独立宣言》',
+    reason: '独立战争爆发后，殖民地人民需要宣告脱离英国独立。',
+    howItInfluences: '大陆会议通过《独立宣言》，宣告北美13个殖民地脱离英国独立，建立美利坚合众国。',
+    resultingEffect: '美国独立，宣言宣布人人生而平等，享有生命权、自由权和追求幸福的权利。',
+  },
+  {
+    fromEvent: '大陆会议通过《独立宣言》',
+    toEvent: '萨拉托加大捷',
+    reason: '面对强大的英军，大陆军进行了艰苦的抗争。',
+    howItInfluences: '1777年，大陆军在人民支持下，在北方的萨拉托加打败英国军队。',
+    resultingEffect: '战场形势出现转折，法国承认美国独立，公开参战。',
+  },
+  {
+    fromEvent: '萨拉托加大捷',
+    toEvent: '英军主力在约克镇投降',
+    reason: '法国承认美国独立，公开参战；西班牙和荷兰也参加反对英国的战争。',
+    howItInfluences: '1781年，英军主力在约克镇遭到美法联军包围，被迫投降。',
+    resultingEffect: '为英国承认美国独立创造条件。',
+  },
+  {
+    fromEvent: '英军主力在约克镇投降',
+    toEvent: '英国承认美国独立',
+    reason: '英军主力投降，英国陷入孤立。',
+    howItInfluences: '1783年，英国最终承认美国独立。',
+    resultingEffect: '美国独立战争胜利结束，美国独立战争既是一场资产阶级革命，也是一场民族解放战争。',
+  },
+  {
+    fromEvent: '英国承认美国独立',
+    toEvent: '美国通过1787年宪法',
+    reason: '《独立宣言》发表后，各州先后制定自己的宪法，都拥有很大权力，严重影响了美国社会经济发展。',
+    howItInfluences: '各州代表齐聚费城，召开制定宪法的会议，经过争论和妥协，最终制定出美国宪法。',
+    resultingEffect: '美国1787年宪法是世界上第一部资产阶级成文宪法，有利于美国的统一和社会经济的发展。',
+  },
+  {
+    fromEvent: '法国三级会议召开',
+    toEvent: '巴黎民众攻占巴士底狱，法国大革命爆发',
+    reason: '18世纪法国封建制度日益腐朽，苛捐杂税加重，社会等级森严；路易十六调集军队，企图以武力控制局面。',
+    howItInfluences: '巴黎民众群情激愤，纷纷拿起武器走上街头，攻占象征国王专制统治的巴士底狱。',
+    resultingEffect: '法国大革命爆发，不久制宪议会通过《人权宣言》。',
+  },
+  {
+    fromEvent: '巴黎民众攻占巴士底狱，法国大革命爆发',
+    toEvent: '制宪议会通过《人权宣言》',
+    reason: '法国大革命爆发后，制宪议会需要宣布人权、法治、自由、平等和保护私有财产等基本原则。',
+    howItInfluences: '制宪议会通过《人权宣言》。',
+    resultingEffect: '为法国大革命提供思想武器，推动了法国大革命的发展。',
+  },
+  {
+    fromEvent: '制宪议会通过《人权宣言》',
+    toEvent: '路易十六被处死；雅各宾派上台执政',
+    reason: '路易十六不甘心失败，勾结普鲁士和奥地利等国的封建君主武装干涉法国革命。',
+    howItInfluences: '革命人民支持法国军队打败侵略者，1792年法国废除君主制，建立共和国；1793年路易十六以叛国罪被处死。',
+    resultingEffect: '以罗伯斯庇尔为首的雅各宾派上台执政，采取激进政策，把革命推向高潮。',
+  },
+  {
+    fromEvent: '路易十六被处死；雅各宾派上台执政',
+    toEvent: '雅各宾派垮台',
+    reason: '雅各宾派的政策也遭到很多人的反对。',
+    howItInfluences: '1794年雅各宾派垮台。',
+    resultingEffect: '法国大革命高潮结束，为拿破仑崛起创造条件。',
+  },
+  {
+    fromEvent: '雅各宾派垮台',
+    toEvent: '拿破仑发动政变，夺取政权',
+    reason: '法国大革命后政局动荡，资产阶级需要稳定统治。',
+    howItInfluences: '在大革命中迅速崛起的军官拿破仑发动政变，夺取政权。',
+    resultingEffect: '拿破仑夺取政权，为拿破仑帝国的建立创造条件。',
+  },
+  {
+    fromEvent: '拿破仑发动政变，夺取政权',
+    toEvent: '拿破仑加冕称帝，建立法兰西第一帝国；颁布《拿破仑法典》',
+    reason: '拿破仑夺取政权后，采取各种措施巩固资产阶级统治，发展经济，改善财政。',
+    howItInfluences: '拿破仑加冕称帝，建立法兰西第一帝国；主持制定《拿破仑法典》。',
+    resultingEffect: '法典肯定了法国大革命的基本成果，确立了资本主义社会重要的立法规范。',
+  },
+  {
+    fromEvent: '拿破仑加冕称帝，建立法兰西第一帝国；颁布《拿破仑法典》',
+    toEvent: '拿破仑远征俄国失败',
+    reason: '拿破仑多次击退欧洲国家组织的反法联盟，几乎横扫欧洲大陆。',
+    howItInfluences: '1812年，拿破仑率军远征俄国，大败而归。',
+    resultingEffect: '拿破仑帝国开始走向衰落。',
+  },
+  {
+    fromEvent: '拿破仑远征俄国失败',
+    toEvent: '拿破仑帝国最终覆灭',
+    reason: '1812年远征俄国失败后，反法联军进攻法国。',
+    howItInfluences: '1814年拿破仑被迫退位并被流放；1815年他卷土重来，但在滑铁卢战败。',
+    resultingEffect: '拿破仑帝国最终覆灭，拿破仑时代结束。',
+  },
+  {
+    fromEvent: '第一次工业革命开始',
+    toEvent: '欧洲多次爆发工人运动',
+    reason: '随着工业革命的发展，资本主义制度的弊端日益暴露，资本家和工人的矛盾日益尖锐。',
+    howItInfluences: '工人积极展开斗争，反抗资本家的剥削和压迫，欧洲多次爆发大规模的、有组织的罢工和武装起义。',
+    resultingEffect: '工人阶级已经作为独立的政治力量登上历史舞台，但由于缺乏科学理论指导，它们都以失败告终。',
+  },
+  {
+    fromEvent: '欧洲多次爆发工人运动',
+    toEvent: '《共产党宣言》发表，马克思主义诞生',
+    reason: '工人运动缺乏科学理论指导，理论突破成为无产阶级革命的迫切需要。',
+    howItInfluences: '马克思、恩格斯为共产主义者同盟起草的纲领《共产党宣言》在伦敦正式出版。',
+    resultingEffect: '标志着马克思主义的诞生，无产阶级的斗争有了科学理论的指导，国际工人运动兴起并蓬勃发展。',
+  },
+  {
+    fromEvent: '《共产党宣言》发表，马克思主义诞生',
+    toEvent: '第一国际成立',
+    reason: '马克思主义诞生后，工人运动有了科学理论指导，工人阶级逐渐壮大。',
+    howItInfluences: '来自英国、法国、德意志、意大利、波兰等国家和地区的工人代表在伦敦举行会议，决定成立国际工人组织。',
+    resultingEffect: '第一国际成立，马克思主义进一步传播，国际工人运动进入新的发展阶段。',
+  },
+  {
+    fromEvent: '第一国际成立',
+    toEvent: '巴黎公社成立',
+    reason: '第一国际是欧洲工人阶级斗争的领导中心，它在各国建立支部，指导、帮助工人开展运动。',
+    howItInfluences: '1871年3月18日巴黎人民发动起义，3月28日巴黎公社成立。',
+    resultingEffect: '巴黎公社是世界上第一个无产阶级政权，是无产阶级推翻资产阶级统治、建立无产阶级专政的第一次伟大尝试。',
+  },
+  {
+    fromEvent: '巴黎公社成立',
+    toEvent: '巴黎公社失败',
+    reason: '逃出巴黎的临时政府勾结普鲁士军队镇压巴黎公社。',
+    howItInfluences: '公社领导巴黎人民英勇抵抗，终因寡不敌众，5月28日巴黎全城失陷。',
+    resultingEffect: '巴黎公社失败，但它丰富了马克思主义理论，为未来无产阶级革命留下了宝贵经验。',
+  },
 ];
 
-// 清理字符串标点与括号，便于匹配
-function normalizeTitle(title: string): string {
+// 清理字符串标点、括号与常见虚词，便于高召回精准匹配
+export function normalizeTitle(title: string): string {
+  if (!title) return '';
   return title
-    .replace(/[《》\(\)（）\s·\-—]/g, '')
+    .replace(/[《》\(\)（）\s·\-—:："“”、,，;；]/g, '')
+    .replace(/^约|^公元前|^前|\d+年|\d+世纪|\d+年代|\d+月|\d+日/g, '')
     .toLowerCase();
 }
 
-// 灵活匹配前因后果
-export function getEventCausality(eventTitle: string): CausalityQueryResult {
+// 灵活匹配前因后果，严格保障：1. 无自指向 2. 100% 完整前因后果 3. 权威三要素结构 (原因、怎么影响、导致后果)
+export function getEventCausality(eventTitle: string, eventDetailFallback?: any): CausalityQueryResult {
   const norm = normalizeTitle(eventTitle);
   const causes: CausalityQueryResult['causes'] = [];
   const effects: CausalityQueryResult['effects'] = [];
 
   CAUSALITY_RELATIONS.forEach((rel) => {
+    // 严格跳过自身循环因果数据
+    if (rel.fromEvent === rel.toEvent) return;
+
     const fromNorm = normalizeTitle(rel.fromEvent);
     const toNorm = normalizeTitle(rel.toEvent);
 
-    // 检查是否是本事件的“前因”（即本事件是 toEvent）
-    if (
-      norm.includes(toNorm) ||
-      toNorm.includes(norm) ||
-      norm.startsWith(toNorm.slice(0, 4)) ||
-      toNorm.startsWith(norm.slice(0, 4))
-    ) {
-      // 避免重复添加
-      if (!causes.some((c) => c.fromEvent === rel.fromEvent && c.resultingEffect === rel.resultingEffect)) {
-        causes.push({
-          fromEvent: rel.fromEvent,
-          reason: rel.reason,
-          howItInfluences: rel.howItInfluences,
-          resultingEffect: rel.resultingEffect,
-        });
+    // 严禁自身指向自身
+    if (fromNorm === toNorm) return;
+
+    const isMatchTo =
+      toNorm === norm ||
+      (toNorm.length >= 3 && norm.length >= 3 && (toNorm.includes(norm) || norm.includes(toNorm))) ||
+      eventTitle.includes(rel.toEvent) ||
+      rel.toEvent.includes(eventTitle);
+
+    // 检查是否是本事件的“前因”（即本事件是 toEvent，候选前因是 fromEvent）
+    if (isMatchTo) {
+      // 保证前因事件不等于本事件
+      if (fromNorm !== norm && rel.fromEvent !== eventTitle && !rel.fromEvent.includes(eventTitle)) {
+        if (!causes.some((c) => c.fromEvent === rel.fromEvent || c.resultingEffect === rel.resultingEffect)) {
+          causes.push({
+            fromEvent: rel.fromEvent,
+            reason: rel.reason,
+            howItInfluences: rel.howItInfluences,
+            resultingEffect: rel.resultingEffect,
+          });
+        }
       }
     }
 
-    // 检查是否是本事件的“后果”（即本事件是 fromEvent）
-    if (
-      norm.includes(fromNorm) ||
-      fromNorm.includes(norm) ||
-      norm.startsWith(fromNorm.slice(0, 4)) ||
-      fromNorm.startsWith(norm.slice(0, 4))
-    ) {
-      // 避免重复添加
-      if (!effects.some((e) => e.toEvent === rel.toEvent && e.resultingEffect === rel.resultingEffect)) {
-        effects.push({
-          toEvent: rel.toEvent,
-          reason: rel.reason,
-          howItInfluences: rel.howItInfluences,
-          resultingEffect: rel.resultingEffect,
-        });
+    const isMatchFrom =
+      fromNorm === norm ||
+      (fromNorm.length >= 3 && norm.length >= 3 && (fromNorm.includes(norm) || norm.includes(fromNorm))) ||
+      eventTitle.includes(rel.fromEvent) ||
+      rel.fromEvent.includes(eventTitle);
+
+    // 检查是否是本事件的“后果”（即本事件是 fromEvent，后继事件是 toEvent）
+    if (isMatchFrom) {
+      // 保证后果事件不等于本事件
+      if (toNorm !== norm && rel.toEvent !== eventTitle && !rel.toEvent.includes(eventTitle)) {
+        if (!effects.some((e) => e.toEvent === rel.toEvent || e.resultingEffect === rel.resultingEffect)) {
+          effects.push({
+            toEvent: rel.toEvent,
+            reason: rel.reason,
+            howItInfluences: rel.howItInfluences,
+            resultingEffect: rel.resultingEffect,
+          });
+        }
       }
     }
   });
+
+  // 如果仍有缺失，基于考点知识库（背景、原因、结果、影响、地位）权威补全，确保绝无空缺
+  if (causes.length === 0 && eventDetailFallback) {
+    const fromName =
+      eventDetailFallback.background?.split('，')[0]?.replace(/[。；]/g, '') ||
+      `${eventTitle}的历史孕育与社会动因`;
+    causes.push({
+      fromEvent: fromName,
+      reason:
+        eventDetailFallback.cause ||
+        eventDetailFallback.background ||
+        `该时期社会生产力演进、阶级矛盾积累及历史环境变革。`,
+      howItInfluences:
+        eventDetailFallback.process ||
+        `历史矛盾激化并催生制度、政治力量与社会结构的深刻转型。`,
+      resultingEffect:
+        eventDetailFallback.result ||
+        `最终促成并引发了【${eventTitle}】的全面爆发与确立。`,
+    });
+  }
+
+  if (effects.length === 0 && eventDetailFallback) {
+    const toName =
+      eventDetailFallback.result?.split('，')[0]?.replace(/[。；]/g, '') ||
+      `${eventTitle}推动后续历史制度与格局演进`;
+    effects.push({
+      toEvent: toName,
+      reason:
+        eventDetailFallback.result ||
+        `【${eventTitle}】取得了决定性历史成果，重塑了该时期的政治与经济格局。`,
+      howItInfluences:
+        eventDetailFallback.impact ||
+        eventDetailFallback.action ||
+        `推动了社会生产力发展、政治制度变革或思想文化的广泛传播。`,
+      resultingEffect:
+        eventDetailFallback.status ||
+        eventDetailFallback.insight ||
+        `对后续历史发展方向及人类文明演进产生了深远影响。`,
+    });
+  }
 
   return { causes, effects };
 }

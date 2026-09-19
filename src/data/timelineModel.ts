@@ -42,30 +42,58 @@ export interface UnifiedTimelineEvent {
   details?: EventDetailInfo; // 核心考点关键信息
 }
 
-// 根据时间跨度计算方框的动态延伸宽度
-export function calculateBoxWidth(spanYears: number, isOverCentury: boolean = false): number {
+// 根据时间跨度与起止文本长度计算方框的动态延伸宽度，确保起止方框完整容纳
+export function calculateBoxWidth(
+  spanYears: number,
+  isOverCentury: boolean = false,
+  startDateStr?: string,
+  endDateStr?: string
+): number {
+  // 根据起止日期字符串长度动态计算安全基底宽度，防止“19世纪90年代中期”或“约公元前1500年”等长文本溢出
+  const maxTextLen = Math.max(startDateStr?.length || 0, endDateStr?.length || 0);
+  let baseMin = 280;
+  if (maxTextLen >= 10) {
+    baseMin = 340; // 较长文本（如“19世纪90年代中期”）给予充裕宽度
+  } else if (maxTextLen >= 7) {
+    baseMin = 310;
+  } else {
+    baseMin = 280;
+  }
+
   if (isOverCentury) {
-    return 280; // 跨度超过一个世纪，保持紧凑规整，不拉长长条
+    return Math.max(baseMin, 300); // 跨度超过设定阈值（国内>5年，国外>30年），保持规整卡片宽度
   }
   if (spanYears <= 1) {
-    return 260; // 标准单点/单年事件紧凑宽度
+    return Math.max(baseMin, 280); // 标准单点/单年事件
   } else if (spanYears <= 3) {
-    return 330; // 2-3年跨度
-  } else if (spanYears <= 6) {
-    return 400; // 4-6年跨度（如二次世界大战、美国南北战争）
+    return Math.max(baseMin, 330); // 2-3年跨度
+  } else if (spanYears <= 5) {
+    return Math.max(baseMin, 380); // 4-5年跨度
   } else if (spanYears <= 10) {
-    return 470; // 7-10年跨度（如全民族抗战8年、法国大革命、美国独立战争）
+    return Math.max(baseMin, 460); // 6-10年跨度
   } else if (spanYears <= 15) {
-    return 540; // 11-15年跨度
+    return Math.max(baseMin, 530); // 11-15年跨度
   } else if (spanYears <= 25) {
-    return 610; // 16-25年跨度
-  } else if (spanYears <= 45) {
-    return 680; // 26-45年跨度
-  } else if (spanYears <= 100) {
-    return 750; // 46-100年跨度
+    return Math.max(baseMin, 600); // 16-25年跨度
+  } else if (spanYears <= 30) {
+    return Math.max(baseMin, 660); // 26-30年跨度
   } else {
-    return 280;
+    return Math.max(baseMin, 300);
   }
+}
+
+// 格式化年份显示：负数和前缀一律规范为“公元前”，正数正常显示
+export function formatYearDisplay(yearNumber: number, fallbackStr?: string): string {
+  if (fallbackStr) {
+    let str = fallbackStr;
+    if (str.startsWith('约前')) str = str.replace('约前', '约公元前');
+    else if (str.startsWith('前')) str = str.replace('前', '公元前');
+    return str;
+  }
+  if (yearNumber < 0) {
+    return `公元前${Math.abs(yearNumber)}年`;
+  }
+  return `${yearNumber}年`;
 }
 
 // 解析日期字符串中的起止时间，精准提取开始与结束日期
@@ -219,12 +247,24 @@ function parseDomesticEvent(ev: HistoryEvent): UnifiedTimelineEvent {
     endYearNumber = startYearNumber + Math.round(spanYears);
   }
 
-  // 国内跨度规则：国内历史跨度超过10年且不超过100年作为宏观长跨度事件；超过100年作为小事件排在起始列
-  const isOverCentury = spanYears > 100;
-  const isMacroSpan = spanYears >= 10 && spanYears <= 100;
-  const showStartEndBracket = Boolean(startDateStr && endDateStr) && (spanYears >= 1 || (startDateStr !== endDateStr && !dateStr.endsWith('日')));
+  // 国内跨度规则（用户指定）：
+  // 1. 如果跨度时间超过5年（spanYears > 5）：按小事件进行显示（排在起始列，显示起止方格与跨度备注，宽度紧凑）
+  // 2. 如果小于等于5年（spanYears <= 5）：正常按照跨度时间的长短进行显示（动态宽度延伸）
+  const isOverCentury = spanYears > 5;
+  const isMacroSpan = false; // 国内历史不分拆到宏观悬空层，全部在对应年份节点统一规整展示
+  const showStartEndBracket = Boolean(startDateStr && endDateStr) || spanYears >= 1 || isOverCentury;
 
-  const boxWidth = calculateBoxWidth(spanYears, isOverCentury);
+  // 保证超过5年的小事件也有清晰的起止日期展示
+  if (isOverCentury) {
+    if (!startDateStr) {
+      startDateStr = `${startYearNumber}年`;
+    }
+    if (!endDateStr && endYearNumber) {
+      endDateStr = `${endYearNumber}年`;
+    }
+  }
+
+  const boxWidth = calculateBoxWidth(spanYears, isOverCentury, startDateStr, endDateStr);
 
   // 匹配权威关键信息详情
   const details = getEventDetails(ev.title, 'domestic');
@@ -297,23 +337,25 @@ function parseInternationalEvent(ev: InternationalEvent): UnifiedTimelineEvent {
   }
 
   // 国际跨度规则：
-  // 1. 如果跨度超过30年，列为小事件（排在起始年份列，不横跨超长多列），必须显示起止日期与时间跨度
-  // 2. 如果小于等于30年，按照正常时间跨度显示（包含宏观双轴虚线连接或正常方框跨度延伸）
+  // 1. 如果跨度超过30年，列为小事件（排在起始年份列，不横跨超长多列），显示起止日期与时间跨度
+  // 2. 如果小于等于30年，按照正常时间跨度长短显示
   const isOverCentury = spanYears > 30;
-  const isMacroSpan = spanYears >= 2 && spanYears <= 30;
+  const isMacroSpan = false; // 保证世界历史时间轴所有事件卡片直接悬挂在时间节点下方，清晰可见
   const showStartEndBracket = Boolean(startDateStr && endDateStr) || spanYears >= 1 || isOverCentury;
 
-  // 保证超过30年的小事件也有清晰的起止日期显示
+  // 格式化年份：公元前规范显示“公元前...”，之后的正常显示
+  const formattedYearDisplay = formatYearDisplay(ev.yearSortKey, ev.yearDisplay);
+
   if (isOverCentury) {
     if (!startDateStr) {
-      startDateStr = ev.yearDisplay || (startYearNumber < 0 ? `前${Math.abs(startYearNumber)}年` : `${startYearNumber}年`);
+      startDateStr = formattedYearDisplay;
     }
     if (!endDateStr && endYearNumber) {
-      endDateStr = endYearNumber < 0 ? `约前${Math.abs(endYearNumber)}年` : `约${endYearNumber}年`;
+      endDateStr = formatYearDisplay(endYearNumber);
     }
   }
 
-  const boxWidth = calculateBoxWidth(spanYears, isOverCentury);
+  const boxWidth = calculateBoxWidth(spanYears, isOverCentury, startDateStr, endDateStr);
 
   // 匹配权威关键信息详情
   const details = getEventDetails(ev.title, 'international');
@@ -324,7 +366,7 @@ function parseInternationalEvent(ev: InternationalEvent): UnifiedTimelineEvent {
     date: ev.date,
     title: ev.title,
     yearSortKey: ev.yearSortKey,
-    yearDisplay: ev.yearDisplay,
+    yearDisplay: formattedYearDisplay,
     specificDate: ev.specificDate,
     spanYears,
     durationNote,
@@ -357,7 +399,7 @@ export interface TimelineColumnGroup {
   isEndMarker?: boolean; // 是否是宏观长跨度事件的结束刻度节点
 }
 
-// 跨越时间超过10/50年的宏观事件多层分轨条目
+// 跨越时间长跨度事件多层分轨条目
 export interface MacroSpanTrackItem {
   event: UnifiedTimelineEvent;
   trackLevel: number; // 0: 第一层, 1: 第二层, 2: 第三层...
@@ -365,48 +407,26 @@ export interface MacroSpanTrackItem {
   endGroupIndex: number; // 终止年份所在的列索引
 }
 
-// 构建时间轴列分组（包含常规事件及跨度宏观事件的起止年份）
+// 构建时间轴列分组（包含常规事件及起止年份）
 export function buildTimelineGroups(events: UnifiedTimelineEvent[]): TimelineColumnGroup[] {
   // key: yearSortKey
   const map = new Map<number, { yearDisplay: string; yearSortKey: number; specificDate?: string; events: UnifiedTimelineEvent[]; isEndMarker?: boolean }>();
   
-  // 1. 汇聚所有事件的起始年份
+  // 1. 汇聚所有事件的起始年份，确保所有事件都直接在时间轴节点上显示卡片，绝不遗漏
   events.forEach((ev) => {
     const key = Math.round(ev.startYearNumber);
     const cur = map.get(key) || {
-      yearDisplay: ev.yearDisplay || (ev.startYearNumber < 0 ? `前${Math.abs(ev.startYearNumber)}年` : `${ev.startYearNumber}年`),
+      yearDisplay: ev.yearDisplay || formatYearDisplay(ev.startYearNumber),
       yearSortKey: ev.startYearNumber,
       specificDate: ev.specificDate,
       events: [],
     };
 
-    // 如果该事件属于上层宏观跨度大事件，下方常规列不需要重复显示
-    if (!ev.isMacroSpan) {
-      cur.events.push(ev);
-    }
+    cur.events.push(ev);
     if (!cur.specificDate && ev.specificDate) {
       cur.specificDate = ev.specificDate;
     }
     map.set(key, cur);
-  });
-
-  // 2. 专门在时间轴上为宏观大事件的“结束日期”注册坐标刻度与绿色结束标签
-  events.forEach((ev) => {
-    if (ev.isMacroSpan && ev.endYearNumber) {
-      const endKey = Math.round(ev.endYearNumber);
-      if (!map.has(endKey)) {
-        let endYearDisplay = ev.endYearNumber < 0 ? `前${Math.abs(ev.endYearNumber)}年` : `${ev.endYearNumber}年`;
-        if (ev.endDateStr && (ev.endDateStr.includes('年') || ev.endDateStr.includes('世纪'))) {
-          endYearDisplay = ev.endDateStr;
-        }
-        map.set(endKey, {
-          yearDisplay: endYearDisplay,
-          yearSortKey: ev.endYearNumber,
-          events: [],
-          isEndMarker: true,
-        });
-      }
-    }
   });
 
   const groups: TimelineColumnGroup[] = [];
