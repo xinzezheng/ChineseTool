@@ -9,10 +9,11 @@ import { KnowledgeMatrixModal } from './components/KnowledgeMatrixModal';
 import { ToolboxHome } from './components/ToolboxHome';
 import { HistoryTimeline } from './components/HistoryTimeline';
 import { DecibelDetector } from './components/DecibelDetector';
+import { QuadraticFunctionVisualizer } from './components/QuadraticFunctionVisualizer';
 
 export function App() {
-  // 当前处于哪一个子工具：'toolbox' (学习工具箱首页) | 'wenyan' (文言文) | 'timeline' (历史时间轴) | 'decibel' (分贝检测)
-  const [currentTool, setCurrentTool] = useState<'toolbox' | 'wenyan' | 'timeline' | 'decibel'>('toolbox');
+  // 当前处于哪一个子工具：'toolbox' (学习工具箱首页) | 'wenyan' (文言文) | 'timeline' (历史时间轴) | 'decibel' (分贝检测) | 'quadratic' (二次函数)
+  const [currentTool, setCurrentTool] = useState<'toolbox' | 'wenyan' | 'timeline' | 'decibel' | 'quadratic'>('toolbox');
 
   // 文章列表数据管理
   const [articles] = useState<Article[]>(DEFAULT_ARTICLES);
@@ -153,7 +154,12 @@ export function App() {
           <DecibelDetector onBack={() => setCurrentTool('toolbox')} />
         )}
 
-        {/* 4. 文言文工具 */}
+        {/* 4. 二次函数模拟图像 */}
+        {currentTool === 'quadratic' && (
+          <QuadraticFunctionVisualizer onBack={() => setCurrentTool('toolbox')} />
+        )}
+
+        {/* 5. 文言文工具 */}
         {currentTool === 'wenyan' && (
           <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 flex-1 flex flex-col">
             {selectedArticle ? (
@@ -194,8 +200,8 @@ export function App() {
 
       </main>
 
-      {/* 全局底部署名：上面细横线隔开小一点，一行小字 Mr.Zheng制作（时间轴和分贝检测内部自带） */}
-      {currentTool !== 'timeline' && currentTool !== 'decibel' && (
+      {/* 全局底部署名：上面细横线隔开小一点，一行小字 Mr.Zheng制作（时间轴、分贝检测和二次函数内部自带） */}
+      {currentTool !== 'timeline' && currentTool !== 'decibel' && currentTool !== 'quadratic' && (
         <footer className="w-full mt-auto py-2.5 px-4 flex flex-col items-center justify-center border-t border-[#E5DACB] bg-[#FAF7F0]/80 shrink-0">
           <div className="text-[11px] text-[#7A6E5E] font-serif tracking-wider">
             Mr.Zheng制作

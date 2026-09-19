@@ -1,27 +1,92 @@
-import React, { useState, useRef, useMemo } from 'react';
-import { ArrowLeft, Search, ChevronLeft, ChevronRight, Globe2, Landmark, Clock, Calendar } from 'lucide-react';
+import React, { useState, useRef, useMemo, useEffect, useCallback } from 'react';
+import {
+  ArrowLeft,
+  Search,
+  ChevronLeft,
+  ChevronRight,
+  Globe2,
+  Landmark,
+  Clock,
+  Calendar,
+  MapPin,
+  Users,
+  BookOpen,
+  Compass,
+  HelpCircle,
+  Milestone,
+  CheckCircle2,
+  Flame,
+  Tag,
+  Award,
+  Sparkles,
+  Lightbulb,
+  X,
+  ChevronDown,
+  Layers,
+  SlidersHorizontal,
+  GitBranch,
+  ArrowUpRight,
+  RotateCw,
+} from 'lucide-react';
 import {
   UnifiedTimelineEvent,
   TimelineColumnGroup,
+  MacroSpanTrackItem,
   UNIFIED_DOMESTIC_EVENTS,
   UNIFIED_INTERNATIONAL_EVENTS,
   buildTimelineGroups,
+  buildMacroSpanTracks,
 } from '../data/timelineModel';
+import { getEventCausality, CausalityQueryResult } from '../data/eventCausality';
 
 interface HistoryTimelineProps {
   onBack: () => void;
 }
 
+// 维度配置列表
+const DIMENSION_CONFIG = [
+  { key: 'time', label: '时间', icon: Clock, color: 'text-[#8C2E22] bg-[#FAF1F0] border-[#ECCDC7]' },
+  { key: 'location', label: '地点', icon: MapPin, color: 'text-[#2B4C7E] bg-[#EFF5FC] border-[#D0E2F7]' },
+  { key: 'figures', label: '人物', icon: Users, color: 'text-[#5B4636] bg-[#F5EFE6] border-[#DFD3C3]' },
+  { key: 'background', label: '背景', icon: Compass, color: 'text-[#475569] bg-[#F1F5F9] border-[#CBD5E1]' },
+  { key: 'cause', label: '原因', icon: HelpCircle, color: 'text-[#B45309] bg-[#FEF3C7] border-[#FDE68A]' },
+  { key: 'process', label: '经过', icon: Milestone, color: 'text-[#047857] bg-[#ECFDF5] border-[#A7F3D0]' },
+  { key: 'result', label: '结果', icon: CheckCircle2, color: 'text-[#0369A1] bg-[#E0F2FE] border-[#BAE6FD]' },
+  { key: 'impact', label: '影响', icon: Flame, color: 'text-[#BE123C] bg-[#FFE4E6] border-[#FECDD3]' },
+  { key: 'nature', label: '性质', icon: Tag, color: 'text-[#6D28D9] bg-[#F5F3FF] border-[#DDD6FE]' },
+  { key: 'status', label: '地位', icon: Award, color: 'text-[#B91C1C] bg-[#FEF2F2] border-[#FECACA]' },
+  { key: 'action', label: '作用', icon: Sparkles, color: 'text-[#1D4ED8] bg-[#EFF6FF] border-[#BFDBFE]' },
+  { key: 'insight', label: '认识/启示', icon: Lightbulb, color: 'text-[#A16207] bg-[#FEFCE8] border-[#FEF08A]' },
+] as const;
+
 export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
   // 当前分类：国内 或 国外
   const [activeRegion, setActiveRegion] = useState<'domestic' | 'international'>('domestic');
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeEventId, setActiveEventId] = useState<number | null>(null);
+  
+  // 横竖屏切换状态
+  const [isLandscape, setIsLandscape] = useState(false);
+
+  // 选中的事件与单维度互斥展开状态
+  const [selectedEventId, setSelectedEventId] = useState<number | null>(null);
+  const [activeDimension, setActiveDimension] = useState<string | null>(null);
+  // 是否打开“相关史事”向上弹出面板
+  const [showCausalityModal, setShowCausalityModal] = useState(false);
+
   const [isSearching, setIsSearching] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const isDraggingRef = useRef(false);
   const startXRef = useRef(0);
+  const startYRef = useRef(0);
   const scrollLeftRef = useRef(0);
+  const scrollTopRef = useRef(0);
+
+  // 高响应度进度条状态与Refs
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
+  const isScrubbingRef = useRef(false);
+  const progressBarTrackRef = useRef<HTMLDivElement>(null);
 
   // 根据当前选择的分类，获取对应的事件列表并生成时间柱金字塔分组
   const currentEvents = useMemo(() => {
@@ -31,6 +96,60 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
   const timelineGroups: TimelineColumnGroup[] = useMemo(() => {
     return buildTimelineGroups(currentEvents);
   }, [currentEvents]);
+
+  // 跨越时间超过10年(国内)/50年(国外)的宏观大事件多层分轨
+  const macroSpanTracks: MacroSpanTrackItem[] = useMemo(() => {
+    return buildMacroSpanTracks(currentEvents, timelineGroups);
+  }, [currentEvents, timelineGroups]);
+
+  // 计算各列在横向卷轴上的精确水平布局坐标（以 gap-12 对应的 48px 为标准间距，center 为严格轴心）
+  const columnOffsets = useMemo(() => {
+    const gap = 48;
+    let offset = 0;
+    const positions: { left: number; width: number; center: number; right: number }[] = [];
+    timelineGroups.forEach((g) => {
+      positions.push({
+        left: offset,
+        width: g.columnWidth,
+        center: offset + g.columnWidth / 2,
+        right: offset + g.columnWidth,
+      });
+      offset += g.columnWidth + gap;
+    });
+    return positions;
+  }, [timelineGroups]);
+
+  const maxTrackLevel = useMemo(() => {
+    if (macroSpanTracks.length === 0) return 0;
+    return Math.max(...macroSpanTracks.map((t) => t.trackLevel)) + 1;
+  }, [macroSpanTracks]);
+
+  // 当前选中的事件对象
+  const selectedEvent = useMemo(() => {
+    if (selectedEventId === null) return null;
+    return currentEvents.find((e) => e.id === selectedEventId) || null;
+  }, [selectedEventId, currentEvents]);
+
+  // 获取当前选中事件的前因后果相关史事
+  const causalityData: CausalityQueryResult = useMemo(() => {
+    if (!selectedEvent) return { causes: [], effects: [] };
+    return getEventCausality(selectedEvent.title);
+  }, [selectedEvent]);
+
+  // 当切换事件时，清空当前激活的维度与弹窗状态
+  const handleSelectEvent = (event: UnifiedTimelineEvent, openCausality: boolean = false) => {
+    setSelectedEventId(event.id);
+    setActiveDimension(null);
+    if (openCausality) {
+      setShowCausalityModal(true);
+    }
+  };
+
+  // 互斥切换维度展示
+  const toggleDimension = (dimKey: string) => {
+    setActiveDimension((prev) => (prev === dimKey ? null : dimKey));
+    setShowCausalityModal(false);
+  };
 
   // 全局检索：支持国内与国外跨库搜索
   const cleanSearch = searchQuery.trim().toLowerCase();
@@ -48,17 +167,17 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
     });
   }, [cleanSearch, allEvents]);
 
-  // 点击搜索结果跳转
+  // 点击搜索结果或相关史事跳转
   const scrollToEvent = (ev: UnifiedTimelineEvent) => {
     if (ev.region !== activeRegion) {
       setActiveRegion(ev.region);
     }
-    setActiveEventId(ev.id);
+    setSelectedEventId(ev.id);
+    setActiveDimension(null);
     setIsSearching(false);
 
-    // 延迟片刻等待 DOM 切换
     setTimeout(() => {
-      const targetElement = document.getElementById(`timeline-event-${ev.id}`);
+      const targetElement = document.getElementById(`timeline-event-${ev.id}`) || document.getElementById(`macro-event-${ev.id}`);
       if (targetElement && scrollContainerRef.current) {
         targetElement.scrollIntoView({
           behavior: 'smooth',
@@ -66,41 +185,155 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
           block: 'nearest',
         });
       }
-    }, 100);
+    }, 120);
   };
 
-  // 鼠标拖拽横向滚动
+  // 根据标题定位并跳转到事件
+  const jumpToEventByTitle = (title: string) => {
+    const cleanT = title.replace(/[《》\(\)（）\s·\-—]/g, '').toLowerCase();
+    const found = allEvents.find((e) => {
+      const et = e.title.replace(/[《》\(\)（）\s·\-—]/g, '').toLowerCase();
+      return et.includes(cleanT) || cleanT.includes(et);
+    });
+
+    if (found) {
+      scrollToEvent(found);
+    } else {
+      setSearchQuery(title);
+      setIsSearching(true);
+    }
+  };
+
+  // 滚动位置监听，更新滚动条进度与左右滑动指示器状态
+  const updateScrollState = useCallback(() => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    if (maxScroll > 0) {
+      if (!isScrubbingRef.current) {
+        const ratio = Math.min(100, Math.max(0, (el.scrollLeft / maxScroll) * 100));
+        setScrollProgress(ratio);
+      }
+      setCanScrollLeft(el.scrollLeft > 15);
+      setCanScrollRight(el.scrollLeft < maxScroll - 15);
+    } else {
+      setScrollProgress(0);
+      setCanScrollLeft(false);
+      setCanScrollRight(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+
+    const onScroll = () => {
+      requestAnimationFrame(updateScrollState);
+    };
+
+    el.addEventListener('scroll', onScroll, { passive: true });
+    updateScrollState();
+    return () => el.removeEventListener('scroll', onScroll);
+  }, [updateScrollState, timelineGroups]);
+
+  // 鼠标拖拽横向与纵向自由滚动
   const handleMouseDown = (e: React.MouseEvent) => {
     if (!scrollContainerRef.current) return;
+    const target = e.target as HTMLElement;
+    if (target.closest('button') || target.closest('input')) return;
+
     isDraggingRef.current = true;
     startXRef.current = e.pageX - scrollContainerRef.current.offsetLeft;
+    startYRef.current = e.pageY - scrollContainerRef.current.offsetTop;
     scrollLeftRef.current = scrollContainerRef.current.scrollLeft;
+    scrollTopRef.current = scrollContainerRef.current.scrollTop;
   };
 
   const handleMouseMove = (e: React.MouseEvent) => {
     if (!isDraggingRef.current || !scrollContainerRef.current) return;
     e.preventDefault();
     const x = e.pageX - scrollContainerRef.current.offsetLeft;
-    const walk = (x - startXRef.current) * 1.5;
-    scrollContainerRef.current.scrollLeft = scrollLeftRef.current - walk;
+    const y = e.pageY - scrollContainerRef.current.offsetTop;
+    const walkX = (x - startXRef.current) * 1.5;
+    const walkY = (y - startYRef.current) * 1.5;
+    scrollContainerRef.current.scrollLeft = scrollLeftRef.current - walkX;
+    scrollContainerRef.current.scrollTop = scrollTopRef.current - walkY;
   };
 
   const handleMouseUpOrLeave = () => {
     isDraggingRef.current = false;
   };
 
-  // 滚轮横向滑动
+  // 滚轮平滑滚动
   const handleWheel = (e: React.WheelEvent) => {
-    if (scrollContainerRef.current && e.deltaY) {
-      scrollContainerRef.current.scrollLeft += e.deltaY * 1.2;
+    if (scrollContainerRef.current) {
+      if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+        scrollContainerRef.current.scrollLeft += (e.deltaX || e.deltaY) * 1.2;
+      } else {
+        const el = scrollContainerRef.current;
+        const canScrollVertically = el.scrollHeight > el.clientHeight;
+        if (canScrollVertically && !e.altKey) {
+          el.scrollTop += e.deltaY * 1.1;
+        } else {
+          el.scrollLeft += e.deltaY * 1.2;
+        }
+      }
     }
   };
 
-  // 左右控制箭头
+  // 左右控制箭头平滑滚动
   const scrollByAmount = (amount: number) => {
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollBy({ left: amount, behavior: 'smooth' });
     }
+  };
+
+  // 拖动时空漫游进度条
+  const handleScrubberAction = useCallback((clientX: number) => {
+    const track = progressBarTrackRef.current;
+    const el = scrollContainerRef.current;
+    if (!track || !el) return;
+
+    const rect = track.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const clampedX = Math.max(0, Math.min(clientX - rect.left, rect.width));
+    const ratio = (clampedX / rect.width) * 100;
+
+    setScrollProgress(ratio);
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    el.scrollLeft = (ratio / 100) * maxScroll;
+  }, []);
+
+  const handleScrubberPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    isScrubbingRef.current = true;
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore
+    }
+    handleScrubberAction(e.clientX);
+  };
+
+  const handleScrubberPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isScrubbingRef.current) return;
+    handleScrubberAction(e.clientX);
+  };
+
+  const handleScrubberPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    isScrubbingRef.current = false;
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      // ignore
+    }
+  };
+
+  const scrollToRatio = (targetRatio: number) => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    el.scrollTo({ left: (targetRatio / 100) * maxScroll, behavior: 'smooth' });
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -109,36 +342,86 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-40 flex flex-col bg-[#F8F5EE] text-[#241F1A] select-none overflow-hidden font-serif">
-      {/* 顶部工具栏：左侧返回 + 中间“国内/国外”两大分类按钮 + 右侧精准搜索 */}
-      <header className="flex-none h-14 px-4 sm:px-8 border-b border-[#E3D8C8] bg-[#FAF7F0] flex items-center justify-between gap-4 z-20 shadow-xs">
-        {/* 左上角返回 */}
-        <button
-          onClick={onBack}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-classical font-bold text-[#4D4236] bg-[#EFE7DA] hover:bg-[#E5DCCF] border border-[#DDD0BE] transition-colors cursor-pointer shadow-2xs shrink-0"
-        >
-          <ArrowLeft className="w-4 h-4 stroke-[2.2]" />
-          <span>返回</span>
-        </button>
+  // 获取当前选中事件的可用维度列表
+  const availableDimensions = useMemo(() => {
+    if (!selectedEvent) return [];
+    const details = selectedEvent.details;
 
-        {/* 核心分类切换按钮：国内 vs 国外 */}
-        <div className="inline-flex items-center p-1 bg-[#ECE3D2] rounded-xl border border-[#DCD0BD] shadow-inner">
+    return DIMENSION_CONFIG.map((dim) => {
+      let content = '';
+      if (details && (details as any)[dim.key]) {
+        content = (details as any)[dim.key];
+      } else {
+        if (dim.key === 'time') content = selectedEvent.date;
+        if (dim.key === 'background' && selectedEvent.era) content = `所属时期：${selectedEvent.era}`;
+      }
+      return {
+        ...dim,
+        content: content.trim(),
+        hasContent: Boolean(content.trim()),
+      };
+    }).filter((d) => d.hasContent);
+  }, [selectedEvent]);
+
+  // 跨度卡片垂直阶梯高度（横屏与紧凑模式下动态微调）
+  const baseMacroCardBottomY = isLandscape ? 170 : 210;
+  const macroTrackStepY = isLandscape ? 110 : 125;
+
+  return (
+    <div
+      className={`fixed inset-0 z-40 flex flex-col bg-[#F8F5EE] text-[#241F1A] select-none overflow-hidden font-serif transition-all duration-300 ${
+        isLandscape
+          ? 'portrait:w-[100vh] portrait:h-[100vw] portrait:fixed portrait:top-1/2 portrait:left-1/2 portrait:-translate-x-1/2 portrait:-translate-y-1/2 portrait:rotate-90 portrait:origin-center scale-[0.92] sm:scale-100'
+          : ''
+      }`}
+    >
+      {/* 顶部工具栏：左侧返回与横竖屏切换 + 中间“国内/国外”两大分类按钮 + 右侧精准搜索 */}
+      <header className="flex-none h-14 px-2 sm:px-6 border-b border-[#E3D8C8] bg-[#FAF7F0] flex items-center justify-between gap-1.5 sm:gap-4 z-30 shadow-xs">
+        {/* 左侧操作组：返回 + 横竖屏切换 */}
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          <button
+            onClick={onBack}
+            className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-classical font-bold text-[#4D4236] bg-[#EFE7DA] hover:bg-[#E5DCCF] border border-[#DDD0BE] transition-colors cursor-pointer shadow-2xs shrink-0 whitespace-nowrap"
+          >
+            <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.2]" />
+            <span>返回</span>
+          </button>
+
+          {/* 横屏 / 竖屏切换按钮 */}
+          <button
+            type="button"
+            onClick={() => setIsLandscape((prev) => !prev)}
+            className={`inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-classical font-bold transition-all cursor-pointer shadow-2xs shrink-0 whitespace-nowrap border ${
+              isLandscape
+                ? 'bg-[#8C2E22] text-white border-[#742318] ring-2 ring-[#8C2E22]/20'
+                : 'bg-[#FAF3E8] hover:bg-[#F2E5D3] text-[#8C2E22] border-[#E5D5BF]'
+            }`}
+            title={isLandscape ? '切换为普通竖屏视图' : '切换为横屏移动端宽屏视界'}
+          >
+            <RotateCw className={`w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform ${isLandscape ? 'rotate-90' : ''}`} />
+            <span>{isLandscape ? '竖屏' : '横屏'}</span>
+          </button>
+        </div>
+
+        {/* 核心分类切换按钮：国内 vs 国外（加强 shrink-0 与 whitespace-nowrap 杜绝换行变形） */}
+        <div className="inline-flex items-center p-0.5 sm:p-1 bg-[#ECE3D2] rounded-xl border border-[#DCD0BD] shadow-inner shrink-0">
           <button
             type="button"
             onClick={() => {
               setActiveRegion('domestic');
-              setActiveEventId(null);
+              setSelectedEventId(null);
+              setActiveDimension(null);
+              setShowCausalityModal(false);
             }}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs sm:text-sm font-classical font-bold transition-all cursor-pointer ${
+            className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-classical font-bold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
               activeRegion === 'domestic'
                 ? 'bg-white text-[#8C2E22] shadow-sm scale-[1.02]'
                 : 'text-[#695C4C] hover:text-[#231F1B] hover:bg-white/40'
             }`}
           >
-            <Landmark className="w-4 h-4" />
-            <span>国内历史</span>
-            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-[#FAF3E8] text-[#8C2E22]/80 border border-[#E8DEC8]">
+            <Landmark className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+            <span className="whitespace-nowrap">国内历史</span>
+            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-[#FAF3E8] text-[#8C2E22]/80 border border-[#E8DEC8] shrink-0">
               {UNIFIED_DOMESTIC_EVENTS.length}
             </span>
           </button>
@@ -147,26 +430,28 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
             type="button"
             onClick={() => {
               setActiveRegion('international');
-              setActiveEventId(null);
+              setSelectedEventId(null);
+              setActiveDimension(null);
+              setShowCausalityModal(false);
             }}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs sm:text-sm font-classical font-bold transition-all cursor-pointer ${
+            className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-classical font-bold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
               activeRegion === 'international'
                 ? 'bg-white text-[#2B4C7E] shadow-sm scale-[1.02]'
                 : 'text-[#695C4C] hover:text-[#231F1B] hover:bg-white/40'
             }`}
           >
-            <Globe2 className="w-4 h-4" />
-            <span>国外历史</span>
-            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-[#EFF5FC] text-[#2B4C7E]/80 border border-[#D3E2F4]">
+            <Globe2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+            <span className="whitespace-nowrap">国外历史</span>
+            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-[#EFF5FC] text-[#2B4C7E]/80 border border-[#D3E2F4] shrink-0">
               {UNIFIED_INTERNATIONAL_EVENTS.length}
             </span>
           </button>
         </div>
 
-        {/* 右上角搜索栏 */}
-        <div className="relative w-48 sm:w-64">
+        {/* 右上角搜索栏：自适应弹性宽度 */}
+        <div className="relative w-24 sm:w-48 md:w-60 shrink-0">
           <div className="relative">
-            <Search className="w-4 h-4 text-[#8C7F6F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#8C7F6F] absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
@@ -176,14 +461,14 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
               }}
               onFocus={() => setIsSearching(true)}
               onKeyDown={handleKeyDown}
-              placeholder="搜索事件、年份或日期..."
-              className="w-full pl-9 pr-7 py-1.5 text-xs sm:text-sm bg-white border border-[#D5C9B8] rounded-full focus:outline-none focus:border-[#A33526] text-[#241F1A] placeholder-[#968A7C] transition-all shadow-2xs"
+              placeholder="搜索事件/年份..."
+              className="w-full pl-7 sm:pl-9 pr-6 sm:pr-7 py-1 sm:py-1.5 text-xs sm:text-sm bg-white border border-[#D5C9B8] rounded-full focus:outline-none focus:border-[#A33526] text-[#241F1A] placeholder-[#968A7C] transition-all shadow-2xs whitespace-nowrap truncate"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[#8C7F6F] hover:text-[#231F1B]"
+                className="absolute right-2 sm:right-2.5 top-1/2 -translate-y-1/2 text-xs text-[#8C7F6F] hover:text-[#231F1B]"
               >
                 ✕
               </button>
@@ -232,25 +517,7 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
         </div>
       </header>
 
-      {/* 提示辅助小条：塔式层叠规范说明 */}
-      <div className="flex-none px-6 py-1 bg-[#F4EDE0] border-b border-[#E3D8C8] flex items-center justify-between text-[11px] text-[#7A6D5D]">
-        <div className="flex items-center gap-3">
-          <span className="font-bold text-[#4D4133]">
-            {activeRegion === 'domestic' ? '🇨🇳 中国历史时间轴' : '🌍 世界历史时间轴'}
-          </span>
-          <span className="hidden sm:inline text-[#8C7E6E]">
-            · 坐标轴上方：展示完整事件与时间段（跨度长的大事件稳固居于底层，小跨度事件像塔形向上堆叠）
-          </span>
-          <span className="hidden sm:inline text-[#8C7E6E]">
-            · 坐标轴下方：上行年份、下行具体日期，独立规整展示
-          </span>
-        </div>
-        <div className="text-[#8C7E6E] font-sans">
-          共收录 {currentEvents.length} 项重大历史事件
-        </div>
-      </div>
-
-      {/* 主横向滚动画卷区域 */}
+      {/* 主横向+纵向自由滚动画卷区域（支持自由上下拖动浏览密集卡片与全貌） */}
       <div className="flex-1 flex overflow-hidden relative">
         <main
           ref={scrollContainerRef}
@@ -259,98 +526,356 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
           onMouseUp={handleMouseUpOrLeave}
           onMouseLeave={handleMouseUpOrLeave}
           onWheel={handleWheel}
-          className="flex-1 overflow-x-auto overflow-y-hidden cursor-grab active:cursor-grabbing select-none relative flex flex-col scroll-smooth classical-scroll-x"
-          style={{ scrollbarWidth: 'thin' }}
+          className="flex-1 overflow-x-auto overflow-y-auto select-none cursor-grab active:cursor-grabbing classical-scroll-x classical-scroll-y relative flex flex-col justify-end"
         >
-          {/* 画卷内容容器：横向延展 */}
-          <div className="min-w-max h-full flex flex-col justify-end relative px-12 sm:px-20 pb-4">
+          <div className="min-w-max min-h-full flex flex-col justify-end relative px-10 sm:px-20 pb-6 pt-10">
             
-            {/* 上半部分：所有历史事件卡片（位于坐标轴上方） */}
-            {/* 使用 flex-1 占据绝大部分高度，并通过 flex items-end 紧贴坐标轴 */}
-            <div className="flex-1 flex items-end relative z-10 pt-8 pb-3">
-              <div className="flex items-end gap-10 sm:gap-14 relative">
+            {/* 上半部分：分层排布（常规事件柱 + 跨度分级显示：国内大括号/国外右侧虚线） */}
+            <div
+              className="flex-1 flex flex-col justify-end relative z-10 pb-3"
+              style={{
+                minHeight: maxTrackLevel > 0 ? `${maxTrackLevel * macroTrackStepY + baseMacroCardBottomY + 60}px` : '320px',
+                paddingTop: maxTrackLevel > 0 ? `${maxTrackLevel * macroTrackStepY + 40}px` : '20px',
+              }}
+            >
+              {/* 分级跨度大事件层（国内>=10年显示大括号及年份；国外>=50年显示右侧虚线竖线，虚线止于事件底部） */}
+              {macroSpanTracks.length > 0 && (
+                <div className="absolute inset-0 pointer-events-none z-20">
+                  {macroSpanTracks.map((item) => {
+                    const isSelected = selectedEventId === item.event.id;
+                    const startPos = columnOffsets[item.startGroupIndex];
+                    const endPos = columnOffsets[item.endGroupIndex];
+                    if (!startPos) return null;
+
+                    // 虚线与大括号严格以列中心 (center) 轴线为准
+                    const leftCenter = startPos.center;
+                    const rightCenter = endPos ? endPos.center : leftCenter + 280;
+                    const spanWidth = Math.max(280, rightCenter - leftCenter);
+
+                    // 卡片距离底部主轴的垂直基准高度，虚线精准止步于该高度（不延伸整个页面）
+                    const cardBottomY = baseMacroCardBottomY + item.trackLevel * macroTrackStepY;
+                    const lineHeight = cardBottomY - 24; // 主轴节点 (bottom: 24px) 延伸至卡片底部
+
+                    const isDomestic = item.event.region === 'domestic';
+                    const themeColor = isDomestic ? '#A33526' : '#2B4C7E';
+                    const themeBorder = isDomestic ? 'border-[#A33526]' : 'border-[#2B4C7E]';
+                    const themeDashedBorder = isDomestic ? 'border-[#A33526]/75' : 'border-[#2B4C7E]/75';
+                    const themeBg = isDomestic ? 'bg-[#FAF1F0]' : 'bg-[#EFF5FC]';
+                    const themeText = isDomestic ? 'text-[#8C2E22]' : 'text-[#2B4C7E]';
+
+                    return (
+                      <div key={`macro-track-${item.event.id}-${item.trackLevel}`} className="absolute inset-0 pointer-events-none">
+                        {/* 起始垂直虚线：从起始主轴节点垂直向上延伸，精确到达卡片底部即停止 */}
+                        <div
+                          style={{
+                            position: 'absolute',
+                            left: `${leftCenter}px`,
+                            bottom: '24px',
+                            height: `${lineHeight}px`,
+                          }}
+                          className={`w-0 border-l-2 border-dashed transition-all duration-300 z-10 ${
+                            isSelected ? `${themeBorder} opacity-100` : `${themeDashedBorder} opacity-70`
+                          }`}
+                        >
+                          {/* 底部主轴连接圆点 */}
+                          <div
+                            style={{ backgroundColor: themeColor }}
+                            className="absolute -bottom-1 -left-[5px] w-2.5 h-2.5 rounded-full border-2 border-white shadow-xs"
+                          />
+                        </div>
+
+                        {/* 终止垂直虚线：对于国外>=50年显示右侧虚线竖线，从结束主轴节点垂直向上延伸到达卡片底部即停止 */}
+                        <div
+                          style={{
+                            position: 'absolute',
+                            left: `${rightCenter}px`,
+                            bottom: '24px',
+                            height: `${lineHeight}px`,
+                          }}
+                          className={`w-0 border-l-2 border-dashed transition-all duration-300 z-10 ${
+                            isSelected ? `${themeBorder} opacity-100` : `${themeDashedBorder} opacity-70`
+                          }`}
+                        >
+                          {/* 底部主轴连接圆点 */}
+                          <div
+                            style={{ backgroundColor: themeColor }}
+                            className="absolute -bottom-1 -left-[5px] w-2.5 h-2.5 rounded-full border-2 border-white shadow-xs"
+                          />
+                        </div>
+
+                        {/* 针对国内历史跨度>10年的上方大括号拱形装饰或跨度顶梁 */}
+                        {isDomestic && (
+                          <div
+                            style={{
+                              position: 'absolute',
+                              left: `${leftCenter}px`,
+                              width: `${spanWidth}px`,
+                              bottom: `${cardBottomY - 14}px`,
+                              height: '14px',
+                            }}
+                            className="flex items-end justify-center pointer-events-none z-15 opacity-85"
+                          >
+                            <svg className="w-full h-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 100 14">
+                              {/* 经典大括号拱形曲线 */}
+                              <path
+                                d="M 0 14 Q 0 0, 10 0 L 45 0 Q 50 0, 50 -3 Q 50 0, 55 0 L 90 0 Q 100 0, 100 14"
+                                fill="none"
+                                stroke="#A33526"
+                                strokeWidth="2"
+                                strokeDasharray="3 3"
+                              />
+                            </svg>
+                          </div>
+                        )}
+
+                        {/* 宏观大事件卡片实体（位于虚线与大括号上方作为跨度顶梁） */}
+                        <div
+                          id={`macro-event-${item.event.id}`}
+                          onClick={() => handleSelectEvent(item.event)}
+                          style={{
+                            position: 'absolute',
+                            left: `${leftCenter}px`,
+                            bottom: `${cardBottomY}px`,
+                            width: `${spanWidth}px`,
+                          }}
+                          className={`pointer-events-auto rounded-2xl border-2 transition-all duration-300 p-3 sm:p-3.5 shadow-md cursor-pointer text-left z-20 ${
+                            isSelected
+                              ? `bg-white ${themeBorder} ring-3 ring-[#A33526]/30 shadow-xl scale-[1.01]`
+                              : 'bg-[#FCFAF7] hover:bg-white border-[#8C2E22]/60 hover:border-[#A33526] hover:shadow-lg'
+                          }`}
+                        >
+                          {/* 卡片头部：时间跨度与宏观标识 */}
+                          <div className="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
+                            <span
+                              className={`text-[11px] px-2.5 py-0.5 rounded-full font-sans font-bold leading-tight flex items-center gap-1 border ${
+                                themeBg
+                              } ${themeText} ${isDomestic ? 'border-[#ECCDC7]' : 'border-[#D0E2F7]'}`}
+                            >
+                              <Clock className="w-3 h-3 shrink-0 opacity-80" />
+                              <span className="whitespace-nowrap">{item.event.date}</span>
+                            </span>
+
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              {/* 相关史事快捷入口按钮 */}
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleSelectEvent(item.event, true);
+                                }}
+                                className="text-[11px] px-2.5 py-0.5 rounded-md font-classical font-bold bg-[#8C2E22] text-white hover:bg-[#A33526] transition-colors flex items-center gap-1 shadow-2xs cursor-pointer whitespace-nowrap"
+                                title="查看该事件的前因后果相关史事"
+                              >
+                                <GitBranch className="w-3 h-3" />
+                                <span>相关史事</span>
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* 事件完整名称 */}
+                          <h3 className="font-classical font-bold text-sm sm:text-base text-[#1F1C18] leading-tight group-hover:text-[#A33526] transition-colors mb-2 break-words">
+                            {item.event.title}
+                          </h3>
+
+                          {/* 起止方格与全景延伸带 */}
+                          {item.event.startDateStr && item.event.endDateStr && (
+                            <div className="pt-2 border-t border-[#E8DEC8] flex items-center justify-between gap-2 text-xs font-sans">
+                              {/* 起始方格 */}
+                              <div className="flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-[#FAF3E8] border border-[#E0D0BD] text-[#8C2E22] font-bold shrink-0 shadow-2xs whitespace-nowrap">
+                                <span className="text-[10px] text-[#A65B32] font-serif">起:</span>
+                                <span>{item.event.startDateStr}</span>
+                              </div>
+
+                              {/* 跨度延伸连线 */}
+                              <div className="flex-1 flex items-center justify-center relative px-2">
+                                <div className="w-full h-1 bg-gradient-to-r from-[#A33526]/70 via-[#8A5A2B] to-[#2B4C7E]/70 rounded-full" />
+                              </div>
+
+                              {/* 终止方格 */}
+                              <div className="flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-[#EFF5FC] border border-[#CBDDF5] text-[#2B4C7E] font-bold shrink-0 shadow-2xs whitespace-nowrap">
+                                <span className="text-[10px] text-[#4A72A8] font-serif">止:</span>
+                                <span>{item.event.endDateStr}</span>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* 下方常规历史事件列（按时间柱严格居中排布，圆圈与年份精准轴线对齐，多事件自适应字体与缩放） */}
+              <div className="flex items-end gap-12 relative z-10">
                 {timelineGroups.map((group) => {
+                  const eventCount = group.events.length;
+                  const isDense = eventCount >= 2;
+
                   return (
                     <div
                       key={group.key}
-                      className="flex flex-col items-center shrink-0 w-64 sm:w-72 relative group"
+                      style={{
+                        width: `${group.columnWidth}px`,
+                      }}
+                      className="flex flex-col items-center justify-end shrink-0 relative group transition-all duration-300 text-center"
                     >
-                      {/* 同一时间柱上的事件卡片群：向上金字塔堆叠 */}
-                      {/* group.events 已经按照 spanYears 降序排好：
-                          index 0 是跨度最广的事件（最底座），后续越往上跨度越小。
-                          使用 flex-col-reverse 时：
-                          第 0 项在最下面，后面的项逐层叠在上方，形成下宽上窄的金字塔！ */}
-                      <div className="w-full flex flex-col-reverse gap-2.5 mb-2.5">
-                        {group.events.map((event, idx) => {
-                          const isSelected = activeEventId === event.id;
-                          const isWideSpan = event.spanYears >= 3;
+                      {/* 同一时间柱上的常规事件卡片群：居中金字塔向上堆叠 */}
+                      {group.events.length > 0 ? (
+                        <div className={`w-full flex flex-col-reverse items-center ${isDense ? 'gap-2 mb-2' : 'gap-2.5 mb-2.5'}`}>
+                          {group.events.map((event) => {
+                            const isSelected = selectedEventId === event.id;
 
-                          return (
-                            <div
-                              key={event.id}
-                              id={`timeline-event-${event.id}`}
-                              onClick={() => setActiveEventId(event.id)}
-                              className={`p-3 rounded-xl border transition-all duration-200 shadow-xs cursor-pointer w-full text-left relative ${
-                                isSelected
-                                  ? 'bg-white border-[#A33526] ring-2 ring-[#A33526]/25 shadow-md scale-[1.02] z-30'
-                                  : 'bg-[#FCFAF7] hover:bg-white border-[#E4DCCE] hover:border-[#B5A591]'
-                              }`}
-                            >
-                              {/* 卡片上方：完整显示事件时间（上方只显示时间与内容） */}
-                              <div className="flex items-center justify-between gap-1.5 mb-1.5 flex-wrap">
-                                <span
-                                  className={`text-[11px] px-2.5 py-0.5 rounded font-sans font-bold leading-tight flex items-center gap-1 ${
-                                    event.region === 'domestic'
-                                      ? 'bg-[#FAF1F0] text-[#A33526] border border-[#ECCDC7]'
-                                      : 'bg-[#EFF5FC] text-[#2B4C7E] border border-[#D0E2F7]'
+                            return (
+                              <div
+                                key={event.id}
+                                id={`timeline-event-${event.id}`}
+                                onClick={() => handleSelectEvent(event)}
+                                style={{ width: `${event.boxWidth}px` }}
+                                className={`rounded-xl border transition-all duration-300 shadow-xs cursor-pointer text-left relative ${
+                                  isDense ? 'p-2.5' : 'p-3'
+                                } ${
+                                  isSelected
+                                    ? 'bg-white border-[#A33526] ring-2 ring-[#A33526]/30 shadow-lg scale-[1.02] z-30'
+                                    : 'bg-[#FCFAF7] hover:bg-white border-[#E4DCCE] hover:border-[#B5A591] hover:shadow-md'
+                                }`}
+                              >
+                                {/* 卡片上方：完整显示事件时间 + 快捷相关史事按钮 */}
+                                <div className="flex items-center justify-between gap-1.5 mb-1.5 flex-wrap">
+                                  <span
+                                    className={`text-[11px] px-2 py-0.5 rounded font-sans font-bold leading-tight flex items-center gap-1 shrink-0 whitespace-nowrap ${
+                                      event.region === 'domestic'
+                                        ? 'bg-[#FAF1F0] text-[#A33526] border border-[#ECCDC7]'
+                                        : 'bg-[#EFF5FC] text-[#2B4C7E] border border-[#D0E2F7]'
+                                    }`}
+                                  >
+                                    <Clock className="w-3 h-3 shrink-0 opacity-75" />
+                                    <span className="whitespace-nowrap">{event.date}</span>
+                                  </span>
+
+                                  {/* 卡片右上角快捷“相关史事”按钮 */}
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleSelectEvent(event, true);
+                                    }}
+                                    className="text-[10px] px-2 py-0.5 rounded font-classical font-bold bg-[#FAF3E8] hover:bg-[#8C2E22] text-[#8C2E22] hover:text-white border border-[#E5D7C3] transition-colors flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
+                                    title="查看前因后果相关史事"
+                                  >
+                                    <GitBranch className="w-3 h-3" />
+                                    <span>相关史事</span>
+                                  </button>
+                                </div>
+
+                                {/* 事件完整名称：根据多事件密集度自适应字体大小 */}
+                                <h3
+                                  className={`font-classical font-bold text-[#1F1C18] leading-snug group-hover:text-[#A33526] transition-colors break-words ${
+                                    isDense ? 'text-xs sm:text-sm' : 'text-sm sm:text-base'
                                   }`}
                                 >
-                                  <Clock className="w-3 h-3 shrink-0 opacity-75" />
-                                  <span>{event.date}</span>
-                                </span>
+                                  {event.title}
+                                </h3>
 
-                                {event.era && (
-                                  <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#F0EBE0] text-[#7A6F62] font-sans">
-                                    {event.era}
-                                  </span>
+                                {/* 起止方格与跨度显示 */}
+                                {event.isOverCentury ? (
+                                  <div className="mt-2 pt-1.5 border-t border-[#E8DEC8] flex flex-col gap-1 text-xs font-sans">
+                                    <div className="flex items-center justify-between gap-1.5">
+                                      {/* 起始方格 */}
+                                      <div className="flex items-center gap-1 px-2 py-0.5 rounded bg-[#FAF3E8] border border-[#E0D0BD] text-[#8C2E22] font-bold shrink-0 whitespace-nowrap">
+                                        <span className="text-[10px] text-[#A65B32] font-serif">起:</span>
+                                        <span>{event.startDateStr || event.yearDisplay}</span>
+                                      </div>
+
+                                      {/* 跨度渐变连线 */}
+                                      <div className="flex-1 flex items-center justify-center relative px-1">
+                                        <div className="w-full h-0.5 bg-gradient-to-r from-[#A33526]/40 via-[#8A5A2B]/40 to-[#2B4C7E]/40 rounded-full" />
+                                      </div>
+
+                                      {/* 终止方格 */}
+                                      <div className="flex items-center gap-1 px-2 py-0.5 rounded bg-[#EFF5FC] border border-[#CBDDF5] text-[#2B4C7E] font-bold shrink-0 whitespace-nowrap">
+                                        <span className="text-[10px] text-[#4A72A8] font-serif">止:</span>
+                                        <span>{event.endDateStr || '—'}</span>
+                                      </div>
+                                    </div>
+
+                                    {/* 跨度时间备注胶囊 */}
+                                    <div className="flex items-center justify-between gap-1 mt-0.5">
+                                      <span className="px-2 py-0.5 text-[10px] bg-[#FAF3E8] text-[#8C5D30] font-bold border border-[#E0D0BD] rounded-md shadow-2xs whitespace-nowrap">
+                                        跨度约 {Math.round(event.spanYears)} 年
+                                      </span>
+                                      {event.durationNote && (
+                                        <span className="text-[10px] text-[#7A6B5D] truncate font-serif" title={event.durationNote}>
+                                          {event.durationNote}
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                ) : event.showStartEndBracket && event.startDateStr && event.endDateStr ? (
+                                  <div className="mt-2 pt-1.5 border-t border-[#E8DEC8] flex flex-col gap-1 text-xs font-sans">
+                                    <div className="flex items-center justify-between gap-2">
+                                      <div className="flex items-center gap-1 px-2 py-0.5 rounded bg-[#FAF3E8] border border-[#E0D0BD] text-[#8C2E22] font-bold shrink-0 whitespace-nowrap">
+                                        <span className="text-[10px] text-[#A65B32] font-serif">起:</span>
+                                        <span>{event.startDateStr}</span>
+                                      </div>
+
+                                      <div className="flex-1 flex items-center justify-center relative px-2">
+                                        <div className="w-full h-0.5 bg-gradient-to-r from-[#A33526]/40 via-[#8A5A2B]/40 to-[#2B4C7E]/40 rounded-full" />
+                                      </div>
+
+                                      <div className="flex items-center gap-1 px-2 py-0.5 rounded bg-[#EFF5FC] border border-[#CBDDF5] text-[#2B4C7E] font-bold shrink-0 whitespace-nowrap">
+                                        <span className="text-[10px] text-[#4A72A8] font-serif">止:</span>
+                                        <span>{event.endDateStr}</span>
+                                      </div>
+                                    </div>
+                                    {event.spanYears >= 1 && (
+                                      <div className="flex items-center justify-end">
+                                        <span className="text-[10px] text-[#8C5D30] font-sans font-medium">
+                                          历时约 {Math.round(event.spanYears)} 年
+                                        </span>
+                                      </div>
+                                    )}
+                                  </div>
+                                ) : null}
+
+                                {/* 超长时间备注 */}
+                                {event.durationNote && !event.showStartEndBracket && (
+                                  <div className="mt-1.5 pt-1.5 border-t border-[#EDE4D5] flex items-center gap-1 text-[11px] text-[#8C5D30] font-sans">
+                                    <Calendar className="w-3 h-3 shrink-0 text-[#8C5D30]/80" />
+                                    <span className="font-medium whitespace-nowrap">{event.durationNote}</span>
+                                  </div>
                                 )}
                               </div>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <div className="w-full h-6 mb-2.5" />
+                      )}
 
-                              {/* 事件完整名称 */}
-                              <h3 className="font-classical font-bold text-sm sm:text-base text-[#1F1C18] leading-snug group-hover:text-[#A33526] transition-colors">
-                                {event.title}
-                              </h3>
+                      {/* 连接竖线：严格居中将事件卡片引向下方坐标轴 */}
+                      <div className="w-0.5 h-4 bg-[#8A5A2B]/40 group-hover:bg-[#A33526] transition-colors mx-auto" />
 
-                              {/* 超长时间备注 / 跨度说明（用户要求：如果有超长的时间的话，以最长的时间形式显示在那里，然后备注是很长时间的到达哪个时间） */}
-                              {event.durationNote && (
-                                <div className="mt-1.5 pt-1.5 border-t border-[#EDE4D5] flex items-center gap-1 text-[11px] text-[#8C5D30] font-sans">
-                                  <Calendar className="w-3 h-3 shrink-0 text-[#8C5D30]/80" />
-                                  <span className="font-medium">{event.durationNote}</span>
-                                </div>
-                              )}
-
-                              {/* 金字塔层级标记：如果是多重叠事件，显示底层基座与上层位置 */}
-                              {group.events.length > 1 && (
-                                <div className="absolute right-2 -bottom-2 text-[9px] px-1.5 py-0.2 rounded-full bg-[#EFE6D8] text-[#7A6F60] font-sans font-bold border border-[#DDD0BF]">
-                                  {idx === 0
-                                    ? '底座大跨度'
-                                    : `塔叠第 ${idx + 1} 层`}
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-
-                      {/* 连接竖线：将事件卡片引向下方坐标轴 */}
-                      <div className="w-0.5 h-4 bg-[#8A5A2B]/40 group-hover:bg-[#A33526] transition-colors" />
-
-                      {/* 坐标轴节点圆圈 */}
+                      {/* 坐标轴节点圆圈：严格居中 */}
                       <div
-                        className="w-6 h-6 rounded-full border-2 border-[#8A5A2B] bg-[#FCFAF7] group-hover:border-[#A33526] group-hover:scale-110 flex items-center justify-center transition-all cursor-pointer shadow-xs z-20"
+                        onClick={() => {
+                          if (group.events.length > 0) {
+                            handleSelectEvent(group.events[0]);
+                          }
+                        }}
+                        className={`w-6 h-6 rounded-full border-2 bg-[#FCFAF7] group-hover:scale-110 flex items-center justify-center transition-all cursor-pointer shadow-xs z-20 mx-auto ${
+                          group.isEndMarker
+                            ? 'border-[#266B3F] group-hover:border-[#1E7238]'
+                            : 'border-[#8A5A2B] group-hover:border-[#A33526]'
+                        }`}
                         title={`${group.yearDisplay}${group.specificDate ? ' ' + group.specificDate : ''}`}
                       >
-                        <div className="w-2 h-2 rounded-full bg-[#8A5A2B] group-hover:bg-[#A33526]" />
+                        <div
+                          className={`w-2 h-2 rounded-full ${
+                            group.isEndMarker
+                              ? 'bg-[#266B3F] group-hover:bg-[#1E7238]'
+                              : 'bg-[#8A5A2B] group-hover:bg-[#A33526]'
+                          }`}
+                        />
                       </div>
                     </div>
                   );
@@ -361,19 +886,27 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
             {/* 贯穿全图的水平时间坐标主轴 */}
             <div className="relative h-1.5 bg-gradient-to-r from-[#A33526]/60 via-[#8A5A2B] to-[#2B4C7E]/60 rounded-full z-10 shadow-2xs w-full" />
 
-            {/* 下半部分：只显示日期（严格按照用户要求：提前在坐标轴上面显示年份为第一行，具体日期换行显示在第二行，与上方完全分离，决不重叠） */}
+            {/* 下半部分：只显示日期（第一行年份，第二行具体日期，独立规整展示；结束时间以统一绿色区域标示） */}
             <div className="h-20 flex items-start pt-2 relative z-10">
-              <div className="flex items-start gap-10 sm:gap-14 relative">
+              <div className="flex items-start gap-12 relative">
                 {timelineGroups.map((group) => {
                   return (
                     <div
                       key={`date-${group.key}`}
-                      className="shrink-0 w-64 sm:w-72 flex flex-col items-center text-center space-y-1"
+                      style={{ width: `${group.columnWidth}px` }}
+                      className="shrink-0 flex flex-col items-center justify-start text-center space-y-1 transition-all duration-300"
                     >
-                      {/* 第一行：年份 */}
-                      <div className="font-classical font-bold text-sm sm:text-base text-[#8C2E22] tracking-wide bg-[#F4EBDB] px-3 py-0.5 rounded-full border border-[#E2D4C0] shadow-2xs whitespace-nowrap">
-                        {group.yearDisplay}
-                      </div>
+                      {/* 第一行：年份 (结束日期统一使用绿色区域标签，起始/常规使用红褐色胶囊标签) */}
+                      {group.isEndMarker ? (
+                        <div className="font-classical font-bold text-xs sm:text-sm text-[#1E7238] tracking-wide bg-[#EAF6EE] px-3 py-0.5 rounded-full border border-[#B8E2C4] shadow-2xs whitespace-nowrap flex items-center gap-1">
+                          <span className="text-[10px] text-[#2F855A] font-serif font-normal">止:</span>
+                          <span>{group.yearDisplay}</span>
+                        </div>
+                      ) : (
+                        <div className="font-classical font-bold text-xs sm:text-sm text-[#8C2E22] tracking-wide bg-[#F4EBDB] px-3 py-0.5 rounded-full border border-[#E2D4C0] shadow-2xs whitespace-nowrap">
+                          {group.yearDisplay}
+                        </div>
+                      )}
 
                       {/* 第二行：具体日期（如果有具体日期就换行显示在第二行） */}
                       {group.specificDate ? (
@@ -394,25 +927,445 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
           </div>
         </main>
 
-        {/* 快捷左右平移悬浮按钮 */}
+        {/* 左右滑动的悬浮指示器 */}
         <button
           type="button"
-          onClick={() => scrollByAmount(-550)}
-          className="absolute left-6 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 hover:bg-white shadow-lg border border-[#DDD2C2] text-[#473F35] hover:text-[#A33526] flex items-center justify-center cursor-pointer transition-all z-30"
-          title="向左平移"
+          onClick={() => scrollByAmount(-600)}
+          disabled={!canScrollLeft}
+          className={`absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/95 hover:bg-white shadow-xl border border-[#DDD2C2] text-[#473F35] flex items-center justify-center transition-all z-30 ${
+            canScrollLeft
+              ? 'hover:text-[#A33526] hover:scale-110 cursor-pointer opacity-100'
+              : 'opacity-35 cursor-not-allowed'
+          }`}
+          title="向左平移浏览历史"
         >
-          <ChevronLeft className="w-6 h-6" />
+          <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2]" />
         </button>
 
         <button
           type="button"
-          onClick={() => scrollByAmount(550)}
-          className="absolute right-6 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 hover:bg-white shadow-lg border border-[#DDD2C2] text-[#473F35] hover:text-[#A33526] flex items-center justify-center cursor-pointer transition-all z-30"
-          title="向右平移"
+          onClick={() => scrollByAmount(600)}
+          disabled={!canScrollRight}
+          className={`absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/95 hover:bg-white shadow-xl border border-[#DDD2C2] text-[#473F35] flex items-center justify-center transition-all z-30 ${
+            canScrollRight
+              ? 'hover:text-[#A33526] hover:scale-110 cursor-pointer opacity-100 ring-2 ring-[#A33526]/20 animate-pulse'
+              : 'opacity-35 cursor-not-allowed'
+          }`}
+          title="向右平移浏览历史"
         >
-          <ChevronRight className="w-6 h-6" />
+          <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2]" />
         </button>
       </div>
+
+      {/* 独立时空漫游进度条 */}
+      <div className="flex-none bg-[#F7F2E8] border-t border-[#E4D7C4] px-2 sm:px-8 py-2 flex items-center justify-between gap-2 sm:gap-4 z-20 shadow-xs">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          <span className="text-xs font-classical font-bold text-[#8C2E22] flex items-center gap-1">
+            <span className="whitespace-nowrap">漫游</span>
+            <span className="font-sans font-bold bg-[#FAF2E5] text-[#8C2E22] px-1.5 py-0.5 rounded border border-[#ECDCC7] text-[10px] sm:text-[11px] whitespace-nowrap">
+              {Math.round(scrollProgress)}%
+            </span>
+          </span>
+        </div>
+
+        {/* 高跟手性无延迟滑动触控条 */}
+        <div
+          ref={progressBarTrackRef}
+          onPointerDown={handleScrubberPointerDown}
+          onPointerMove={handleScrubberPointerMove}
+          onPointerUp={handleScrubberPointerUp}
+          onPointerCancel={handleScrubberPointerUp}
+          className="relative flex-1 h-8 flex items-center cursor-pointer touch-none select-none group"
+          title="点击或拖动直接跳转到对应时空"
+        >
+          {/* 底轨 */}
+          <div className="w-full h-2 bg-[#E6DCCF] rounded-full overflow-hidden shadow-inner border border-[#D8CCBD]">
+            {/* 填充进度条 */}
+            <div
+              className="h-full bg-gradient-to-r from-[#8C2E22] via-[#B45309] to-[#2B4C7E] rounded-full transition-none"
+              style={{ width: `${scrollProgress}%` }}
+            />
+          </div>
+
+          {/* 跟手滑块 */}
+          <div
+            className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white border-2 border-[#8C2E22] shadow-md flex items-center justify-center pointer-events-none group-hover:scale-110 active:scale-125 transition-transform"
+            style={{ left: `${scrollProgress}%` }}
+          >
+            <div className="w-1.5 h-1.5 rounded-full bg-[#8C2E22]" />
+          </div>
+        </div>
+
+        {/* 快捷步进控制按钮组 */}
+        <div className="flex items-center gap-0.5 sm:gap-1 shrink-0 text-xs font-sans text-[#5A4F42]">
+          <button
+            type="button"
+            onClick={() => scrollToRatio(0)}
+            className="px-1.5 sm:px-2 py-1 rounded bg-[#EFE7D8] hover:bg-[#E5DAC8] text-[#524434] transition-colors cursor-pointer text-[10px] sm:text-[11px] font-medium whitespace-nowrap"
+            title="回到时间轴最开端"
+          >
+            ⏮ 始端
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollByAmount(-350)}
+            className="px-1.5 sm:px-2 py-1 rounded bg-[#EFE7D8] hover:bg-[#E5DAC8] text-[#524434] transition-colors cursor-pointer text-[10px] sm:text-[11px] font-medium whitespace-nowrap"
+            title="向左平滑回退"
+          >
+            ◀ 慢退
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollByAmount(350)}
+            className="px-1.5 sm:px-2 py-1 rounded bg-[#EFE7D8] hover:bg-[#E5DAC8] text-[#524434] transition-colors cursor-pointer text-[10px] sm:text-[11px] font-medium whitespace-nowrap"
+            title="向右平滑推进"
+          >
+            快进 ▶
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollToRatio(100)}
+            className="px-1.5 sm:px-2 py-1 rounded bg-[#EFE7D8] hover:bg-[#E5DAC8] text-[#524434] transition-colors cursor-pointer text-[10px] sm:text-[11px] font-medium whitespace-nowrap"
+            title="跳转到时间轴最末端"
+          >
+            末端 ⏭
+          </button>
+        </div>
+      </div>
+
+      {/* 底部关键考点研读看板：包含【相关史事】专属按钮与各考点要素 */}
+      {selectedEvent && (
+        <div className="flex-none bg-[#FAF7F0] border-t-2 border-[#D8C7B0] px-4 sm:px-8 py-3 shadow-2xl relative z-30 transition-all duration-300">
+          <div className="max-w-7xl mx-auto space-y-2.5">
+            {/* 上部标题栏：事件名称 + 完整时间 + 起止跨度 + 【相关史事】核心按钮 + 关闭按钮 */}
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <h2 className="text-base sm:text-lg font-classical font-bold text-[#1F1C18] tracking-wide">
+                  {selectedEvent.title}
+                </h2>
+
+                <div className="flex items-center gap-1.5 text-xs text-[#7A6C5C] font-sans bg-[#F0E9DC] px-2.5 py-0.5 rounded-md border border-[#DFD4C2]">
+                  <Clock className="w-3.5 h-3.5 text-[#8C2E22]" />
+                  <span>{selectedEvent.date}</span>
+                </div>
+
+                {selectedEvent.showStartEndBracket && selectedEvent.startDateStr && selectedEvent.endDateStr && (
+                  <div className="flex items-center gap-1.5 text-[11px] font-sans">
+                    <span className="px-2 py-0.5 rounded bg-[#FAF2E6] text-[#8A5A2B] border border-[#E5D7C3] font-medium">
+                      起：{selectedEvent.startDateStr}
+                    </span>
+                    <span className="text-[#8A5A2B]">→</span>
+                    <span className="px-2 py-0.5 rounded bg-[#EFF5FC] text-[#2B4C7E] border border-[#D0E2F7] font-medium">
+                      止：{selectedEvent.endDateStr}
+                    </span>
+                    <span className="text-[#7A6D5E]">
+                      (跨度约 {Math.round(selectedEvent.spanYears)} 年)
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {/* 右侧操作按钮组：醒目的【相关史事】大按钮 + 关闭看板 */}
+              <div className="flex items-center gap-2">
+                {/* 核心需求：图一位置【相关史事】高亮按钮 */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowCausalityModal((prev) => !prev);
+                    setActiveDimension(null);
+                  }}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-classical font-bold transition-all duration-200 cursor-pointer shadow-xs ${
+                    showCausalityModal
+                      ? 'bg-[#8C2E22] text-white ring-2 ring-[#8C2E22]/30 scale-105'
+                      : 'bg-[#8C2E22] hover:bg-[#A33526] text-white'
+                  }`}
+                  title="展开本事件的前因后果历史脉络"
+                >
+                  <GitBranch className="w-4 h-4 stroke-[2.2]" />
+                  <span>相关史事</span>
+                  {(causalityData.causes.length > 0 || causalityData.effects.length > 0) && (
+                    <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-white/20 text-white font-sans">
+                      {causalityData.causes.length + causalityData.effects.length}
+                    </span>
+                  )}
+                </button>
+
+                {/* 关闭考点看板 */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedEventId(null);
+                    setActiveDimension(null);
+                    setShowCausalityModal(false);
+                  }}
+                  className="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-md text-[#7A6D5E] hover:text-[#231F1B] hover:bg-[#ECE3D2] border border-transparent hover:border-[#D5C7B4] transition-colors cursor-pointer"
+                  title="关闭考点卡片"
+                >
+                  <X className="w-4 h-4" />
+                  <span>关闭</span>
+                </button>
+              </div>
+            </div>
+
+            {/* 关键考点要素按钮矩阵（互斥点击）：时间、地点、人物、背景、原因、经过、结果、影响、性质、地位、作用、认识/启示 */}
+            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-1 classical-scroll-x">
+              {availableDimensions.map((dim) => {
+                const Icon = dim.icon;
+                const isActive = activeDimension === dim.key && !showCausalityModal;
+
+                return (
+                  <button
+                    key={dim.key}
+                    type="button"
+                    onClick={() => toggleDimension(dim.key)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-classical font-bold transition-all duration-200 cursor-pointer border shrink-0 ${
+                      isActive
+                        ? 'bg-[#8C2E22] text-white border-[#8C2E22] shadow-sm scale-105 ring-2 ring-[#8C2E22]/20'
+                        : 'bg-white hover:bg-[#FAF6F0] text-[#4A3F33] border-[#DDD2C2] hover:border-[#BFAF9B]'
+                    }`}
+                  >
+                    <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-[#8A5A2B]'}`} />
+                    <span>{dim.label}</span>
+                    <span
+                      className={`text-[10px] ml-0.5 px-1 py-0.1 rounded-full ${
+                        isActive ? 'bg-white/20 text-white' : 'bg-[#EFE8DC] text-[#7A6C5C]'
+                      }`}
+                    >
+                      {isActive ? '显示中' : '研读'}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* 单一互斥详情展示区：常规考点维度 */}
+            {activeDimension && !showCausalityModal && (
+              (() => {
+                const currentDim = availableDimensions.find((d) => d.key === activeDimension);
+                if (!currentDim) return null;
+                const Icon = currentDim.icon;
+
+                return (
+                  <div className="p-3 rounded-xl bg-white border border-[#E2D6C4] shadow-xs flex flex-col gap-1.5 animate-in fade-in slide-in-from-bottom-2 duration-200">
+                    <div className="flex items-center justify-between pb-1.5 border-b border-[#F0E6D8]">
+                      <div className="flex items-center gap-2 font-classical font-bold text-sm text-[#8C2E22]">
+                        <Icon className="w-4 h-4 text-[#8C2E22]" />
+                        <span>【{currentDim.label}】考点精解</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setActiveDimension(null)}
+                        className="text-xs text-[#9E8F7F] hover:text-[#241F1A] px-2 py-0.5 rounded hover:bg-[#F2ECE1] cursor-pointer transition-colors"
+                      >
+                        收起 ✕
+                      </button>
+                    </div>
+                    <div className="text-[#383129] font-serif leading-relaxed text-xs sm:text-sm whitespace-pre-line max-h-32 sm:max-h-40 overflow-y-auto pr-2 classical-scroll-y">
+                      {currentDim.content}
+                    </div>
+                  </div>
+                );
+              })()
+            )}
+
+            {/* 核心需求：向上弹出的【前因后果相关史事】详细看板 */}
+            {showCausalityModal && (
+              <div className="p-3.5 rounded-xl bg-white border-2 border-[#8C2E22]/30 shadow-lg flex flex-col gap-3 animate-in fade-in slide-in-from-bottom-3 duration-250">
+                {/* 弹窗头部 */}
+                <div className="flex items-center justify-between pb-2 border-b border-[#F0E6D8]">
+                  <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 rounded-lg bg-[#FAF1F0] border border-[#ECCDC7] flex items-center justify-center text-[#8C2E22]">
+                      <GitBranch className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h4 className="font-classical font-bold text-sm sm:text-base text-[#1F1C18]">
+                        【{selectedEvent.title}】前因后果相关史事
+                      </h4>
+                      <p className="text-[11px] text-[#7A6D5E] font-serif">
+                        贯通历史因果逻辑：探寻历史事件的起因渊源与后续深远影响
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowCausalityModal(false)}
+                    className="text-xs text-[#9E8F7F] hover:text-[#241F1A] px-2.5 py-1 rounded hover:bg-[#F2ECE1] cursor-pointer transition-colors border border-transparent hover:border-[#D5C7B4]"
+                  >
+                    收起 ✕
+                  </button>
+                </div>
+
+                {/* 前因后果内容展示栅格 */}
+                <div className="max-h-72 sm:max-h-80 overflow-y-auto pr-1 space-y-3.5 classical-scroll-y font-serif">
+                  {causalityData.causes.length === 0 && causalityData.effects.length === 0 ? (
+                    <div className="py-6 px-4 text-center rounded-xl bg-[#FAF7F2] border border-[#EDE4D6] space-y-2">
+                      <p className="text-xs text-[#6B5E4F]">
+                        该事件在当前数据库中暂无直接成链的考点因果数据，您可通过上方搜索栏检索关联年代或相关事件。
+                      </p>
+                      <div className="flex items-center justify-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSearchQuery(selectedEvent.title);
+                            setIsSearching(true);
+                          }}
+                          className="px-3 py-1 rounded-md bg-white border border-[#D5C9B8] text-xs text-[#8C2E22] hover:bg-[#FAF1F0] font-sans font-bold transition-colors cursor-pointer"
+                        >
+                          在全局中检索该事件
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {/* 左栏：【前因】本事件发生的原因/由前事影响导致 */}
+                      <div className="p-3 rounded-xl bg-[#FAF5F0] border border-[#E8DCCB] space-y-2.5">
+                        <div className="flex items-center justify-between border-b border-[#E8D7C0] pb-1.5">
+                          <div className="flex items-center gap-1.5 font-classical font-bold text-xs sm:text-sm text-[#B45309]">
+                            <span className="px-2 py-0.5 rounded bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] text-[11px]">
+                              【前因】
+                            </span>
+                            <span>本事件由此前史事引起</span>
+                          </div>
+                          <span className="text-[11px] text-[#8C765C] font-sans font-bold">
+                            {causalityData.causes.length} 条起因
+                          </span>
+                        </div>
+
+                        {causalityData.causes.length === 0 ? (
+                          <div className="text-xs text-[#8C7E70] py-4 text-center">
+                            暂无直接前因记录
+                          </div>
+                        ) : (
+                          <div className="space-y-2.5">
+                            {causalityData.causes.map((cause, idx) => (
+                              <div
+                                key={`cause-${idx}`}
+                                className="p-2.5 rounded-lg bg-white border border-[#E6DACB] shadow-2xs space-y-1.5 hover:border-[#B45309] transition-all"
+                              >
+                                {/* 链条标题：前因事件 -> 本事件 */}
+                                <div className="flex items-center justify-between gap-1 flex-wrap">
+                                  <button
+                                    type="button"
+                                    onClick={() => jumpToEventByTitle(cause.fromEvent)}
+                                    className="font-classical font-bold text-xs sm:text-sm text-[#8C2E22] hover:underline flex items-center gap-1 cursor-pointer"
+                                    title="点击跳转定位该前因事件"
+                                  >
+                                    <span>{cause.fromEvent}</span>
+                                    <ArrowUpRight className="w-3 h-3 opacity-70" />
+                                  </button>
+                                  <span className="text-xs text-[#B45309] font-sans flex items-center gap-0.5">
+                                    <span>→ 导致</span>
+                                    <strong className="text-[#241F1A]">{selectedEvent.title}</strong>
+                                  </span>
+                                </div>
+
+                                {/* 原因 */}
+                                <div className="text-[11px] sm:text-xs text-[#4A3F33] leading-relaxed">
+                                  <span className="font-bold text-[#B45309] bg-[#FEF3C7] px-1 py-0.2 rounded mr-1">
+                                    原因
+                                  </span>
+                                  {cause.reason}
+                                </div>
+
+                                {/* 怎么影响 */}
+                                <div className="text-[11px] sm:text-xs text-[#4A3F33] leading-relaxed">
+                                  <span className="font-bold text-[#0369A1] bg-[#E0F2FE] px-1 py-0.2 rounded mr-1">
+                                    怎么影响
+                                  </span>
+                                  {cause.howItInfluences}
+                                </div>
+
+                                {/* 导致后果 */}
+                                <div className="text-[11px] sm:text-xs text-[#4A3F33] leading-relaxed">
+                                  <span className="font-bold text-[#8C2E22] bg-[#FAF1F0] px-1 py-0.2 rounded mr-1">
+                                    导致后果
+                                  </span>
+                                  {cause.resultingEffect}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* 右栏：【后果】本事件带来的深远影响/导致后事发生 */}
+                      <div className="p-3 rounded-xl bg-[#F0F5FA] border border-[#CBDDF2] space-y-2.5">
+                        <div className="flex items-center justify-between border-b border-[#C3D7EF] pb-1.5">
+                          <div className="flex items-center gap-1.5 font-classical font-bold text-xs sm:text-sm text-[#2B4C7E]">
+                            <span className="px-2 py-0.5 rounded bg-[#EFF5FC] text-[#1E3A8A] border border-[#BFDBFE] text-[11px]">
+                              【后果】
+                            </span>
+                            <span>本事件影响并引发后事</span>
+                          </div>
+                          <span className="text-[11px] text-[#486B9E] font-sans font-bold">
+                            {causalityData.effects.length} 条后续
+                          </span>
+                        </div>
+
+                        {causalityData.effects.length === 0 ? (
+                          <div className="text-xs text-[#738CA8] py-4 text-center">
+                            暂无直接后果记录
+                          </div>
+                        ) : (
+                          <div className="space-y-2.5">
+                            {causalityData.effects.map((effect, idx) => (
+                              <div
+                                key={`effect-${idx}`}
+                                className="p-2.5 rounded-lg bg-white border border-[#D0E2F7] shadow-2xs space-y-1.5 hover:border-[#2B4C7E] transition-all"
+                              >
+                                {/* 链条标题：本事件 -> 后果事件 */}
+                                <div className="flex items-center justify-between gap-1 flex-wrap">
+                                  <span className="text-xs text-[#2B4C7E] font-sans flex items-center gap-0.5">
+                                    <strong className="text-[#241F1A]">{selectedEvent.title}</strong>
+                                    <span>→ 引起</span>
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => jumpToEventByTitle(effect.toEvent)}
+                                    className="font-classical font-bold text-xs sm:text-sm text-[#2B4C7E] hover:underline flex items-center gap-1 cursor-pointer"
+                                    title="点击跳转定位该后果事件"
+                                  >
+                                    <span>{effect.toEvent}</span>
+                                    <ArrowUpRight className="w-3 h-3 opacity-70" />
+                                  </button>
+                                </div>
+
+                                {/* 原因 */}
+                                <div className="text-[11px] sm:text-xs text-[#4A3F33] leading-relaxed">
+                                  <span className="font-bold text-[#B45309] bg-[#FEF3C7] px-1 py-0.2 rounded mr-1">
+                                    原因
+                                  </span>
+                                  {effect.reason}
+                                </div>
+
+                                {/* 怎么影响 */}
+                                <div className="text-[11px] sm:text-xs text-[#4A3F33] leading-relaxed">
+                                  <span className="font-bold text-[#0369A1] bg-[#E0F2FE] px-1 py-0.2 rounded mr-1">
+                                    怎么影响
+                                  </span>
+                                  {effect.howItInfluences}
+                                </div>
+
+                                {/* 导致后果 */}
+                                <div className="text-[11px] sm:text-xs text-[#4A3F33] leading-relaxed">
+                                  <span className="font-bold text-[#8C2E22] bg-[#FAF1F0] px-1 py-0.2 rounded mr-1">
+                                    导致后果
+                                  </span>
+                                  {effect.resultingEffect}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* 底部统一步伐与全局署名要求：细横线 + 隔开小一点 + 一行小字 Mr.Zheng制作 */}
       <footer className="flex-none bg-[#FAF7F0] border-t border-[#E5DACB] py-2 px-6 flex flex-col items-center justify-center">
