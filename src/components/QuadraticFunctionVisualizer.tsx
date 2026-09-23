@@ -1147,6 +1147,33 @@ export const QuadraticFunctionVisualizer: React.FC<QuadraticProps> = ({ onBack }
               </span>
 
               <div className="flex items-center gap-1.5 text-xs">
+                <label className="flex items-center gap-1 cursor-pointer text-[#7A6040] text-[11px] mr-1">
+                  <input
+                    type="checkbox"
+                    checked={showVertex}
+                    onChange={(e) => setShowVertex(e.target.checked)}
+                    className="accent-[#8C2E22] rounded"
+                  />
+                  <span>顶点</span>
+                </label>
+                <label className="flex items-center gap-1 cursor-pointer text-[#7A6040] text-[11px] mr-1">
+                  <input
+                    type="checkbox"
+                    checked={showSymmetryAxis}
+                    onChange={(e) => setShowSymmetryAxis(e.target.checked)}
+                    className="accent-[#2B4C7E] rounded"
+                  />
+                  <span>对称轴</span>
+                </label>
+                <label className="flex items-center gap-1 cursor-pointer text-[#7A6040] text-[11px] mr-2">
+                  <input
+                    type="checkbox"
+                    checked={showIntercepts}
+                    onChange={(e) => setShowIntercepts(e.target.checked)}
+                    className="accent-[#047857] rounded"
+                  />
+                  <span>交点</span>
+                </label>
                 <button
                   onClick={() => setBasicScale((s) => Math.min(60, s + 5))}
                   className="p-1 rounded bg-[#FAF3E8] border border-[#E0D0BD] text-[#68533C]"
@@ -1313,6 +1340,64 @@ export const QuadraticFunctionVisualizer: React.FC<QuadraticProps> = ({ onBack }
                       </text>
                     </g>
                   );
+                })()}
+
+                {/* 截距点 */}
+                {showIntercepts && (() => {
+                  const elements: React.ReactNode[] = [];
+                  const yPt = basicMathToSvg(0, basicProps.yIntercept);
+                  elements.push(
+                    <g key="y-int">
+                      <circle cx={yPt.x} cy={yPt.y} r="4.5" fill="#8A5A2B" stroke="#FFF" strokeWidth="2" />
+                      <text
+                        x={yPt.x + 8}
+                        y={yPt.y + 3}
+                        fontSize="10"
+                        fill="#8A5A2B"
+                        fontWeight="bold"
+                      >
+                        (0, {basicProps.yIntercept})
+                      </text>
+                    </g>
+                  );
+
+                  if (basicProps.x1 !== null) {
+                    const x1Pt = basicMathToSvg(basicProps.x1, 0);
+                    elements.push(
+                      <g key="x1-int">
+                        <circle cx={x1Pt.x} cy={x1Pt.y} r="4.5" fill="#047857" stroke="#FFF" strokeWidth="2" />
+                        <text
+                          x={x1Pt.x}
+                          y={x1Pt.y + 14}
+                          textAnchor="middle"
+                          fontSize="10"
+                          fill="#047857"
+                          fontWeight="bold"
+                        >
+                          ({basicProps.x1}, 0)
+                        </text>
+                      </g>
+                    );
+                  }
+                  if (basicProps.x2 !== null && basicProps.x2 !== basicProps.x1) {
+                    const x2Pt = basicMathToSvg(basicProps.x2, 0);
+                    elements.push(
+                      <g key="x2-int">
+                        <circle cx={x2Pt.x} cy={x2Pt.y} r="4.5" fill="#047857" stroke="#FFF" strokeWidth="2" />
+                        <text
+                          x={x2Pt.x}
+                          y={x2Pt.y + 14}
+                          textAnchor="middle"
+                          fontSize="10"
+                          fill="#047857"
+                          fontWeight="bold"
+                        >
+                          ({basicProps.x2}, 0)
+                        </text>
+                      </g>
+                    );
+                  }
+                  return <g>{elements}</g>;
                 })()}
               </svg>
             </div>

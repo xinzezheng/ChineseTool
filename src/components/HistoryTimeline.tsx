@@ -28,6 +28,7 @@ import {
   GitBranch,
   ArrowUpRight,
   RotateCw,
+  Map,
 } from 'lucide-react';
 import {
   UnifiedTimelineEvent,
@@ -39,6 +40,9 @@ import {
   buildMacroSpanTracks,
 } from '../data/timelineModel';
 import { getEventCausality, CausalityQueryResult } from '../data/eventCausality';
+import { HistoricalTerritoryModal } from './HistoricalTerritoryModal';
+import { HistoricalSystemModal } from './HistoricalSystemModal';
+import { findBestMatchingEvent, searchHistoryEvents } from '../utils/historySearchEngine';
 
 interface HistoryTimelineProps {
   onBack: () => void;
@@ -123,6 +127,10 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
   // 是否打开“相关史事”向上弹出面板
   const [showCausalityModal, setShowCausalityModal] = useState(false);
 
+  // 历史版图与历史统治制度弹窗状态
+  const [showTerritoryModal, setShowTerritoryModal] = useState(false);
+  const [showSystemModal, setShowSystemModal] = useState(false);
+
   const [isSearching, setIsSearching] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const isDraggingRef = useRef(false);
@@ -201,21 +209,14 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
     setShowCausalityModal(false);
   };
 
-  // 全局检索：支持国内与国外跨库搜索
-  const cleanSearch = searchQuery.trim().toLowerCase();
+  // 全局检索：支持国内与国外跨库搜索、同义词库与考点关联词联想及智能相关度排序
   const allEvents = useMemo(() => {
     return [...UNIFIED_DOMESTIC_EVENTS, ...UNIFIED_INTERNATIONAL_EVENTS];
   }, []);
 
   const searchResults = useMemo(() => {
-    if (!cleanSearch) return [];
-    return allEvents.filter((e) => {
-      const matchTitle = e.title.toLowerCase().includes(cleanSearch);
-      const matchDate = e.date.toLowerCase().includes(cleanSearch);
-      const matchYear = e.yearDisplay.toLowerCase().includes(cleanSearch);
-      return matchTitle || matchDate || matchYear;
-    });
-  }, [cleanSearch, allEvents]);
+    return searchHistoryEvents(allEvents, searchQuery);
+  }, [searchQuery, allEvents]);
 
   // 点击搜索结果或相关史事跳转
   const scrollToEvent = (ev: UnifiedTimelineEvent) => {
@@ -225,9 +226,12 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
     setSelectedEventId(ev.id);
     setActiveDimension(null);
     setIsSearching(false);
+    setShowCausalityModal(false);
 
     setTimeout(() => {
-      const targetElement = document.getElementById(`timeline-event-${ev.id}`) || document.getElementById(`macro-event-${ev.id}`);
+      const targetElement =
+        document.getElementById(`timeline-event-${ev.id}`) ||
+        document.getElementById(`macro-event-${ev.id}`);
       if (targetElement && scrollContainerRef.current) {
         targetElement.scrollIntoView({
           behavior: 'smooth',
@@ -238,19 +242,24 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
     }, 120);
   };
 
-  // 根据标题定位并跳转到事件
+  // 根据标题或因果链条定位并跳转到事件（采用高敏捷度历史智能搜索引擎，支持条约全称/简称、战役、典故、多义联想）
   const jumpToEventByTitle = (title: string) => {
-    const cleanT = title.replace(/[《》\(\)（）\s·\-—]/g, '').toLowerCase();
-    const found = allEvents.find((e) => {
-      const et = e.title.replace(/[《》\(\)（）\s·\-—]/g, '').toLowerCase();
-      return et.includes(cleanT) || cleanT.includes(et);
-    });
+    const rawClean = title.trim();
+    if (!rawClean) return;
+
+    // 1. 使用历史智能搜索引擎在全库中检索最佳命中事件
+    const found = findBestMatchingEvent(allEvents, rawClean);
 
     if (found) {
       scrollToEvent(found);
     } else {
-      setSearchQuery(title);
+      // 2. 若无单点强匹配，提取最具代表性的短语填入搜索框并打开检索面板
+      const normalizedQuery = rawClean
+        .replace(/[《》\(\)（）\s·\-—，,。、"“”'‘’！!？?：:【】\[\]]/g, '')
+        .slice(0, 10);
+      setSearchQuery(normalizedQuery || rawClean);
       setIsSearching(true);
+      setShowCausalityModal(false);
     }
   };
 
@@ -521,7 +530,7 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
     >
       {/* 顶部工具栏：左侧返回与横竖屏切换 + 中间“国内/国外”两大分类按钮 + 右侧精准搜索 */}
       <header className="flex-none h-14 px-2 sm:px-6 border-b border-[#E3D8C8] bg-[#FAF7F0] flex items-center justify-between gap-1.5 sm:gap-4 z-30 shadow-xs">
-        {/* 左侧操作组：返回 + 横竖屏切换 */}
+        {/* 左侧操作组：返回 + 横竖屏切换 + 历史版图 + 历史制度 */}
         <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           <button
             onClick={onBack}
@@ -535,7 +544,7 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
           <button
             type="button"
             onClick={() => setIsLandscape((prev) => !prev)}
-            className={`inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-classical font-bold transition-all cursor-pointer shadow-2xs shrink-0 whitespace-nowrap border ${
+            className={`inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-classical font-bold transition-all cursor-pointer shadow-2xs shrink-0 whitespace-nowrap border ${
               isLandscape
                 ? 'bg-[#8C2E22] text-white border-[#742318] ring-2 ring-[#8C2E22]/20'
                 : 'bg-[#FAF3E8] hover:bg-[#F2E5D3] text-[#8C2E22] border-[#E5D5BF]'
@@ -543,7 +552,29 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
             title={isLandscape ? '切换为普通竖屏视图' : '切换为横屏移动端宽屏视界'}
           >
             <RotateCw className={`w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform ${isLandscape ? 'rotate-90' : ''}`} />
-            <span>{isLandscape ? '竖屏' : '横屏'}</span>
+            <span className="hidden sm:inline">{isLandscape ? '竖屏' : '横屏'}</span>
+          </button>
+
+          {/* 历史版图：国内各历史时期版图与国外帝国形成版图 */}
+          <button
+            type="button"
+            onClick={() => setShowTerritoryModal(true)}
+            className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-classical font-bold text-[#8C2E22] bg-[#FDF2ED] hover:bg-[#FBE5DA] border border-[#ECCDC7] transition-all cursor-pointer shadow-2xs shrink-0 whitespace-nowrap"
+            title="查看历史版图（国内各历史时期疆域与国外帝国形成版图）"
+          >
+            <Map className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#8C2E22]" />
+            <span>历史版图</span>
+          </button>
+
+          {/* 历史制度：国内时期统治制度与国外国家时期统治制度（在历史版图右边） */}
+          <button
+            type="button"
+            onClick={() => setShowSystemModal(true)}
+            className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-classical font-bold text-[#2B4C7E] bg-[#EFF5FC] hover:bg-[#DEEAFC] border border-[#C6DCF6] transition-all cursor-pointer shadow-2xs shrink-0 whitespace-nowrap"
+            title="查看历史统治制度（历代统治制度演进与世界统治制度）"
+          >
+            <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#2B4C7E]" />
+            <span>历史制度</span>
           </button>
         </div>
 
@@ -1548,6 +1579,18 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
           </div>
         </div>
       )}
+
+      {/* 历史版图全景弹窗 */}
+      <HistoricalTerritoryModal
+        isOpen={showTerritoryModal}
+        onClose={() => setShowTerritoryModal(false)}
+      />
+
+      {/* 历史统治制度全景弹窗 */}
+      <HistoricalSystemModal
+        isOpen={showSystemModal}
+        onClose={() => setShowSystemModal(false)}
+      />
 
       {/* 底部统一步伐与全局署名要求：细横线 + 隔开小一点 + 一行小字 Mr.Zheng制作 */}
       <footer className="flex-none bg-[#FAF7F0] border-t border-[#E5DACB] py-2 px-6 flex flex-col items-center justify-center">

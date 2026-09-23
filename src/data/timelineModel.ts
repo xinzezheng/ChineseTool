@@ -40,6 +40,7 @@ export interface UnifiedTimelineEvent {
   showStartEndBracket: boolean; // 是否展示起止方格（不超过一个世纪且有起止跨度）
   isMacroSpan: boolean; // 宏观大事件（国内>=10年，国外>=50年，放置在上层宏观大事件层，配备垂直虚线延伸）
   details?: EventDetailInfo; // 核心考点关键信息
+  aliases?: string[]; // 考点同义词/关联检索词
 }
 
 // 根据时间跨度与起止文本长度计算方框的动态延伸宽度，确保起止方框完整容纳
@@ -291,6 +292,7 @@ function parseDomesticEvent(ev: HistoryEvent): UnifiedTimelineEvent {
     showStartEndBracket,
     isMacroSpan,
     details,
+    aliases: ev.aliases,
   };
 }
 

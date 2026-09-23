@@ -7,12 +7,13 @@ export interface HistoryEvent {
   era?: string;
   eraColor?: string;
   durationNote?: string;
+  aliases?: string[]; // 考点同义词/关联检索词
 }
 
 export const HISTORY_EVENTS: HistoryEvent[] = [
-  { id: 1, date: '1839年6月3日—6月25日', yearNumber: 1839, title: '林则徐虎门销烟', region: 'domestic', era: '晚清时期', eraColor: '#8A5A2B' },
-  { id: 2, date: '1840年6月—1842年8月', yearNumber: 1840, title: '鸦片战争', region: 'domestic', era: '晚清时期', eraColor: '#8A5A2B' },
-  { id: 3, date: '1842年8月', yearNumber: 1842, title: '中英《南京条约》签订', region: 'domestic', era: '晚清时期', eraColor: '#8A5A2B' },
+  { id: 1, date: '1839年6月3日—6月25日', yearNumber: 1839, title: '林则徐虎门销烟', region: 'domestic', era: '晚清时期', eraColor: '#8A5A2B', aliases: ['虎门销烟', '林则徐'] },
+  { id: 2, date: '1840年6月—1842年8月', yearNumber: 1840, title: '鸦片战争', region: 'domestic', era: '晚清时期', eraColor: '#8A5A2B', aliases: ['第一次鸦片战争'] },
+  { id: 3, date: '1842年8月', yearNumber: 1842, title: '中英《南京条约》签订', region: 'domestic', era: '晚清时期', eraColor: '#8A5A2B', aliases: ['割香港岛', '割让香港岛', '南京条约', '香港岛', '中英南京条约'] },
   { id: 4, date: '1843年', yearNumber: 1843, title: '中英《虎门条约》签订', region: 'domestic', era: '晚清时期', eraColor: '#8A5A2B' },
   { id: 5, date: '1844年', yearNumber: 1844, title: '中美《望厦条约》、中法《黄埔条约》签订', region: 'domestic', era: '晚清时期', eraColor: '#8A5A2B' },
   { id: 6, date: '1851年1月11日—1864年7月', yearNumber: 1851, title: '太平天国运动', region: 'domestic', era: '晚清时期', eraColor: '#8A5A2B' },
@@ -131,4 +132,5 @@ export const HISTORY_EVENTS: HistoryEvent[] = [
   { id: 119, date: '2017年10月18日—10月24日', yearNumber: 2017, title: '中共十九大', region: 'domestic', era: '新时代', eraColor: '#C5221F' },
   { id: 120, date: '2021年7月1日', yearNumber: 2021, title: '全面建成小康社会，庆祝中国共产党成立100周年', region: 'domestic', era: '百年辉煌', eraColor: '#C5221F' },
   { id: 121, date: '2022年10月16日—10月22日', yearNumber: 2022, title: '中共二十大', region: 'domestic', era: '新征程', eraColor: '#C5221F' },
+  { id: 122, date: '1842年8月29日', yearNumber: 1842, title: '《南京条约》割让香港岛', region: 'domestic', era: '晚清时期', eraColor: '#8A5A2B', durationNote: '中国近代割让领土开端', aliases: ['割香港岛', '割让香港岛', '香港岛'] },
 ];
