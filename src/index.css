@@ -37,6 +37,30 @@ body, h1, h2, h3, h4, h5, h6, button, input, textarea, select, a, label, span, p
   font-family: 'LXGW WenKai Screen', 'STKaiti', 'KaiTi', 'KaiTi_GB2312', 'BiauKai', serif;
 }
 
+/* 英语教学体系、英文词汇、课文段落以及翻译界面强制统一使用标准微软雅黑规范 */
+.font-yahei,
+.en-text,
+.english-font,
+[data-english-scope],
+[data-english-scope] body,
+[data-english-scope] h1,
+[data-english-scope] h2,
+[data-english-scope] h3,
+[data-english-scope] h4,
+[data-english-scope] h5,
+[data-english-scope] h6,
+[data-english-scope] button,
+[data-english-scope] input,
+[data-english-scope] textarea,
+[data-english-scope] select,
+[data-english-scope] a,
+[data-english-scope] label,
+[data-english-scope] span,
+[data-english-scope] p,
+[data-english-scope] div {
+  font-family: 'Microsoft YaHei', '微软雅黑', 'PingFang SC', 'Hiragino Sans GB', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+}
+
 /* 全站文字颜色与背景规范：确保暖米色背景(#F8F5EE)时文字组件颜色仅使用#1F1C18，严禁暗色背景配合深色文字 */
 body {
   background-color: #F8F5EE !important;

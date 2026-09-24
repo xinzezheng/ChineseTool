@@ -101,22 +101,22 @@ const ALL_TOOLS: ToolDefinition[] = [
     },
   },
 
-  // 英语：翻译
+  // 英语：秒级中英双向翻译器
   {
     id: 'english',
-    title: '翻译（双向词典）',
+    title: '秒级中英双向翻译器',
     subject: 'english',
     subjectName: '英语',
-    badge: '英语 · 毫秒级查词',
-    desc: '本地内存预载Map引擎、毫秒级即时中英双向释义与全词性家族',
-    actionText: '进入翻译',
+    badge: '英语 · 秒级双向直出',
+    desc: '中英双向即时秒级互译、标准英式发音(en-GB)、音标解析、中考重点词汇提取与句法考点拆解',
+    actionText: '立即翻译',
     icon: Languages,
     accentColor: {
-      bg: 'bg-[#EEF2FF]',
-      border: 'border-[#C7D2FE]',
-      text: 'text-[#4F46E5]',
-      hoverBorder: 'hover:border-[#4F46E5]',
-      badgeBg: 'bg-[#EEF2FF]',
+      bg: 'bg-[#FAF3F2]',
+      border: 'border-[#EED7D4]',
+      text: 'text-[#8C2E22]',
+      hoverBorder: 'hover:border-[#8C2E22]',
+      badgeBg: 'bg-[#FAF3F2]',
     },
   },
 

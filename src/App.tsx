@@ -11,6 +11,7 @@ import { HistoryTimeline } from './components/HistoryTimeline';
 import { DecibelDetector } from './components/DecibelDetector';
 import { QuadraticFunctionVisualizer } from './components/QuadraticFunctionVisualizer';
 import { EnglishDictionary } from './components/EnglishDictionary';
+import { InstantTranslator } from './components/InstantTranslator';
 import { EnglishResourcesViewer } from './components/EnglishResourcesViewer';
 import { ToolType } from './components/ToolboxHome';
 
@@ -162,9 +163,9 @@ export function App() {
           <QuadraticFunctionVisualizer onBack={() => setCurrentTool('toolbox')} />
         )}
 
-        {/* 5. 英语单词查询（极简搜索栏，全词性、核心搭配、多重释义与权威造句） */}
+        {/* 5. 秒级中英双向翻译器（即时双向互译、英式发音、核心考点词拆解） */}
         {currentTool === 'english' && (
-          <EnglishDictionary onBack={() => setCurrentTool('toolbox')} />
+          <InstantTranslator onBack={() => setCurrentTool('toolbox')} />
         )}
 
         {/* 6. 英语资料分类中心（二六沪教九上单词视频彩虹播放器、课文精读、阳光音频） */}
