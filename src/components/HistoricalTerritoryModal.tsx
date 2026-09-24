@@ -34,6 +34,20 @@ export const HistoricalTerritoryModal: React.FC<HistoricalTerritoryModalProps> =
   const [zoomLevel, setZoomLevel] = useState<number>(1);
   const [showFullImageModal, setShowFullImageModal] = useState<boolean>(false);
 
+  React.useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (showFullImageModal) {
+          setShowFullImageModal(false);
+        } else if (isOpen) {
+          onClose();
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [showFullImageModal, isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const currentList = activeTab === 'domestic' ? DOMESTIC_HISTORICAL_MAPS : INTERNATIONAL_EMPIRE_MAPS;
@@ -355,26 +369,25 @@ export const HistoricalTerritoryModal: React.FC<HistoricalTerritoryModalProps> =
         </div>
       </div>
 
-      {/* 全屏大图检视弹窗 */}
+      {/* 全屏大图检视模式：完全达到浏览器的最边界（0外边距/0内边距），左下角提供退出全屏按钮 */}
       {showFullImageModal && (
-        <div className="fixed inset-0 z-60 bg-black/85 flex flex-col items-center justify-center p-3 sm:p-6">
-          <div className="w-full max-w-5xl flex items-center justify-between text-white pb-3">
-            <span className="font-serif font-bold text-base sm:text-lg flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-emerald-400" />
-              <span>{selectedTerritory.name} · 全中文历史地理高清定位版图</span>
-            </span>
-            <button
-              type="button"
-              onClick={() => setShowFullImageModal(false)}
-              className="p-2 rounded-xl bg-white/20 hover:bg-white/30 text-white cursor-pointer transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-          <div className="w-full max-w-5xl h-[75vh] max-h-[700px] overflow-hidden flex items-center justify-center bg-[#111] p-2 rounded-2xl shadow-2xl">
+        <div className="fixed inset-0 z-[100] w-screen h-screen bg-[#12100E] p-0 m-0 overflow-hidden flex flex-col">
+          {/* 右上角快捷退出按钮 */}
+          <button
+            type="button"
+            onClick={() => setShowFullImageModal(false)}
+            className="absolute top-4 right-4 z-40 p-2.5 rounded-xl bg-black/60 hover:bg-black/80 text-white/90 hover:text-white border border-white/20 backdrop-blur-md cursor-pointer transition-all shadow-lg"
+            title="关闭全屏 (Esc)"
+          >
+            <X className="w-5 h-5" />
+          </button>
+
+          <div className="w-full h-full flex-1">
             <ChineseHistoricalMapViewer
               entry={selectedTerritory}
-              zoomLevel={1.2}
+              zoomLevel={1}
+              isFullScreen={true}
+              onExitFullScreen={() => setShowFullImageModal(false)}
             />
           </div>
         </div>

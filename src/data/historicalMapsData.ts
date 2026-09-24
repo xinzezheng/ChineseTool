@@ -13,6 +13,9 @@ import imgAlexander from '../assets/images/dituji/map_alexander_empire.jpg';
 import imgArab from '../assets/images/dituji/map_arab_empire.jpg';
 import imgPersian from '../assets/images/dituji/map_persian_empire.jpg';
 import imgByzantine from '../assets/images/dituji/map_byzantine_empire.jpg';
+import imgWestRoman from '../assets/images/dituji/map_west_roman_empire.jpg';
+import imgCharlemagne from '../assets/images/dituji/map_charlemagne_empire.jpg';
+import imgOttoman from '../assets/images/dituji/map_ottoman_empire.jpg';
 
 export interface MapBoundaryMarker {
   name: string;
@@ -470,6 +473,101 @@ export const INTERNATIONAL_EMPIRE_MAPS: HistoricalMapEntry[] = [
       { name: '印度河流域（东界）', type: 'frontier', direction: '东至', geoEntity: '印度河流域', modernLocation: '巴基斯坦境内旁遮普地区', note: '波斯帝国最东端行省，物产丰饶，贡献大量金砂税款' },
       { name: '色雷斯（欧洲西界）', type: 'frontier', direction: '西至', geoEntity: '巴尔干半岛色雷斯', modernLocation: '希腊与保加利亚交界一带', note: '大流士一世率军远征欧洲所达到的巴尔干半岛北部疆界' },
       { name: '埃及孟菲斯（非洲南界）', type: 'frontier', direction: '南至', geoEntity: '尼罗河下游孟菲斯古城', modernLocation: '埃及开罗以南', note: '冈比西斯二世征服埃及全境后所设的重要行省中心' },
+    ],
+  },
+  {
+    id: 'world-west-roman',
+    name: '西罗马帝国疆域与崩溃',
+    era: '世界古代/中世纪早期',
+    periodTime: '395年—476年（狄奥多西一世分裂至罗慕路斯退位）',
+    capital: '拉文纳 / 米兰 / 罗马（意大利境内）',
+    category: 'international',
+    formingEvent: '395年罗马帝国正式分裂为东、西两部分，西罗马帝国定都米兰、拉文纳',
+    officialTerritoryExtent: {
+      fullOfficialText:
+        '涵盖西欧与西北非广大区域。包括意大利本土、高卢（今法国、比利时及瑞士西部）、西班牙（伊比利亚半岛）、不列颠尼亚南部以及北非西部（今摩洛哥、阿尔及利亚与突尼斯沿海）。476年西罗马帝国灭亡，标志西欧奴隶社会结束与封建时代开启。',
+      continentsCrossed: '地跨欧洲、非洲两大洲',
+      scopeSummary: '涵盖意大利、高卢、西班牙、不列颠南部及北非沿岸，地中海西部区域。',
+    },
+    coreFeatures: [
+      '395年罗马皇帝狄奥多西一世临终将帝国分给两个儿子，西罗马帝国正式独立；',
+      '帝国晚期面临日耳曼人大迁徙与日耳曼诸部落（西哥特、汪达尔、法兰克等）的大规模内侵；',
+      '410年西哥特首领阿拉里克攻陷罗马城掠劫三天，455年汪达尔人再次洗劫罗马城；',
+      '476年日耳曼人雇佣军首领奥多亚克废黜西罗马末代皇帝罗慕路斯·奥古斯都，西罗马帝国彻底灭亡。',
+    ],
+    significance: '476年西罗马帝国灭亡是欧洲古代史与中世纪史的分界线，标志着西欧奴隶社会的终结和中世纪封建时代的开启。',
+    color: '#991B1B',
+    atlasImage: imgWestRoman,
+    markers: [
+      { name: '拉文纳（帝国末都）', type: 'capital', direction: '都城', geoEntity: '拉文纳要塞', modernLocation: '意大利东北部亚得里亚海沿岸', note: '西罗马帝国晚期凭借沼泽天险设立的防御都城' },
+      { name: '罗马城（千年故都）', type: 'capital', direction: '故都', geoEntity: '罗马城', modernLocation: '意大利首都罗马', note: '帝国名义上的精神故都与元老院所在地，曾遭西哥特与汪达尔洗劫' },
+      { name: '高卢行省（西欧核心）', type: 'frontier', direction: '北至', geoEntity: '高卢（卢格敦等）', modernLocation: '法国、比利时境内', note: '法兰克人与勃艮第人内迁定居并建立封建王国的区域' },
+      { name: '伊斯帕尼亚（伊比利亚）', type: 'frontier', direction: '西至', geoEntity: '塔拉科西班牙', modernLocation: '西班牙与葡萄牙', note: '西哥特王国建立的主要根据地' },
+      { name: '迦太基（北非要塞）', type: 'frontier', direction: '南至', geoEntity: '迦太基', modernLocation: '突尼斯首都突尼斯附近', note: '被汪达尔人攻占建立汪达尔-阿兰王国，切断西罗马粮食海上供给' },
+    ],
+  },
+  {
+    id: 'world-charlemagne',
+    name: '查理曼帝国（查理帝国）版图',
+    era: '世界中世纪帝国',
+    periodTime: '768年—843年（查理大帝统治至凡尔登条约）',
+    capital: '亚琛（帝国核心王宫，今德国北莱茵-威斯特法伦州亚琛）',
+    category: 'international',
+    formingEvent: '法兰克王国查理大帝四处征伐完成大一统，公元800年教皇利奥三世加冕其为“罗马人的皇帝”',
+    officialTerritoryExtent: {
+      fullOfficialText:
+        '西欧中世纪版图最大的封建帝国。版图西起大西洋，东至易北河和多瑙河下游，北抵北海与波罗的海沿岸，南达意大利中部（比利牛斯山脉以南至罗马以北），几乎囊括了西欧除不列颠和伊比利亚南部以外的全部基督教领土。',
+      continentsCrossed: '统治几乎整个西欧与中欧大陆',
+      scopeSummary: '西起大西洋，东至易北河和多瑙河，北抵北海，南达意大利中部，涵盖今法、德、意主体领土。',
+    },
+    coreFeatures: [
+      '查理大帝对外进行50多次战役，征服萨克森人、伦巴第人，控制西欧绝大部分领土；',
+      '实行“采邑制”改革发展封建等级制度（“我的附庸的附庸不是我的附庸”）；',
+      '推行“什一税”扶持教会，公元800年圣诞节罗马教皇利奥三世为查理加冕为“罗马人的皇帝”；',
+      '大力兴办教会学校与文化，保护古典学术，开创了中世纪著名的“加洛林文艺复兴”；',
+      '843年查理曼的三个孙子缔结《凡尔登条约》，帝国一分为三，奠定了德意志、法兰西、意大利三个近代欧洲国家的雏形。',
+    ],
+    significance: '西欧中世纪大一统封建大帝国的巅峰，《凡尔登条约》奠定了现代法兰西、德意志和意大利三国地理版图格局。',
+    color: '#2563EB',
+    atlasImage: imgCharlemagne,
+    markers: [
+      { name: '亚琛（帝国大王宫）', type: 'capital', direction: '都城', geoEntity: '亚琛宫殿与大教堂', modernLocation: '德国西部北威州亚琛市', note: '查理大帝长居与处理政务的核心宫廷，加洛林文艺复兴学术中心' },
+      { name: '罗马城（教皇加冕地）', type: 'capital', direction: '圣城', geoEntity: '圣彼得大教堂（旧址）', modernLocation: '意大利罗马梵蒂冈', note: '公元800年教皇利奥三世为查理曼加冕为“罗马人的皇帝”' },
+      { name: '西法兰克（大西洋西界）', type: 'frontier', direction: '西至', geoEntity: '塞纳河与卢瓦尔河流域', modernLocation: '法国大部地区', note: '秃头查理分得之地，后演进发展为法兰西王国' },
+      { name: '东法兰克（易北河东界）', type: 'frontier', direction: '东至', geoEntity: '莱茵河以东至易北河', modernLocation: '德国大部地区', note: '日耳曼人路易分得之地，后演进发展为德意志王国/神圣罗马帝国' },
+      { name: '中法兰克（南北狭长走廊）', type: 'frontier', direction: '中至', geoEntity: '洛林至北意大利', modernLocation: '荷兰、比利时、瑞士与意大利北部', note: '长子洛泰尔继承帝号与中狭长领地，后演进为意大利雏形' },
+    ],
+  },
+  {
+    id: 'world-ottoman',
+    name: '奥斯曼帝国极盛版图',
+    era: '世界中世纪/近代早期',
+    periodTime: '1299年—1922年（16-17世纪苏莱曼大帝极盛期）',
+    capital: '伊斯坦布尔（原拜占庭帝国都城君士坦丁堡）',
+    category: 'international',
+    formingEvent: '1453年攻陷君士坦丁堡灭亡拜占庭帝国，经苏莱曼一世扩张成为地跨欧亚非三洲的庞大帝国',
+    officialTerritoryExtent: {
+      fullOfficialText:
+        '地跨欧洲、亚洲、非洲三大洲的军事封建大帝国。东临里海与波斯湾，西抵阿尔及利亚（直达直布罗陀海峡附近），北控巴尔干半岛、黑海北岸及匈牙利平原（兵临维也纳城下），南包红海、尼罗河流域及阿拉伯半岛。垄断欧亚陆路交通商道，直接促成了欧洲新航路的开辟。',
+      continentsCrossed: '地跨欧洲、亚洲、非洲三大洲',
+      scopeSummary: '东临里海和波斯湾，西达阿尔及利亚，北至黑海与匈牙利，南包红海和埃及，完全控制地中海与黑海要冲。',
+    },
+    coreFeatures: [
+      '1453年奥斯曼苏丹穆罕默德二世攻破君士坦丁堡，灭亡延续千年的拜占庭帝国，改名伊斯坦布尔并迁都；',
+      '16世纪苏莱曼一世（“苏莱曼大帝”）在位时期，国力达于极盛，颁布帝国法典，海军横行地中海；',
+      '帝国牢牢控制了东西方陆路与地中海传统商路枢纽，对过往商旅征收沉重过境税；',
+      '奥斯曼帝国的商路阻隔与高额关税，成为西欧国家迫切探索通往东方新航路（开辟新航路）的核心经济动因；',
+      '一战中加入同盟国参战失败，1922年帝国解体，凯末尔领导土耳其革命建立现代土耳其共和国。',
+    ],
+    significance: '中世纪与近代地跨欧亚非三洲的伊斯兰大帝国，对拜占庭的灭亡与欧洲新航路的开辟具有决定性历史影响。',
+    color: '#059669',
+    atlasImage: imgOttoman,
+    markers: [
+      { name: '伊斯坦布尔（帝国都城）', type: 'capital', direction: '都城', geoEntity: '君士坦丁堡 / 伊斯坦布尔', modernLocation: '土耳其伊斯坦布尔', note: '控扼黑海与地中海海峡黄金要冲，托普卡帕宫与苏莱曼尼耶清真寺所在地' },
+      { name: '维也纳前线（欧洲北界）', type: 'frontier', direction: '北至', geoEntity: '奥地利维也纳城下', modernLocation: '奥地利首都维也纳', note: '1529年与1683年两次围攻维也纳，为帝国向欧洲腹地扩张的极限' },
+      { name: '美索不达米亚（亚洲东界）', type: 'frontier', direction: '东至', geoEntity: '巴格达与巴士拉', modernLocation: '伊拉克境内及波斯湾北端', note: '夺取两河流域平原，控制波斯湾印度洋商路' },
+      { name: '埃及开罗与亚历山大（非洲南界）', type: 'frontier', direction: '南至', geoEntity: '开罗与苏伊士海峡', modernLocation: '埃及全境及红海沿岸', note: '征服马穆鲁克王朝，垄断红海至印度洋海运路线' },
+      { name: '阿尔及尔（大西洋西界）', type: 'frontier', direction: '西至', geoEntity: '阿尔及尔要塞', modernLocation: '阿尔及利亚北部沿海', note: '帝国在西地中海的重要海防省份与舰队基地' },
     ],
   },
 ];

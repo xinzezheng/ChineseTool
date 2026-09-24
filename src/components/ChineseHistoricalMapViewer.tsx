@@ -11,11 +11,15 @@ import {
   RotateCcw,
   Sparkles,
   Info,
+  Minimize2,
+  Maximize2,
 } from 'lucide-react';
 
 interface ChineseHistoricalMapViewerProps {
   entry: HistoricalMapEntry;
-  zoomLevel: number;
+  zoomLevel?: number;
+  isFullScreen?: boolean;
+  onExitFullScreen?: () => void;
 }
 
 interface ImageChineseBadge {
@@ -227,6 +231,35 @@ const HISTORICAL_PERIOD_BADGES: Record<string, ImageChineseBadge[]> = {
     { id: 'byz-sea', cn: '黑海与地中海', xPct: 56.0, yPct: 38.0, type: 'water' },
   ],
 
+  // 西罗马帝国
+  'world-west-roman': [
+    { id: 'wroman-capital', cn: '拉文纳 / 罗马 ★', subCn: '西罗马都城', xPct: 46.0, yPct: 42.0, type: 'capital', note: '西罗马帝国晚期政治中枢与元老院所在地' },
+    { id: 'wroman-med', cn: '西地中海', subCn: '核心海域', xPct: 42.0, yPct: 56.0, type: 'water' },
+    { id: 'wroman-gaul', cn: '高卢地区', subCn: '今法国', xPct: 32.0, yPct: 36.0, type: 'frontier', note: '日耳曼蛮族诸部侵入建立王国' },
+    { id: 'wroman-spain', cn: '伊斯帕尼亚', subCn: '伊比利亚半岛', xPct: 22.0, yPct: 52.0, type: 'province', note: '西哥特人建立王国区域' },
+    { id: 'wroman-africa', cn: '北非迦太基', subCn: '汪达尔王国', xPct: 44.0, yPct: 66.0, type: 'frontier', note: '汪达尔人侵占北非粮仓' },
+  ],
+
+  // 查理曼帝国（查理帝国）
+  'world-charlemagne': [
+    { id: 'charle-capital', cn: '亚琛 ★', subCn: '查理大帝宫廷', xPct: 48.0, yPct: 32.0, type: 'capital', note: '查理曼大帝帝国主宫殿与加洛林文艺复兴中心' },
+    { id: 'charle-rome', cn: '罗马城 ★', subCn: '800年教皇加冕', xPct: 53.0, yPct: 56.0, type: 'capital', note: '公元800年教皇利奥三世为查理曼加冕为“罗马人的皇帝”' },
+    { id: 'charle-west', cn: '西法兰克（西境）', subCn: '后演化为法兰西', xPct: 38.0, yPct: 44.0, type: 'frontier', note: '843年凡尔登条约三分帝国之西' },
+    { id: 'charle-mid', cn: '中法兰克（中境）', subCn: '后演化为意大利', xPct: 50.0, yPct: 48.0, type: 'frontier', note: '洛泰尔继承之长条狭长领地' },
+    { id: 'charle-east', cn: '东法兰克（东境）', subCn: '后演化为德意志', xPct: 58.0, yPct: 34.0, type: 'frontier', note: '日耳曼人路易所分得之东部疆土' },
+    { id: 'charle-pyrenees', cn: '比利牛斯山（西班牙边区）', xPct: 34.0, yPct: 58.0, type: 'frontier', note: '抵御阿拉伯后倭马亚王朝的前哨' },
+  ],
+
+  // 奥斯曼帝国
+  'world-ottoman': [
+    { id: 'ottoman-capital', cn: '伊斯坦布尔 ★', subCn: '原君士坦丁堡', xPct: 52.0, yPct: 44.0, type: 'capital', note: '1453年苏丹穆罕默德二世攻陷改名并定都' },
+    { id: 'ottoman-balkan', cn: '巴尔干半岛', subCn: '欧洲疆界', xPct: 44.0, yPct: 38.0, type: 'frontier', note: '控制东南欧，兵锋直抵维也纳城下' },
+    { id: 'ottoman-anatolia', cn: '小亚细亚腹地', subCn: '安纳托利亚', xPct: 58.0, yPct: 46.0, type: 'province', note: '奥斯曼土耳其人起源发祥与核心根据地' },
+    { id: 'ottoman-egypt', cn: '埃及行省（开罗）', subCn: '非洲要塞', xPct: 54.0, yPct: 68.0, type: 'province', note: '控制红海、苏伊士陆桥与尼罗河富庶产区' },
+    { id: 'ottoman-meso', cn: '美索不达米亚（巴格达）', subCn: '亚洲东界', xPct: 68.0, yPct: 55.0, type: 'frontier', note: '扼守两河流域与波斯湾商路咽喉' },
+    { id: 'ottoman-med', cn: '东地中海与黑海', subCn: '帝国制海权', xPct: 49.0, yPct: 52.0, type: 'water', note: '掌控欧亚传统陆上海上商路，促使西欧开辟新航路' },
+  ],
+
   // 波斯帝国
   'world-persian': [
     { id: 'persia-capital', cn: '苏萨 / 波斯波利斯 ★', subCn: '帝国都城', xPct: 58.0, yPct: 56.0, type: 'capital' },
@@ -247,7 +280,9 @@ const HISTORICAL_PERIOD_BADGES: Record<string, ImageChineseBadge[]> = {
 
 export const ChineseHistoricalMapViewer: React.FC<ChineseHistoricalMapViewerProps> = ({
   entry,
-  zoomLevel: parentZoom,
+  zoomLevel: parentZoom = 1,
+  isFullScreen = false,
+  onExitFullScreen,
 }) => {
   // 是否开启全中文覆盖标注（默认开启，彻底替换图一中的英文与红框字样）
   const [showChineseOverlay, setShowChineseOverlay] = useState(true);
@@ -257,12 +292,18 @@ export const ChineseHistoricalMapViewer: React.FC<ChineseHistoricalMapViewerProp
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const dragStartRef = useRef({ x: 0, y: 0 });
+  const containerRef = useRef<HTMLDivElement>(null);
 
   // 选中的地点详情
   const [activeBadge, setActiveBadge] = useState<ImageChineseBadge | null>(null);
 
-  // 综合缩放倍数
-  const totalZoom = (parentZoom || 1) * localZoom;
+  // 综合缩放倍数（严格限制在 80% ~ 1500% 即 0.8 到 15.0 之间）
+  const rawZoom = (parentZoom || 1) * localZoom;
+  const totalZoom = Math.min(15.0, Math.max(0.8, rawZoom));
+
+  // 动态计算悬浮地名徽标的缩放系数：
+  // 随着地图放大至 1500%，地标徽标自适应微调尺寸，确保地标始终清晰、精准定位在地理坐标上且不遮挡大面积地图
+  const badgeScale = Math.max(0.2, Math.min(1.2, 1 / Math.pow(totalZoom, 0.65)));
 
   // 识别当前对应的标准版图 Key
   const isModern = entry.id === 'cn-prc' || entry.id === 'cn-modern' || entry.era.includes('现代');
@@ -273,6 +314,9 @@ export const ChineseHistoricalMapViewer: React.FC<ChineseHistoricalMapViewerProp
   else if (entry.id.includes('qin')) currentKey = 'cn-qin';
   else if (entry.id.includes('ming')) currentKey = 'cn-ming';
   else if (entry.id.includes('xia') || entry.id.includes('shang') || entry.id.includes('zhou')) currentKey = 'cn-xia-shang-zhou';
+  else if (entry.id.includes('west-roman')) currentKey = 'world-west-roman';
+  else if (entry.id.includes('charlemagne')) currentKey = 'world-charlemagne';
+  else if (entry.id.includes('ottoman')) currentKey = 'world-ottoman';
   else if (entry.id.includes('roman') || entry.id.includes('rome')) currentKey = 'world-roman';
   else if (entry.id.includes('alexander')) currentKey = 'world-alexander';
   else if (entry.id.includes('arab')) currentKey = 'world-arab';
@@ -284,6 +328,30 @@ export const ChineseHistoricalMapViewer: React.FC<ChineseHistoricalMapViewerProp
   const currentBadges = isModern
     ? MODERN_CHINA_RED_BOX_LABELS
     : HISTORICAL_PERIOD_BADGES[currentKey] || MODERN_CHINA_RED_BOX_LABELS;
+
+  // 滚轮缩放监听（支持 80% ~ 1500% 范围平滑缩放，并防止页面意外滚动）
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      // 根据滚轮方向调整缩放倍率
+      const factor = e.deltaY < 0 ? 1.15 : 0.87;
+      setLocalZoom((prev) => {
+        const next = prev * factor;
+        const bounded = Math.min(15.0 / (parentZoom || 1), Math.max(0.8 / (parentZoom || 1), next));
+        return bounded;
+      });
+    };
+
+    el.addEventListener('wheel', handleWheel, { passive: false });
+    return () => {
+      el.removeEventListener('wheel', handleWheel);
+    };
+  }, [parentZoom]);
 
   // 拖拽平移逻辑
   const handleMouseDown = (e: React.MouseEvent) => {
@@ -303,16 +371,38 @@ export const ChineseHistoricalMapViewer: React.FC<ChineseHistoricalMapViewerProp
     setIsDragging(false);
   };
 
-  // 重置位置
-  const handleReset = () => {
-    setLocalZoom(1);
+  // 放大按钮处理（上限 1500%）
+  const handleZoomIn = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    setLocalZoom((prev) => {
+      const next = prev * 1.25;
+      return Math.min(15.0 / (parentZoom || 1), next);
+    });
+  };
+
+  // 缩小按钮处理（下限 80%）
+  const handleZoomOut = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    setLocalZoom((prev) => {
+      const next = prev * 0.8;
+      return Math.max(0.8 / (parentZoom || 1), next);
+    });
+  };
+
+  // 重置位置与比例（100%）
+  const handleReset = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    setLocalZoom(1 / (parentZoom || 1));
     setOffset({ x: 0, y: 0 });
     setActiveBadge(null);
   };
 
   return (
     <div
-      className="relative w-full h-full min-h-[420px] sm:min-h-[500px] bg-[#2E2822] rounded-xl overflow-hidden flex flex-col items-center justify-center select-none"
+      ref={containerRef}
+      className={`relative w-full h-full bg-[#181512] overflow-hidden flex flex-col items-center justify-center select-none ${
+        isFullScreen ? 'min-h-screen' : 'min-h-[420px] sm:min-h-[500px] rounded-xl'
+      }`}
       onMouseDown={handleMouseDown}
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
@@ -320,7 +410,7 @@ export const ChineseHistoricalMapViewer: React.FC<ChineseHistoricalMapViewerProp
       style={{ cursor: isDragging ? 'grabbing' : 'grab' }}
     >
       {/* 顶部纯中文信息条 */}
-      <div className="absolute top-3 left-4 right-4 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+      <div className="absolute top-3 left-4 right-4 z-30 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
         <div className="bg-[#FAF6EE]/95 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-[#D5C7B2] shadow-sm flex items-center gap-2 pointer-events-auto">
           <ShieldCheck className="w-4 h-4 text-[#8C2E22]" />
           <div>
@@ -337,7 +427,7 @@ export const ChineseHistoricalMapViewer: React.FC<ChineseHistoricalMapViewerProp
         </div>
 
         {/* 交互控制按钮组 */}
-        <div className="flex items-center gap-1.5 bg-[#FAF6EE]/95 backdrop-blur-md px-2 py-1 rounded-xl border border-[#D5C7B2] shadow-sm pointer-events-auto">
+        <div className="flex items-center gap-1.5 bg-[#FAF6EE]/95 backdrop-blur-md px-2.5 py-1.5 rounded-xl border border-[#D5C7B2] shadow-sm pointer-events-auto">
           {/* 中文覆盖图层切换 */}
           <button
             type="button"
@@ -350,15 +440,20 @@ export const ChineseHistoricalMapViewer: React.FC<ChineseHistoricalMapViewerProp
             title="切换全中文标注覆盖图层"
           >
             {showChineseOverlay ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-            <span>全中文红框规范覆盖</span>
+            <span>全中文考点标注</span>
           </button>
+
+          {/* 实时缩放百分比 */}
+          <span className="font-mono font-bold text-xs text-[#8C2E22] px-2 py-0.5 bg-white rounded-md border border-[#D5C7B2] min-w-[54px] text-center">
+            {Math.round(totalZoom * 100)}%
+          </span>
 
           {/* 放大 */}
           <button
             type="button"
-            onClick={() => setLocalZoom((z) => Math.min(2.5, z + 0.2))}
+            onClick={handleZoomIn}
             className="p-1.5 rounded-lg hover:bg-[#EAE2D4] text-[#4A3D2F] transition-colors cursor-pointer"
-            title="放大地图"
+            title="放大地图 (上限 1500%)"
           >
             <ZoomIn className="w-4 h-4" />
           </button>
@@ -366,19 +461,19 @@ export const ChineseHistoricalMapViewer: React.FC<ChineseHistoricalMapViewerProp
           {/* 缩小 */}
           <button
             type="button"
-            onClick={() => setLocalZoom((z) => Math.max(0.6, z - 0.2))}
+            onClick={handleZoomOut}
             className="p-1.5 rounded-lg hover:bg-[#EAE2D4] text-[#4A3D2F] transition-colors cursor-pointer"
-            title="缩小地图"
+            title="缩小地图 (下限 80%)"
           >
             <ZoomOut className="w-4 h-4" />
           </button>
 
-          {/* 复位 */}
+          {/* 复位 100% */}
           <button
             type="button"
             onClick={handleReset}
             className="p-1.5 rounded-lg hover:bg-[#EAE2D4] text-[#4A3D2F] transition-colors cursor-pointer"
-            title="还原视图"
+            title="还原 100% 视图与居中"
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
@@ -387,20 +482,23 @@ export const ChineseHistoricalMapViewer: React.FC<ChineseHistoricalMapViewerProp
 
       {/* 地图图片与中文覆盖层容器 */}
       <div
-        className="relative max-w-[1000px] w-full max-h-[600px] flex items-center justify-center transition-transform duration-100 ease-out"
+        className="relative max-w-full w-auto max-h-full flex items-center justify-center transition-transform duration-75 ease-out"
         style={{
           transform: `translate(${offset.x}px, ${offset.y}px) scale(${totalZoom})`,
+          transformOrigin: 'center center',
         }}
       >
-        {/* 核心改动：真实高清版图图片！彻底抛弃抽象单调的线段轮廓 */}
+        {/* 核心高清历史版图图片 */}
         <img
           src={entry.atlasImage}
           alt={entry.name}
-          className="w-full h-auto max-h-[580px] object-contain rounded-lg shadow-2xl pointer-events-none select-none"
+          className={`${
+            isFullScreen ? 'max-h-[92vh] max-w-[95vw]' : 'max-h-[580px] max-w-[1000px]'
+          } w-auto h-auto object-contain rounded-lg shadow-2xl pointer-events-none select-none`}
           draggable={false}
         />
 
-        {/* 纯中文地名覆盖层：针对图一圈红框位置，覆盖完全100%纯中文标签 */}
+        {/* 纯中文地名覆盖层：随地图缩放实时自适应调整大小，确保在 80%~1500% 范围内均精准定位且清晰可见 */}
         {showChineseOverlay && (
           <div className="absolute inset-0 w-full h-full pointer-events-none">
             {currentBadges.map((badge) => {
@@ -430,10 +528,12 @@ export const ChineseHistoricalMapViewer: React.FC<ChineseHistoricalMapViewerProp
                     e.stopPropagation();
                     setActiveBadge(badge);
                   }}
-                  className={`absolute -translate-x-1/2 -translate-y-1/2 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md text-[11px] sm:text-xs cursor-pointer pointer-events-auto hover:scale-110 transition-transform flex flex-col items-center leading-tight whitespace-nowrap z-10 ${styleClasses}`}
+                  className={`absolute px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md text-[11px] sm:text-xs cursor-pointer pointer-events-auto hover:brightness-110 transition-all flex flex-col items-center leading-tight whitespace-nowrap z-10 ${styleClasses}`}
                   style={{
                     left: `${badge.xPct}%`,
                     top: `${badge.yPct}%`,
+                    transform: `translate(-50%, -50%) scale(${badgeScale})`,
+                    transformOrigin: 'center center',
                   }}
                 >
                   <div className="flex items-center gap-1">
@@ -441,7 +541,7 @@ export const ChineseHistoricalMapViewer: React.FC<ChineseHistoricalMapViewerProp
                     <span>{badge.cn}</span>
                   </div>
                   {badge.subCn && (
-                    <span className="text-[9px] opacity-80 scale-95">
+                    <span className="text-[9px] opacity-85 scale-95 font-normal">
                       {badge.subCn}
                     </span>
                   )}
@@ -454,7 +554,7 @@ export const ChineseHistoricalMapViewer: React.FC<ChineseHistoricalMapViewerProp
 
       {/* 选中地点详细卡片浮层 */}
       {activeBadge && (
-        <div className="absolute bottom-4 left-4 max-w-sm bg-[#FAF7F0]/95 backdrop-blur-md border border-[#D5C7B2] rounded-xl p-3 shadow-xl z-30 font-sans">
+        <div className="absolute bottom-4 right-4 max-w-sm bg-[#FAF7F0]/95 backdrop-blur-md border border-[#D5C7B2] rounded-xl p-3 shadow-xl z-30 font-sans">
           <div className="flex items-center justify-between gap-2 mb-1">
             <span className="font-bold text-xs sm:text-sm text-[#8C2E22] flex items-center gap-1">
               <MapPin className="w-3.5 h-3.5" />
@@ -474,10 +574,22 @@ export const ChineseHistoricalMapViewer: React.FC<ChineseHistoricalMapViewerProp
         </div>
       )}
 
+      {/* 用户明确需求：左下角提供退出全屏按钮 */}
+      {isFullScreen && onExitFullScreen && (
+        <button
+          type="button"
+          onClick={onExitFullScreen}
+          className="absolute bottom-6 left-6 z-40 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-sans font-bold text-sm bg-[#8C2E22] hover:bg-[#732319] active:scale-95 text-white shadow-2xl border border-white/20 transition-all cursor-pointer"
+        >
+          <Minimize2 className="w-4 h-4" />
+          <span>退出全屏</span>
+        </button>
+      )}
+
       {/* 底部居中操作提示 */}
-      <div className="absolute bottom-2 right-4 z-20 pointer-events-none">
-        <span className="text-[10px] text-white/70 bg-black/40 px-2 py-0.5 rounded-md backdrop-blur-xs">
-          支持鼠标拖拽平移 · 点击地名查看详情
+      <div className={`absolute bottom-3 ${isFullScreen ? 'right-6' : 'right-4'} z-20 pointer-events-none`}>
+        <span className="text-[11px] text-white/80 bg-black/60 px-3 py-1 rounded-lg backdrop-blur-xs font-sans">
+          支持鼠标滑轮缩放 (80%~1500%) · 按住左键拖拽平移 · 点击地标查看考点
         </span>
       </div>
     </div>
