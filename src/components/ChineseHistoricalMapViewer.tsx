@@ -329,7 +329,7 @@ export const ChineseHistoricalMapViewer: React.FC<ChineseHistoricalMapViewerProp
     ? MODERN_CHINA_RED_BOX_LABELS
     : HISTORICAL_PERIOD_BADGES[currentKey] || MODERN_CHINA_RED_BOX_LABELS;
 
-  // 滚轮缩放监听（支持 80% ~ 1500% 范围平滑缩放，并防止页面意外滚动）
+  // 滚轮缩放监听（严格以鼠标光标为中心进行平滑缩放，无偏移漂移，支持 80% ~ 1500% 范围，阻止页面滚动）
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -338,12 +338,29 @@ export const ChineseHistoricalMapViewer: React.FC<ChineseHistoricalMapViewerProp
       e.preventDefault();
       e.stopPropagation();
 
-      // 根据滚轮方向调整缩放倍率
+      const rect = el.getBoundingClientRect();
+      // 计算鼠标相对于容器中心的坐标
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+      const mouseRelX = e.clientX - rect.left - centerX;
+      const mouseRelY = e.clientY - rect.top - centerY;
+
+      const pZoom = parentZoom || 1;
       const factor = e.deltaY < 0 ? 1.15 : 0.87;
-      setLocalZoom((prev) => {
-        const next = prev * factor;
-        const bounded = Math.min(15.0 / (parentZoom || 1), Math.max(0.8 / (parentZoom || 1), next));
-        return bounded;
+
+      setLocalZoom((prevLocalZoom) => {
+        const oldTotalZoom = Math.min(15.0, Math.max(0.8, pZoom * prevLocalZoom));
+        const rawNewLocalZoom = prevLocalZoom * factor;
+        const newTotalZoom = Math.min(15.0, Math.max(0.8, pZoom * rawNewLocalZoom));
+        const actualFactor = newTotalZoom / oldTotalZoom;
+
+        // 精确光标锚定：根据放大比例同步调整 panOffset，确保鼠标指针下的地理坐标像素点保持绝对静止
+        setOffset((prevOffset) => ({
+          x: prevOffset.x * actualFactor + mouseRelX * (1 - actualFactor),
+          y: prevOffset.y * actualFactor + mouseRelY * (1 - actualFactor),
+        }));
+
+        return newTotalZoom / pZoom;
       });
     };
 

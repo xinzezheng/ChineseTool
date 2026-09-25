@@ -129,18 +129,74 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
     isCompleted: false,
   });
 
-  // 【发音要求】：读英式标准发音(en-GB)，速度适中清晰(0.84x，适合初中生)，两遍朗读，单词停顿3秒，短语停顿3.5秒
+  // 【发音要求】：读英式标准发音(en-GB)，默认1.0倍速，慢速0.75倍（清晰逐词无连音），快速1.1倍，单词停顿3秒，短语停顿3.5秒
   const [isPlayingAutoWords, setIsPlayingAutoWords] = useState<boolean>(false);
   const [isSpeakingCurrent, setIsSpeakingCurrent] = useState<boolean>(false);
   const [repeatPhase, setRepeatPhase] = useState<'idle' | 'round1' | 'pause1' | 'round2' | 'pause2'>('idle');
-  const [readSpeed, setReadSpeed] = useState<number>(0.84);
+  const [readSpeed, setReadSpeed] = useState<number>(1.0);
   const autoPlayCancelRef = useRef<boolean>(false);
   // 全局播放会话令牌（递增计数），用于彻底阻断切单元、切词或停止时的旧循环与跨单元打架
   const playbackSessionRef = useRef<number>(0);
 
-  // 课文朗读状态
+  // 课文朗读状态与口语全篇朗读状态
   const [isPlayingTextAudio, setIsPlayingTextAudio] = useState<boolean>(false);
   const [currentReadingParagraph, setCurrentReadingParagraph] = useState<number>(-1);
+  const [isPlayingSpeakingAudio, setIsPlayingSpeakingAudio] = useState<boolean>(false);
+  const [currentSpeakingDialogueIndex, setCurrentSpeakingDialogueIndex] = useState<number>(-1);
+
+  // 【中英文字号独立调节】：默认 2 档（大号），支持 1(标准) / 2(大号) / 3(特大) / 4(超大)
+  const [enFontSizeLevel, setEnFontSizeLevel] = useState<number>(2);
+  const [cnFontSizeLevel, setCnFontSizeLevel] = useState<number>(2);
+
+  // 获取英文动态字号样式类
+  const getEnFontSizeClass = useCallback((variant: 'card' | 'reading' | 'dialogue' = 'reading'): string => {
+    if (variant === 'card') {
+      switch (enFontSizeLevel) {
+        case 1: return 'text-2xl sm:text-3xl md:text-4xl';
+        case 2: return 'text-3xl sm:text-4xl md:text-5xl';
+        case 3: return 'text-4xl sm:text-5xl md:text-6xl';
+        case 4: return 'text-5xl sm:text-6xl md:text-7xl';
+        default: return 'text-3xl sm:text-4xl md:text-5xl';
+      }
+    }
+    if (variant === 'reading') {
+      switch (enFontSizeLevel) {
+        case 1: return 'text-base sm:text-lg leading-relaxed';
+        case 2: return 'text-lg sm:text-xl leading-relaxed';
+        case 3: return 'text-xl sm:text-2xl leading-relaxed';
+        case 4: return 'text-2xl sm:text-3xl leading-relaxed';
+        default: return 'text-lg sm:text-xl leading-relaxed';
+      }
+    }
+    // dialogue / general
+    switch (enFontSizeLevel) {
+      case 1: return 'text-sm sm:text-base leading-relaxed';
+      case 2: return 'text-base sm:text-lg leading-relaxed';
+      case 3: return 'text-lg sm:text-xl leading-relaxed';
+      case 4: return 'text-xl sm:text-2xl leading-relaxed';
+      default: return 'text-base sm:text-lg leading-relaxed';
+    }
+  }, [enFontSizeLevel]);
+
+  // 获取中文动态字号样式类
+  const getCnFontSizeClass = useCallback((variant: 'card' | 'text' = 'text'): string => {
+    if (variant === 'card') {
+      switch (cnFontSizeLevel) {
+        case 1: return 'text-xl sm:text-2xl md:text-3xl leading-relaxed';
+        case 2: return 'text-2xl sm:text-3xl md:text-4xl leading-relaxed';
+        case 3: return 'text-3xl sm:text-4xl md:text-5xl leading-relaxed';
+        case 4: return 'text-4xl sm:text-5xl md:text-6xl leading-relaxed';
+        default: return 'text-2xl sm:text-3xl md:text-4xl leading-relaxed';
+      }
+    }
+    switch (cnFontSizeLevel) {
+      case 1: return 'text-xs sm:text-sm leading-relaxed';
+      case 2: return 'text-sm sm:text-base leading-relaxed';
+      case 3: return 'text-base sm:text-lg leading-relaxed';
+      case 4: return 'text-lg sm:text-xl leading-relaxed';
+      default: return 'text-sm sm:text-base leading-relaxed';
+    }
+  }, [cnFontSizeLevel]);
 
   // 隐藏的文件输入组件
   const multiFileInputRef = useRef<HTMLInputElement>(null);
@@ -263,9 +319,9 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
     );
   }, []);
 
-  // 纯英文英式标准发音底层函数（en-GB，适中慢速清晰，带会话检查，防止切单元打架）
+  // 纯英文英式标准发音底层函数（en-GB，支持0.75x/1.0x/1.1x语速调节，自动展开缩写并消除连音粘连，实现逐词清晰流畅朗读）
   const speakEnglishOnly = useCallback(
-    (text: string, rate = 0.84, session?: number): Promise<boolean> => {
+    (text: string, rate = readSpeed, session?: number): Promise<boolean> => {
       return new Promise((resolve) => {
         if (!('speechSynthesis' in window)) {
           resolve(true);
@@ -276,7 +332,57 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
           return;
         }
         window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
+
+        // 展开缩写并规范连字号，防止语音合成器产生模糊连读或吞音
+        let processed = text
+          .replace(/\bI'm\b/gi, 'I am')
+          .replace(/\bYou're\b/gi, 'You are')
+          .replace(/\bHe's\b/gi, 'He is')
+          .replace(/\bShe's\b/gi, 'She is')
+          .replace(/\bIt's\b/gi, 'It is')
+          .replace(/\bWe're\b/gi, 'We are')
+          .replace(/\bThey're\b/gi, 'They are')
+          .replace(/\bThat's\b/gi, 'That is')
+          .replace(/\bThere's\b/gi, 'There is')
+          .replace(/\bWhat's\b/gi, 'What is')
+          .replace(/\bWho's\b/gi, 'Who is')
+          .replace(/\bWhere's\b/gi, 'Where is')
+          .replace(/\bHere's\b/gi, 'Here is')
+          .replace(/\bHow's\b/gi, 'How is')
+          .replace(/\bDon't\b/gi, 'Do not')
+          .replace(/\bDoesn't\b/gi, 'Does not')
+          .replace(/\bDidn't\b/gi, 'Did not')
+          .replace(/\bWon't\b/gi, 'Will not')
+          .replace(/\bCan't\b/gi, 'Cannot')
+          .replace(/\bCouldn't\b/gi, 'Could not')
+          .replace(/\bShouldn't\b/gi, 'Should not')
+          .replace(/\bWouldn't\b/gi, 'Would not')
+          .replace(/\bIsn't\b/gi, 'Is not')
+          .replace(/\bAren't\b/gi, 'Are not')
+          .replace(/\bWasn't\b/gi, 'Was not')
+          .replace(/\bWeren't\b/gi, 'Were not')
+          .replace(/\bHaven't\b/gi, 'Have not')
+          .replace(/\bHasn't\b/gi, 'Has not')
+          .replace(/\bHadn't\b/gi, 'Had not')
+          .replace(/\bI've\b/gi, 'I have')
+          .replace(/\bYou've\b/gi, 'You have')
+          .replace(/\bWe've\b/gi, 'We have')
+          .replace(/\bThey've\b/gi, 'They have')
+          .replace(/\bI'll\b/gi, 'I will')
+          .replace(/\bYou'll\b/gi, 'You will')
+          .replace(/\bHe'll\b/gi, 'He will')
+          .replace(/\bShe'll\b/gi, 'She will')
+          .replace(/\bWe'll\b/gi, 'We will')
+          .replace(/\bThey'll\b/gi, 'They will')
+          .replace(/\bI'd\b/gi, 'I would')
+          .replace(/\bYou'd\b/gi, 'You would')
+          .replace(/\bHe'd\b/gi, 'He would')
+          .replace(/\bShe'd\b/gi, 'She would')
+          .replace(/\bWe'd\b/gi, 'We would')
+          .replace(/\bThey'd\b/gi, 'They would')
+          .replace(/(\w)-(\w)/g, '$1 $2');
+
+        const utter = new SpeechSynthesisUtterance(processed);
         utter.lang = 'en-GB';
         utter.rate = rate;
         utter.pitch = 1.0;
@@ -297,7 +403,7 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
         window.speechSynthesis.speak(utter);
       });
     },
-    [getBritishVoice]
+    [getBritishVoice, readSpeed]
   );
 
   // 停止自动连读及发音：立即作废旧会话令牌，取消浏览器TTS，重置所有播放状态
@@ -587,7 +693,7 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
     );
   }, [resources, selectedUnit, activeTab]);
 
-  // 播放课文文段朗读（严格带会话令牌隔离，英式标准发音，语速0.84x适合初中生）
+  // 播放课文文段朗读（严格带会话令牌隔离，英式标准发音，支持当前语速）
   const startTextSequence = async () => {
     if (!currentTextContent.paragraphs || currentTextContent.paragraphs.length === 0) return;
     if (!('speechSynthesis' in window)) return;
@@ -602,7 +708,7 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
       if (playbackSessionRef.current !== session) break;
       setCurrentReadingParagraph(i);
       const para = currentTextContent.paragraphs[i];
-      const ok = await speakEnglishOnly(para.en, 0.84, session);
+      const ok = await speakEnglishOnly(para.en, readSpeed, session);
       if (!ok || playbackSessionRef.current !== session) break;
       const waitOk = await safeSleep(800, session);
       if (!waitOk || playbackSessionRef.current !== session) break;
@@ -629,7 +735,7 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
       if (playbackSessionRef.current !== session) break;
       setCurrentReadingParagraph(i);
       const para = paragraphs[i];
-      const ok = await speakEnglishOnly(para.en, 0.84, session);
+      const ok = await speakEnglishOnly(para.en, readSpeed, session);
       if (!ok || playbackSessionRef.current !== session) break;
       const waitOk = await safeSleep(800, session);
       if (!waitOk || playbackSessionRef.current !== session) break;
@@ -641,7 +747,37 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
     }
   };
 
-  // 停止课文朗读：立即作废会话令牌，取消浏览器TTS，防止跨单元打架与乱跳
+  // 播放口语全篇情景演练与对白朗读 (Speaking)
+  const startSpeakingSequence = async () => {
+    if (!currentChapterData.speaking || currentChapterData.speaking.situations.length === 0) return;
+    if (!('speechSynthesis' in window)) return;
+
+    stopAutoWordSequence();
+    stopTextSequence();
+
+    const session = ++playbackSessionRef.current;
+    setIsPlayingSpeakingAudio(true);
+
+    for (let sIdx = 0; sIdx < currentChapterData.speaking.situations.length; sIdx++) {
+      const sit = currentChapterData.speaking.situations[sIdx];
+      for (let dIdx = 0; dIdx < sit.dialogue.length; dIdx++) {
+        if (playbackSessionRef.current !== session) break;
+        setCurrentSpeakingDialogueIndex(sIdx * 100 + dIdx);
+        const d = sit.dialogue[dIdx];
+        const ok = await speakEnglishOnly(`${d.speaker}: ${d.en}`, readSpeed, session);
+        if (!ok || playbackSessionRef.current !== session) break;
+        const waitOk = await safeSleep(700, session);
+        if (!waitOk || playbackSessionRef.current !== session) break;
+      }
+    }
+
+    if (playbackSessionRef.current === session) {
+      setIsPlayingSpeakingAudio(false);
+      setCurrentSpeakingDialogueIndex(-1);
+    }
+  };
+
+  // 停止课文与口语朗读：立即作废会话令牌，取消浏览器TTS，防止跨单元打架与乱跳
   const stopTextSequence = useCallback(() => {
     playbackSessionRef.current += 1;
     if ('speechSynthesis' in window) {
@@ -649,6 +785,8 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
     }
     setIsPlayingTextAudio(false);
     setCurrentReadingParagraph(-1);
+    setIsPlayingSpeakingAudio(false);
+    setCurrentSpeakingDialogueIndex(-1);
   }, []);
 
   // 播放本地视频文件
@@ -848,8 +986,8 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
 
       {/* 主体学习区 */}
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 flex flex-col font-sans">
-        {/* 分类选项卡：单词、课文精读、听力训练、口语表达、文化聚焦、跨学科拓展、阳光学评 */}
-        <div className="flex items-center gap-1.5 p-1.5 bg-[#EFE7DA] border border-[#DFD3C0] rounded-2xl mb-4 overflow-x-auto scrollbar-none">
+        {/* 分类选项卡：单词、课文精读、听力训练、口语表达、文化聚焦、跨学科拓展、阳光学评（自适应无右侧遮挡截断） */}
+        <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#EFE7DA] border border-[#DFD3C0] rounded-2xl mb-4 w-full">
           {CHAPTER_METAS.map((item) => {
             const isSelected =
               activeTab === item.type ||
@@ -864,7 +1002,7 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
                   stopAutoWordSequence();
                   stopTextSequence();
                 }}
-                className={`flex items-center gap-1.5 py-2 px-3 sm:px-3.5 rounded-xl text-xs sm:text-sm font-bold shrink-0 transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 py-2 px-3 sm:px-3.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                   isSelected
                     ? 'bg-white text-[#8C2E22] shadow-xs ring-1 ring-[#8C2E22]/15'
                     : 'text-[#5C5043] hover:text-[#231E18] hover:bg-white/40'
@@ -886,7 +1024,7 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
               stopAutoWordSequence();
               stopTextSequence();
             }}
-            className={`flex items-center gap-1.5 py-2 px-3 sm:px-3.5 rounded-xl text-xs sm:text-sm font-bold shrink-0 transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 py-2 px-3 sm:px-3.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
               activeTab === 'sunshine'
                 ? 'bg-white text-[#8C2E22] shadow-xs ring-1 ring-[#8C2E22]/15'
                 : 'text-[#5C5043] hover:text-[#231E18] hover:bg-white/40'
@@ -898,7 +1036,7 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
         </div>
 
         {/* 单元选择横栏：点击单元直接弹出该单元第一个单词超大卡片 */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-4 scrollbar-none">
+        <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-3 scrollbar-none">
           {UNIT_INFOS.map((u) => {
             const isSelected = selectedUnit === u.unit;
             return (
@@ -919,6 +1057,74 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
               </button>
             );
           })}
+        </div>
+
+        {/* 全局中英文字号独立调节与清晰语速控制工具栏 */}
+        <div className="bg-[#FAF7F1] border border-[#DFD4C2] rounded-2xl p-3 mb-5 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+          <div className="flex items-center gap-3 flex-wrap">
+            {/* 英文独立字号控制 */}
+            <div className="flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl border border-[#DCD0BE] shadow-2xs">
+              <span className="text-xs font-bold text-[#8C2E22]">英文字号:</span>
+              <button
+                type="button"
+                onClick={() => setEnFontSizeLevel((p) => Math.max(1, p - 1))}
+                className="w-6 h-6 flex items-center justify-center rounded-lg bg-[#FAF5EC] hover:bg-[#EFE5D3] border border-[#DDD0BE] text-xs font-bold text-[#4F4336] cursor-pointer"
+                title="缩小英文"
+              >
+                A-
+              </button>
+              <span className="text-xs font-bold text-[#8C2E22] min-w-[34px] text-center">
+                {enFontSizeLevel === 1 ? '标准' : enFontSizeLevel === 2 ? '大号' : enFontSizeLevel === 3 ? '特大' : '超大'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setEnFontSizeLevel((p) => Math.min(4, p + 1))}
+                className="w-6 h-6 flex items-center justify-center rounded-lg bg-[#FAF5EC] hover:bg-[#EFE5D3] border border-[#DDD0BE] text-xs font-bold text-[#4F4336] cursor-pointer"
+                title="放大英文"
+              >
+                A+
+              </button>
+            </div>
+
+            {/* 中文独立字号控制 */}
+            <div className="flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl border border-[#DCD0BE] shadow-2xs">
+              <span className="text-xs font-bold text-[#8C2E22]">中文字号:</span>
+              <button
+                type="button"
+                onClick={() => setCnFontSizeLevel((p) => Math.max(1, p - 1))}
+                className="w-6 h-6 flex items-center justify-center rounded-lg bg-[#FAF5EC] hover:bg-[#EFE5D3] border border-[#DDD0BE] text-xs font-bold text-[#4F4336] cursor-pointer"
+                title="缩小中文"
+              >
+                文-
+              </button>
+              <span className="text-xs font-bold text-[#8C2E22] min-w-[34px] text-center">
+                {cnFontSizeLevel === 1 ? '标准' : cnFontSizeLevel === 2 ? '大号' : cnFontSizeLevel === 3 ? '特大' : '超大'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setCnFontSizeLevel((p) => Math.min(4, p + 1))}
+                className="w-6 h-6 flex items-center justify-center rounded-lg bg-[#FAF5EC] hover:bg-[#EFE5D3] border border-[#DDD0BE] text-xs font-bold text-[#4F4336] cursor-pointer"
+                title="放大中文"
+              >
+                文+
+              </button>
+            </div>
+          </div>
+
+          {/* 语速下拉选择 */}
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-bold text-[#6D5D4E]">朗读语速:</span>
+            <select
+              value={readSpeed}
+              onChange={(e) => setReadSpeed(parseFloat(e.target.value))}
+              className="px-3 py-1.5 rounded-xl text-xs bg-white border border-[#DCD0BE] text-[#44382B] cursor-pointer font-bold shadow-2xs"
+              title="朗读语速（0.75x慢速清晰逐词无连音 / 1.0x标准默认 / 1.1x快速）"
+            >
+              <option value={0.75}>0.75x 慢速（清晰逐词·无连音）</option>
+              <option value={1.0}>1.0x 标准（默认）</option>
+              <option value={1.1}>1.1x 快速</option>
+            </select>
+          </div>
         </div>
 
         {/* 站内配套视频播放器（若用户点播本地视频） */}
@@ -1000,9 +1206,9 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
                   className="px-2.5 py-2 rounded-xl text-xs bg-[#FAF6EC] border border-[#DDD0BE] text-[#44382B] cursor-pointer font-bold"
                   title="朗读语速（英式标准音）"
                 >
-                  <option value={0.75}>0.75x 清晰慢速</option>
-                  <option value={0.84}>0.84x 初中标准英音</option>
-                  <option value={0.95}>0.95x 中考常速</option>
+                  <option value={0.75}>0.75x 慢速（清晰逐词·无连音）</option>
+                  <option value={1.0}>1.0x 标准（默认）</option>
+                  <option value={1.1}>1.1x 快速</option>
                 </select>
               </div>
 
@@ -1080,10 +1286,10 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
                 </span>
               </div>
 
-              {/* 放大后的英文单词（调整为微软雅黑标准字样，加粗大字，排版极简居中，搭配发音键） */}
+              {/* 放大后的英文单词（结合英文独立字号调节） */}
               <div className="my-2 flex items-center justify-center gap-3 sm:gap-4 flex-wrap">
                 <h1
-                  className="text-3xl sm:text-4xl md:text-5xl font-bold text-[#241C16] tracking-wide select-text"
+                  className={`${getEnFontSizeClass('card')} font-bold text-[#241C16] tracking-wide select-text`}
                   style={{
                     fontFamily:
                       "'Microsoft YaHei', '微软雅黑', 'PingFang SC', -apple-system, sans-serif",
@@ -1123,10 +1329,10 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
                 </span>
               </div>
 
-              {/* 居中的中文释义 */}
+              {/* 居中的中文释义（结合中文独立字号调节） */}
               <div className="mt-1 mb-5 max-w-xl px-4">
                 <p
-                  className="text-2xl sm:text-3xl md:text-4xl font-bold text-[#8C2E22] leading-relaxed select-text tracking-wide"
+                  className={`${getCnFontSizeClass('card')} font-bold text-[#8C2E22] leading-relaxed select-text tracking-wide`}
                   style={{
                     fontFamily:
                       "'Microsoft YaHei', '微软雅黑', 'PingFang SC', sans-serif",
@@ -1236,7 +1442,7 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
                   </span>
                   <span className="text-[11px] font-medium text-amber-900 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-md flex items-center gap-1">
                     <FileAudio className="w-3 h-3 text-amber-700" />
-                    <span>音频待录入（稍后逐单元提供 · 课文已录入）</span>
+                    <span>官方标准文本 · 支持0.75x慢速无连音逐词朗读</span>
                   </span>
                 </div>
                 <h3
@@ -1248,6 +1454,18 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
               </div>
 
               <div className="flex items-center gap-2">
+                {/* 语速选择器 */}
+                <select
+                  value={readSpeed}
+                  onChange={(e) => setReadSpeed(parseFloat(e.target.value))}
+                  className="px-2.5 py-2 rounded-xl text-xs bg-[#FAF6EC] border border-[#DDD0BE] text-[#44382B] cursor-pointer font-bold"
+                  title="朗读语速（0.75x慢速清晰逐词 / 1.0x标准 / 1.1x快速）"
+                >
+                  <option value={0.75}>0.75x 慢速（清晰逐词·无连音）</option>
+                  <option value={1.0}>1.0x 标准（默认）</option>
+                  <option value={1.1}>1.1x 快速</option>
+                </select>
+
                 <button
                   type="button"
                   onClick={() => {
@@ -1271,7 +1489,7 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
                   ) : (
                     <>
                       <Volume2 className="w-4 h-4" />
-                      <span>播放课文英文朗读 (英音)</span>
+                      <span>播放课文英文朗读 (清晰逐词)</span>
                     </>
                   )}
                 </button>
@@ -1318,7 +1536,7 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
                         onClick={() => {
                           window.speechSynthesis?.cancel();
                           setCurrentReadingParagraph(idx);
-                          speakEnglishOnly(para.en, 0.84).then(() => {
+                          speakEnglishOnly(para.en, readSpeed).then(() => {
                             setCurrentReadingParagraph(-1);
                           });
                         }}
@@ -1330,7 +1548,7 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
                     </div>
 
                     <p
-                      className="text-base sm:text-lg text-[#241F1A] leading-relaxed font-bold tracking-normal mb-3"
+                      className={`${getEnFontSizeClass('reading')} text-[#241F1A] font-bold tracking-normal mb-3`}
                       style={{
                         fontFamily:
                           "'Microsoft YaHei', '微软雅黑', 'PingFang SC', -apple-system, sans-serif",
@@ -1341,7 +1559,7 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
 
                     {para.cn && (
                       <p
-                        className="text-xs sm:text-sm text-[#736353] leading-relaxed pt-3 border-t border-[#F2ECE0] font-medium"
+                        className={`${getCnFontSizeClass('text')} text-[#736353] pt-3 border-t border-[#F2ECE0] font-medium`}
                         style={{
                           fontFamily:
                             "'Microsoft YaHei', '微软雅黑', 'PingFang SC', sans-serif",
@@ -1384,13 +1602,25 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
               </div>
 
               <div className="flex items-center gap-2">
+                {/* 语速选择器 */}
+                <select
+                  value={readSpeed}
+                  onChange={(e) => setReadSpeed(parseFloat(e.target.value))}
+                  className="px-2.5 py-2 rounded-xl text-xs bg-[#FAF6EC] border border-[#DDD0BE] text-[#44382B] cursor-pointer font-bold"
+                  title="朗读语速（0.75x慢速清晰逐词 / 1.0x标准 / 1.1x快速）"
+                >
+                  <option value={0.75}>0.75x 慢速（清晰逐词·无连音）</option>
+                  <option value={1.0}>1.0x 标准（默认）</option>
+                  <option value={1.1}>1.1x 快速</option>
+                </select>
+
                 <button
                   type="button"
                   onClick={() => {
                     const fullText = currentChapterData.listening.dialogues
                       .map((d) => `${d.speaker}: ${d.en}`)
                       .join('. ');
-                    speakEnglishOnly(fullText, 0.84);
+                    speakEnglishOnly(fullText, readSpeed);
                   }}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#8C2E22] hover:bg-[#732319] text-white transition-all shadow-xs cursor-pointer"
                 >
@@ -1409,27 +1639,27 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
 
               <div className="space-y-3">
                 {currentChapterData.listening.dialogues.map((dlg, idx) => (
-                  <div key={idx} className="p-3 rounded-xl bg-[#FAF7F0] border border-[#EDE4D5]">
+                  <div key={idx} className="p-3.5 rounded-xl bg-[#FAF7F0] border border-[#EDE4D5]">
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-xs font-bold text-[#8C2E22] px-2 py-0.5 rounded bg-[#8C2E22]/10">
                         {dlg.speaker}
                       </span>
                       <button
                         type="button"
-                        onClick={() => speakEnglishOnly(dlg.en, 0.84)}
-                        className="text-xs text-[#7A6B5B] hover:text-[#8C2E22] flex items-center gap-1 cursor-pointer"
+                        onClick={() => speakEnglishOnly(dlg.en, readSpeed)}
+                        className="text-xs text-[#7A6B5B] hover:text-[#8C2E22] flex items-center gap-1 cursor-pointer font-bold"
                       >
-                        <Volume2 className="w-3 h-3" />
+                        <Volume2 className="w-3.5 h-3.5" />
                         <span>单句试听</span>
                       </button>
                     </div>
                     <p
-                      className="text-sm sm:text-base text-[#241F1A] mb-1 leading-relaxed font-bold"
+                      className={`${getEnFontSizeClass('dialogue')} text-[#241F1A] mb-1 font-bold`}
                       style={{ fontFamily: "'Microsoft YaHei', '微软雅黑', sans-serif" }}
                     >
                       {dlg.en}
                     </p>
-                    <p className="text-xs sm:text-sm text-[#736353] font-sans">
+                    <p className={`${getCnFontSizeClass('text')} text-[#736353] font-sans pt-1 border-t border-[#F0E6D6]`}>
                       {dlg.cn}
                     </p>
                   </div>
@@ -1526,7 +1756,7 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
                   ) : (
                     <span className="text-[11px] font-sans text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md flex items-center gap-1">
                       <Mic className="w-3 h-3 text-amber-700" />
-                      <span>音频待录入（对话剧本已就绪）</span>
+                      <span>支持全篇连读与单句试听 · 发音已就绪</span>
                     </span>
                   )}
                 </div>
@@ -1534,41 +1764,97 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
                   {currentChapterData.speaking.title}
                 </h3>
               </div>
+
+              <div className="flex items-center gap-2">
+                <select
+                  value={readSpeed}
+                  onChange={(e) => setReadSpeed(parseFloat(e.target.value))}
+                  className="px-2.5 py-2 rounded-xl text-xs bg-[#FAF6EC] border border-[#DDD0BE] text-[#44382B] cursor-pointer font-bold"
+                  title="朗读语速（0.75x慢速清晰逐词 / 1.0x标准 / 1.1x快速）"
+                >
+                  <option value={0.75}>0.75x 慢速（清晰逐词·无连音）</option>
+                  <option value={1.0}>1.0x 标准（默认）</option>
+                  <option value={1.1}>1.1x 快速</option>
+                </select>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isPlayingSpeakingAudio) {
+                      stopTextSequence();
+                    } else {
+                      startSpeakingSequence();
+                    }
+                  }}
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-xs cursor-pointer ${
+                    isPlayingSpeakingAudio
+                      ? 'bg-amber-600 hover:bg-amber-700 text-white animate-pulse'
+                      : 'bg-[#8C2E22] hover:bg-[#732319] text-white'
+                  }`}
+                >
+                  {isPlayingSpeakingAudio ? (
+                    <>
+                      <Pause className="w-4 h-4 fill-current" />
+                      <span>暂停口语朗读</span>
+                    </>
+                  ) : (
+                    <>
+                      <Volume2 className="w-4 h-4" />
+                      <span>播放口语全篇情景演练</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
 
             {/* 情景对话演练 */}
             {currentChapterData.speaking.situations.map((sit, sIdx) => (
               <div key={sIdx} className="bg-white border border-[#E3D7C5] rounded-2xl p-5 sm:p-6 shadow-xs space-y-3">
-                <h4 className="text-sm font-bold text-[#8C2E22] flex items-center gap-2 border-b border-[#F2ECE0] pb-2">
-                  <Mic className="w-4 h-4" />
-                  <span>情景演练：{sit.topic}</span>
-                </h4>
+                <div className="flex items-center justify-between border-b border-[#F2ECE0] pb-2">
+                  <h4 className="text-sm font-bold text-[#8C2E22] flex items-center gap-2">
+                    <Mic className="w-4 h-4" />
+                    <span>情景演练：{sit.topic}</span>
+                  </h4>
+                </div>
 
                 <div className="space-y-3">
-                  {sit.dialogue.map((d, dIdx) => (
-                    <div key={dIdx} className="p-3.5 rounded-xl bg-[#FAF7F0] border border-[#ECE2D2] flex flex-col gap-1">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-[#8C2E22] px-2 py-0.5 rounded bg-[#8C2E22]/10">
-                          {d.speaker}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => speakEnglishOnly(d.en, 0.84)}
-                          className="text-xs text-[#7A6B5B] hover:text-[#8C2E22] flex items-center gap-1 cursor-pointer font-bold"
-                        >
-                          <Volume2 className="w-3.5 h-3.5" />
-                          <span>示范发音</span>
-                        </button>
-                      </div>
-                      <p
-                        className="text-base text-[#241F1A] leading-relaxed font-bold"
-                        style={{ fontFamily: "'Microsoft YaHei', '微软雅黑', sans-serif" }}
+                  {sit.dialogue.map((d, dIdx) => {
+                    const isCurrent = currentSpeakingDialogueIndex === (sIdx * 100 + dIdx);
+                    return (
+                      <div
+                        key={dIdx}
+                        className={`p-3.5 rounded-xl border transition-all flex flex-col gap-1 ${
+                          isCurrent
+                            ? 'bg-[#FFFDFB] border-[#8C2E22] shadow-md ring-2 ring-[#8C2E22]/20'
+                            : 'bg-[#FAF7F0] border-[#ECE2D2]'
+                        }`}
                       >
-                        {d.en}
-                      </p>
-                      <p className="text-xs sm:text-sm text-[#736353] font-sans pt-1 border-t border-[#F0E6D6]">{d.cn}</p>
-                    </div>
-                  ))}
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-[#8C2E22] px-2 py-0.5 rounded bg-[#8C2E22]/10">
+                            {d.speaker}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              window.speechSynthesis?.cancel();
+                              speakEnglishOnly(`${d.speaker}: ${d.en}`, readSpeed);
+                            }}
+                            className="text-xs text-[#7A6B5B] hover:text-[#8C2E22] flex items-center gap-1 cursor-pointer font-bold"
+                          >
+                            <Volume2 className="w-3.5 h-3.5" />
+                            <span>示范发音</span>
+                          </button>
+                        </div>
+                        <p
+                          className={`${getEnFontSizeClass('dialogue')} text-[#241F1A] font-bold`}
+                          style={{ fontFamily: "'Microsoft YaHei', '微软雅黑', sans-serif" }}
+                        >
+                          {d.en}
+                        </p>
+                        <p className={`${getCnFontSizeClass('text')} text-[#736353] font-sans pt-1 border-t border-[#F0E6D6]`}>{d.cn}</p>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             ))}
@@ -1583,7 +1869,7 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
                 {currentChapterData.speaking.usefulExpressions.map((exp, idx) => (
                   <div
                     key={idx}
-                    onClick={() => speakEnglishOnly(exp.en, 0.84)}
+                    onClick={() => speakEnglishOnly(exp.en, readSpeed)}
                     className="p-3 rounded-xl bg-[#FAF7F0] border border-[#E5DAC8] hover:border-[#8C2E22] transition-colors cursor-pointer group"
                   >
                     <div className="flex items-center justify-between mb-1">
@@ -1591,12 +1877,12 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
                       <Volume2 className="w-3.5 h-3.5 text-[#8C2E22] opacity-0 group-hover:opacity-100 transition-opacity" />
                     </div>
                     <p
-                      className="text-sm font-bold text-[#241F1A] mb-0.5"
+                      className={`${getEnFontSizeClass('dialogue')} font-bold text-[#241F1A] mb-0.5`}
                       style={{ fontFamily: "'Microsoft YaHei', '微软雅黑', sans-serif" }}
                     >
                       {exp.en}
                     </p>
-                    <p className="text-xs text-[#736353]">{exp.cn}</p>
+                    <p className={`${getCnFontSizeClass('text')} text-[#736353]`}>{exp.cn}</p>
                   </div>
                 ))}
               </div>
@@ -1631,6 +1917,17 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
               </div>
 
               <div className="flex items-center gap-2">
+                <select
+                  value={readSpeed}
+                  onChange={(e) => setReadSpeed(parseFloat(e.target.value))}
+                  className="px-2.5 py-2 rounded-xl text-xs bg-[#FAF6EC] border border-[#DDD0BE] text-[#44382B] cursor-pointer font-bold"
+                  title="朗读语速（0.75x慢速清晰逐词 / 1.0x标准 / 1.1x快速）"
+                >
+                  <option value={0.75}>0.75x 慢速（清晰逐词·无连音）</option>
+                  <option value={1.0}>1.0x 标准（默认）</option>
+                  <option value={1.1}>1.1x 快速</option>
+                </select>
+
                 <button
                   type="button"
                   onClick={() => startChapterTextSequence(currentChapterData.focusing.paragraphs)}
@@ -1652,7 +1949,7 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
                     </span>
                     <button
                       type="button"
-                      onClick={() => speakEnglishOnly(para.en, 0.84)}
+                      onClick={() => speakEnglishOnly(para.en, readSpeed)}
                       className="text-xs text-[#78695A] hover:text-[#8C2E22] flex items-center gap-1 cursor-pointer font-bold"
                     >
                       <Volume2 className="w-3.5 h-3.5" />
@@ -1660,12 +1957,12 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
                     </button>
                   </div>
                   <p
-                    className="text-base sm:text-lg text-[#241F1A] leading-relaxed mb-3 font-bold"
+                    className={`${getEnFontSizeClass('reading')} text-[#241F1A] mb-3 font-bold`}
                     style={{ fontFamily: "'Microsoft YaHei', '微软雅黑', sans-serif" }}
                   >
                     {para.en}
                   </p>
-                  <p className="text-xs sm:text-sm text-[#736353] leading-relaxed pt-3 border-t border-[#F2ECE0] font-sans">
+                  <p className={`${getCnFontSizeClass('text')} text-[#736353] pt-3 border-t border-[#F2ECE0] font-sans`}>
                     {para.cn}
                   </p>
                 </div>
@@ -1679,7 +1976,7 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
                   <Landmark className="w-4 h-4" />
                   <span>文化纵深与时代启示 (Cultural Insight)</span>
                 </div>
-                <p className="text-xs sm:text-sm text-[#4E4134] leading-relaxed">
+                <p className={`${getCnFontSizeClass('text')} text-[#4E4134]`}>
                   {currentChapterData.focusing.culturalInsight}
                 </p>
               </div>
@@ -1717,6 +2014,17 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
               </div>
 
               <div className="flex items-center gap-2">
+                <select
+                  value={readSpeed}
+                  onChange={(e) => setReadSpeed(parseFloat(e.target.value))}
+                  className="px-2.5 py-2 rounded-xl text-xs bg-[#FAF6EC] border border-[#DDD0BE] text-[#44382B] cursor-pointer font-bold"
+                  title="朗读语速（0.75x慢速清晰逐词 / 1.0x标准 / 1.1x快速）"
+                >
+                  <option value={0.75}>0.75x 慢速（清晰逐词·无连音）</option>
+                  <option value={1.0}>1.0x 标准（默认）</option>
+                  <option value={1.1}>1.1x 快速</option>
+                </select>
+
                 <button
                   type="button"
                   onClick={() => startChapterTextSequence(currentChapterData.cross.paragraphs)}
@@ -1738,7 +2046,7 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
                     </span>
                     <button
                       type="button"
-                      onClick={() => speakEnglishOnly(para.en, 0.84)}
+                      onClick={() => speakEnglishOnly(para.en, readSpeed)}
                       className="text-xs text-[#78695A] hover:text-[#8C2E22] flex items-center gap-1 cursor-pointer font-bold"
                     >
                       <Volume2 className="w-3.5 h-3.5" />
@@ -1746,12 +2054,12 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
                     </button>
                   </div>
                   <p
-                    className="text-base sm:text-lg text-[#241F1A] leading-relaxed mb-3 font-bold"
+                    className={`${getEnFontSizeClass('reading')} text-[#241F1A] mb-3 font-bold`}
                     style={{ fontFamily: "'Microsoft YaHei', '微软雅黑', sans-serif" }}
                   >
                     {para.en}
                   </p>
-                  <p className="text-xs sm:text-sm text-[#736353] leading-relaxed pt-3 border-t border-[#F2ECE0] font-sans">
+                  <p className={`${getCnFontSizeClass('text')} text-[#736353] pt-3 border-t border-[#F2ECE0] font-sans`}>
                     {para.cn}
                   </p>
                 </div>
@@ -1765,7 +2073,7 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
                   <Globe className="w-4 h-4" />
                   <span>学科原理与知识串联 (Knowledge Link)</span>
                 </div>
-                <p className="text-xs sm:text-sm text-[#4E4134] leading-relaxed">
+                <p className={`${getCnFontSizeClass('text')} text-[#4E4134]`}>
                   {currentChapterData.cross.knowledgeLink}
                 </p>
               </div>

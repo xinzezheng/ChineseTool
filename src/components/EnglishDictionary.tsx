@@ -29,7 +29,7 @@ export const EnglishDictionary: React.FC<EnglishDictionaryProps> = ({ onBack }) 
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(wordToSpeak);
       utterance.lang = 'en-US';
-      utterance.rate = 0.9;
+      utterance.rate = 1.0;
       utterance.onstart = () => setIsPlayingAudio(true);
       utterance.onend = () => setIsPlayingAudio(false);
       utterance.onerror = () => setIsPlayingAudio(false);

@@ -9,6 +9,7 @@ import {
   FolderArchive,
   Layers,
   Sparkles,
+  ChefHat,
 } from 'lucide-react';
 
 export type ToolType =
@@ -17,7 +18,8 @@ export type ToolType =
   | 'decibel'
   | 'quadratic'
   | 'english'
-  | 'english-resources';
+  | 'english-resources'
+  | 'lanzhou-noodle';
 
 export type SubjectCategory = 'all' | 'chinese' | 'history' | 'math' | 'english' | 'other';
 
@@ -155,6 +157,25 @@ const ALL_TOOLS: ToolDefinition[] = [
       text: 'text-[#0D9488]',
       hoverBorder: 'hover:border-[#0D9488]',
       badgeBg: 'bg-[#EDF7F2]',
+    },
+  },
+
+  // 传统饮食文化：100% 正宗兰州牛肉拉面秘方 (A选项)
+  {
+    id: 'lanzhou-noodle',
+    title: '兰州牛肉拉面秘方 (A选项)',
+    subject: 'other',
+    subjectName: '传统文化与食养',
+    badge: '百年非遗 · A选项秘制方子',
+    desc: '100% 正宗兰州拉面 A选项：煮肉煨汤二十四味天然香料配方、智能克重换算、君臣佐使与古法吊清汤系统',
+    actionText: '研习秘方',
+    icon: ChefHat,
+    accentColor: {
+      bg: 'bg-[#FAF3F0]',
+      border: 'border-[#ECD7D0]',
+      text: 'text-[#8C2E22]',
+      hoverBorder: 'hover:border-[#8C2E22]',
+      badgeBg: 'bg-[#FAF3F0]',
     },
   },
 ];

@@ -5,80 +5,87 @@ import {
   Copy,
   Check,
   Zap,
-  ArrowRightLeft,
-  BookOpen,
   Sparkles,
   X,
   Languages,
+  Database,
+  Trash2,
+  Search,
+  CheckCircle2,
+  RefreshCw,
 } from 'lucide-react';
 import {
-  instantBilingualTranslate,
-  speakBritishEnglish,
-  TranslationResult,
-  detectLanguage,
-} from '../utils/bidirectionalTranslator';
+  executeBaiduTranslation,
+  speakTextPronunciation,
+  getAllCachedTranslations,
+  clearAllTranslationCache,
+  BaiduTranslateResponse,
+  TranslationCacheEntry,
+} from '../services/baiduTranslateService';
 
 interface InstantTranslatorProps {
   onBack: () => void;
   initialQuery?: string;
 }
 
-const QUICK_SAMPLES = [
-  'Practice makes perfect.',
-  '成长的过程需要耐心与毅力。',
-  'Where there is a will, there is a way.',
-  'I am particularly fond of traditional culture.',
-  '杰出人物用智慧与坚毅塑造了我们的世界。',
-  'Two Geniuses Who Changed Our Understanding of the World',
-];
-
 export const InstantTranslator: React.FC<InstantTranslatorProps> = ({
   onBack,
   initialQuery = '',
 }) => {
   const [inputText, setInputText] = useState(initialQuery);
-  const [direction, setDirection] = useState<'auto' | 'zh-to-en' | 'en-to-zh'>('auto');
-  const [result, setResult] = useState<TranslationResult | null>(null);
-  const [isTranslating, setIsTranslating] = useState(false);
+  const [result, setResult] = useState<BaiduTranslateResponse | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+
+  // 缓存历史记录抽屉与搜索
+  const [showCachePanel, setShowCachePanel] = useState(false);
+  const [cachedHistory, setCachedHistory] = useState<TranslationCacheEntry[]>(() =>
+    getAllCachedTranslations()
+  );
+  const [historySearch, setHistorySearch] = useState('');
+
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // 执行翻译
-  const handleTranslate = async (textToTranslate: string, dir = direction) => {
+  // 执行百度翻译逻辑（服务内部优先命中 LocalStorage 缓存，未命中则发起百度 API 请求并存入缓存）
+  const handleTranslate = async (textToTranslate: string) => {
     const raw = textToTranslate.trim();
     if (!raw) {
       setResult(null);
+      setIsLoading(false);
       return;
     }
-    setIsTranslating(true);
+    setIsLoading(true);
     try {
-      const res = await instantBilingualTranslate(raw, dir);
+      const res = await executeBaiduTranslation(raw, 'auto');
       setResult(res);
-    } catch {
-      // ignore
+      // 刷新缓存记录列表
+      setCachedHistory(getAllCachedTranslations());
+    } catch (err) {
+      console.error('Translation error:', err);
     } finally {
-      setIsTranslating(false);
+      setIsLoading(false);
     }
   };
 
-  // 监听输入变化（防抖 120ms，真正实现打字即译的秒级体验）
+  // 监听输入变化（防抖 120ms）
   useEffect(() => {
     if (debounceTimerRef.current) {
       clearTimeout(debounceTimerRef.current);
     }
     if (!inputText.trim()) {
       setResult(null);
+      setIsLoading(false);
       return;
     }
     debounceTimerRef.current = setTimeout(() => {
-      handleTranslate(inputText, direction);
+      handleTranslate(inputText);
     }, 120);
 
     return () => {
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
     };
-  }, [inputText, direction]);
+  }, [inputText]);
 
   // 复制译文
   const handleCopy = () => {
@@ -88,32 +95,32 @@ export const InstantTranslator: React.FC<InstantTranslatorProps> = ({
     setTimeout(() => setCopied(false), 2000);
   };
 
-  // 播放英式英语发音
-  const handleSpeak = async (englishText: string) => {
+  // 语音播报
+  const handleSpeak = async (textToSpeak: string) => {
     if (isPlayingAudio) {
       window.speechSynthesis?.cancel();
       setIsPlayingAudio(false);
       return;
     }
     setIsPlayingAudio(true);
-    await speakBritishEnglish(englishText, 0.84);
+    await speakTextPronunciation(textToSpeak, 0.84);
     setIsPlayingAudio(false);
   };
 
-  // 交换源语言与目标语言内容
-  const handleSwap = () => {
-    if (result && result.translatedText) {
-      const newSource = result.translatedText;
-      setInputText(newSource);
-      if (direction === 'zh-to-en') setDirection('en-to-zh');
-      else if (direction === 'en-to-zh') setDirection('zh-to-en');
-      else {
-        // auto
-        const currentLang = detectLanguage(newSource);
-        setDirection(currentLang === 'zh' ? 'zh-to-en' : 'en-to-zh');
-      }
+  // 清空所有本地翻译缓存
+  const handleClearCache = () => {
+    if (window.confirm('确定清空本地保存的所有翻译历史缓存吗？')) {
+      clearAllTranslationCache();
+      setCachedHistory([]);
     }
   };
+
+  // 过滤历史缓存列表
+  const filteredHistory = cachedHistory.filter((item) => {
+    if (!historySearch.trim()) return true;
+    const q = historySearch.toLowerCase().trim();
+    return item.sourceText.toLowerCase().includes(q) || item.translatedText.toLowerCase().includes(q);
+  });
 
   return (
     <div
@@ -136,99 +143,33 @@ export const InstantTranslator: React.FC<InstantTranslatorProps> = ({
         </button>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs font-bold text-[#8C2E22] bg-[#8C2E22]/10 border border-[#8C2E22]/20 px-2.5 py-1 rounded-full flex items-center gap-1">
-            <Zap className="w-3.5 h-3.5 text-amber-600 fill-amber-500" />
-            <span>毫秒级双向直出</span>
-          </span>
-          <span className="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full hidden sm:inline-flex items-center gap-1">
-            <span>🇬🇧</span>
-            <span>英式标准发音 (en-GB)</span>
-          </span>
+          {/* 本地缓存记录指示器与抽屉切换 */}
+          <button
+            type="button"
+            onClick={() => setShowCachePanel(!showCachePanel)}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer border ${
+              showCachePanel
+                ? 'bg-[#8C2E22] text-white border-[#8C2E22]'
+                : 'text-[#8C2E22] bg-[#FAF3F2] hover:bg-[#F5E6E4] border-[#EED7D4]'
+            }`}
+            title="查看与管理本地 LocalStorage 翻译缓存"
+          >
+            <Database className="w-3.5 h-3.5" />
+            <span>本地缓存 ({cachedHistory.length})</span>
+          </button>
         </div>
       </header>
 
       {/* 核心工作区 */}
       <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-5">
-        
-        {/* 控制横条：方向切换与模式指示 */}
-        <div className="flex items-center justify-between bg-white border border-[#E3D7C5] rounded-2xl p-2 sm:p-2.5 shadow-2xs">
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setDirection('auto')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                direction === 'auto'
-                  ? 'bg-[#8C2E22] text-white shadow-2xs'
-                  : 'text-[#6A5A4A] hover:bg-[#FAF6EC]'
-              }`}
-            >
-              🔄 智能双向自动识别
-            </button>
-            <button
-              type="button"
-              onClick={() => setDirection('zh-to-en')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                direction === 'zh-to-en'
-                  ? 'bg-[#8C2E22] text-white shadow-2xs'
-                  : 'text-[#6A5A4A] hover:bg-[#FAF6EC]'
-              }`}
-            >
-              🇨🇳 中译英 (Zh → En)
-            </button>
-            <button
-              type="button"
-              onClick={() => setDirection('en-to-zh')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                direction === 'en-to-zh'
-                  ? 'bg-[#8C2E22] text-white shadow-2xs'
-                  : 'text-[#6A5A4A] hover:bg-[#FAF6EC]'
-              }`}
-            >
-              🇬🇧 英译中 (En → Zh)
-            </button>
-          </div>
-
-          {result && (
-            <button
-              type="button"
-              onClick={handleSwap}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-[#55473A] bg-[#FAF6EC] hover:bg-[#EFE5D3] border border-[#DDD0BE] transition-colors cursor-pointer"
-              title="互换源文与译文"
-            >
-              <ArrowRightLeft className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">互换</span>
-            </button>
-          )}
-        </div>
-
-        {/* 快速填入样例文本 */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-xs">
-          <span className="text-[#8C7A68] shrink-0 font-medium">快速体验:</span>
-          {QUICK_SAMPLES.map((sample, idx) => (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => setInputText(sample)}
-              className="px-2.5 py-1 rounded-lg bg-white border border-[#E3D7C5] hover:border-[#8C2E22] text-[#4F4336] shrink-0 transition-colors cursor-pointer truncate max-w-xs"
-            >
-              {sample}
-            </button>
-          ))}
-        </div>
-
-        {/* 双栏交互卡片：输入框与瞬时译文卡片 */}
+        {/* 双栏交互卡片：输入框与百度翻译即时译文卡片 */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          
           {/* 左侧：输入框 */}
           <div className="bg-white border border-[#DFD5C6] rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col justify-between min-h-[260px]">
             <div className="flex items-center justify-between pb-2 border-b border-[#F0E8DC]">
               <span className="text-xs font-bold text-[#7A6B5B] flex items-center gap-1">
                 <Languages className="w-3.5 h-3.5 text-[#8C2E22]" />
-                {direction === 'zh-to-en'
-                  ? '中文输入'
-                  : direction === 'en-to-zh'
-                  ? 'English Input'
-                  : '原文输入（自动检测中英）'}
+                原文输入（打字即刻自动翻译）
               </span>
               {inputText && (
                 <button
@@ -244,7 +185,7 @@ export const InstantTranslator: React.FC<InstantTranslatorProps> = ({
             <textarea
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
-              placeholder="在此输入或粘贴任何英文或中文单词、短语、整句或段落，即刻秒级呈现译文..."
+              placeholder="在此直接输入或粘贴英文/中文单词、短语或句子，智能自动识别人称与语种..."
               rows={6}
               className="w-full mt-3 p-2 bg-transparent text-[#231E18] text-base leading-relaxed resize-none focus:outline-none placeholder:text-[#A89A89]"
               style={{
@@ -255,57 +196,74 @@ export const InstantTranslator: React.FC<InstantTranslatorProps> = ({
 
             <div className="flex items-center justify-between pt-2 border-t border-[#F0E8DC] text-xs text-[#8C7A68]">
               <span>{inputText.length} 字符</span>
-              {inputText.trim() && (
-                <span className="text-emerald-700 font-medium">⚡ 实时监听响应中</span>
-              )}
+              {isLoading ? (
+                <span className="text-amber-700 font-medium flex items-center gap-1">
+                  <RefreshCw className="w-3 h-3 animate-spin" />
+                  <span>正在翻译...</span>
+                </span>
+              ) : inputText.trim() ? (
+                <span className="text-emerald-700 font-medium">⚡ 实时响应就绪</span>
+              ) : null}
             </div>
           </div>
 
-          {/* 右侧：秒级译文输出卡片 */}
+          {/* 右侧：百度翻译输出卡片 */}
           <div className="bg-[#FAF6EE] border-2 border-[#D8CABE] rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between min-h-[260px] relative overflow-hidden">
             <div>
               <div className="flex items-center justify-between pb-2 border-b border-[#E8DFC9]">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold text-[#8C2E22]">
-                    {result?.targetLang === 'en' ? '🇬🇧 英译结果' : '🇨🇳 中文释义'}
+                    {result?.to === 'en' ? '🇬🇧 英译结果' : '🇨🇳 中文释义'}
                   </span>
                   {result && (
-                    <span className="text-[11px] font-mono font-bold text-amber-900 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full">
-                      ⚡ 耗时 {result.speedMs} ms · 极速直出
+                    <span
+                      className={`text-[11px] font-mono font-bold px-2 py-0.5 rounded-full flex items-center gap-1 ${
+                        result.fromCache
+                          ? 'text-emerald-800 bg-emerald-100 border border-emerald-300'
+                          : 'text-amber-900 bg-amber-100 border border-amber-300'
+                      }`}
+                    >
+                      {result.fromCache ? (
+                        <>
+                          <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                          <span>本地缓存秒级命中 · 0ms</span>
+                        </>
+                      ) : (
+                        <>
+                          <Zap className="w-3 h-3 text-amber-600" />
+                          <span>耗时 {result.speedMs} ms</span>
+                        </>
+                      )}
                     </span>
                   )}
                 </div>
 
                 {result?.translatedText && (
                   <div className="flex items-center gap-1.5">
-                    {/* 英式发音按键 */}
-                    {(result.targetLang === 'en' || result.sourceLang === 'en') && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleSpeak(
-                            result.targetLang === 'en'
-                              ? result.translatedText
-                              : result.sourceText
-                          )
-                        }
-                        className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
-                          isPlayingAudio
-                            ? 'bg-[#8C2E22] text-white border-[#8C2E22] animate-pulse'
-                            : 'bg-white hover:bg-[#F2ECE0] text-[#8C2E22] border-[#DDD0BE]'
-                        }`}
-                        title="标准英式发音 (en-GB 0.84x 清晰适中)"
-                      >
-                        <Volume2 className="w-4 h-4" />
-                      </button>
-                    )}
+                    {/* 发音按键 */}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleSpeak(
+                          result.to === 'en' ? result.translatedText : result.sourceText
+                        )
+                      }
+                      className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
+                        isPlayingAudio
+                          ? 'bg-[#8C2E22] text-white border-[#8C2E22] animate-pulse'
+                          : 'bg-white hover:bg-[#F2ECE0] text-[#8C2E22] border-[#DDD0BE]'
+                      }`}
+                      title="标准发音"
+                    >
+                      <Volume2 className="w-4 h-4" />
+                    </button>
 
                     {/* 复制 */}
                     <button
                       type="button"
                       onClick={handleCopy}
                       className="p-1.5 rounded-lg bg-white hover:bg-[#F2ECE0] text-[#55473A] border border-[#DDD0BE] transition-colors cursor-pointer"
-                      title="复制翻译内容"
+                      title="复制翻译结果"
                     >
                       {copied ? (
                         <Check className="w-4 h-4 text-emerald-600" />
@@ -330,129 +288,118 @@ export const InstantTranslator: React.FC<InstantTranslatorProps> = ({
                     >
                       {result.translatedText}
                     </div>
-
-                    {/* 音标展示（若存在） */}
-                    {result.phonetic && (
-                      <div className="mt-2">
-                        <span className="text-sm font-mono font-bold text-black bg-black/5 border border-black/10 px-2.5 py-0.5 rounded-md">
-                          {result.phonetic}
-                        </span>
-                      </div>
-                    )}
                   </div>
                 ) : (
                   <div className="py-12 flex flex-col items-center justify-center text-center text-[#9E8F7F]">
                     <Sparkles className="w-8 h-8 stroke-1 text-[#C4B5A2] mb-2" />
-                    <p className="text-sm">在左侧输入内容，右侧将瞬间呈现双向精准翻译</p>
+                    <p className="text-sm">在左侧输入任何内容，右侧将自动识别并翻译</p>
                     <p className="text-xs text-[#B5A695] mt-1">
-                      支持单词、初中教材词组、句型、中考重点文段双向转换
+                      输入英文自动翻译为中文，输入中文自动翻译为英文
                     </p>
                   </div>
                 )}
               </div>
             </div>
 
-            {/* 语法点或例句提示 */}
-            {result?.grammarNotes && result.grammarNotes.length > 0 && (
-              <div className="mt-4 pt-3 border-t border-[#E8DFC9] text-xs text-[#7A6A58] space-y-1">
-                {result.grammarNotes.map((note, idx) => (
-                  <div key={idx} className="flex items-start gap-1">
-                    <span className="text-[#8C2E22] font-bold">💡</span>
-                    <span>{note}</span>
-                  </div>
-                ))}
+            {result && (
+              <div className="pt-3 border-t border-[#E8DFC9] flex items-center justify-between text-xs text-[#7A6A58]">
+                <span>源语言: {result.from === 'zh' ? '中文' : '英语'} → 目标语言: {result.to === 'en' ? '英语' : '中文'}</span>
               </div>
             )}
           </div>
         </div>
 
-        {/* 核心词汇抽取与详细考点分析面板（提升中考英语应用价值） */}
-        {result && result.keyWords.length > 0 && (
-          <div className="bg-white border border-[#DFD5C6] rounded-2xl p-5 shadow-2xs space-y-3">
-            <div className="flex items-center justify-between">
-              <h4 className="text-sm font-bold text-[#231E18] flex items-center gap-1.5">
-                <BookOpen className="w-4 h-4 text-[#8C2E22]" />
-                <span>核心词汇解析与英式音标卡片</span>
-              </h4>
-              <span className="text-xs text-[#8C7A68]">
-                共识别提取 {result.keyWords.length} 个重点词
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-              {result.keyWords.map((kw, idx) => (
-                <div
-                  key={idx}
-                  className="bg-[#FAF6EC] border border-[#E3D7C5] rounded-xl p-3 flex flex-col justify-between space-y-2 hover:border-[#8C2E22] transition-colors"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5">
-                      <span
-                        className="text-base font-bold text-[#241F1A]"
-                        style={{ fontFamily: "'Microsoft YaHei', '微软雅黑', sans-serif" }}
-                      >
-                        {kw.word}
-                      </span>
-                      <span className="text-[10px] font-bold text-[#8C2E22] bg-[#8C2E22]/10 px-1.5 py-0.5 rounded">
-                        {kw.pos}
-                      </span>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => speakBritishEnglish(kw.word, 0.84)}
-                      className="p-1 text-[#8C2E22] hover:bg-[#EFE5D3] rounded cursor-pointer transition-colors"
-                      title="朗读该词（英式发音）"
-                    >
-                      <Volume2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-
-                  {kw.phonetic && (
-                    <div className="text-xs font-mono font-bold text-black tracking-wide">
-                      {kw.phonetic}
-                    </div>
-                  )}
-
-                  <div className="text-xs text-[#5C4F41] font-medium leading-normal line-clamp-2">
-                    {kw.meaning}
-                  </div>
+        {/* 本地 LocalStorage 缓存与历史翻译记录抽屉 */}
+        {showCachePanel && (
+          <div className="bg-white border-2 border-[#8C2E22]/25 rounded-2xl p-5 shadow-sm space-y-4 animate-in fade-in duration-150">
+            <div className="flex items-center justify-between pb-3 border-b border-[#F0E8DC]">
+              <div className="flex items-center gap-2">
+                <div className="p-1.5 rounded-lg bg-[#8C2E22] text-white">
+                  <Database className="w-4 h-4" />
                 </div>
-              ))}
-            </div>
-          </div>
-        )}
+                <div>
+                  <h3 className="font-bold text-base text-[#1F1C18]">
+                    本地 LocalStorage 翻译缓存中心
+                  </h3>
+                  <p className="text-xs text-[#7A6E5E]">
+                    已缓存 {cachedHistory.length} 个历史翻译条目，相同词句再次查询时 0ms 秒出，0 API消耗
+                  </p>
+                </div>
+              </div>
 
-        {/* 典型双语例句 */}
-        {result && result.exampleSentences && result.exampleSentences.length > 0 && (
-          <div className="bg-white border border-[#DFD5C6] rounded-2xl p-5 shadow-2xs space-y-2.5">
-            <h4 className="text-sm font-bold text-[#231E18]">典型中考标准双语例句</h4>
-            <div className="space-y-2">
-              {result.exampleSentences.map((s, idx) => (
-                <div
-                  key={idx}
-                  className="p-3 rounded-xl bg-[#FAF6EC] border border-[#E8DFC9] flex items-start justify-between gap-2"
-                >
-                  <div className="space-y-1">
-                    <p
-                      className="text-sm font-bold text-[#241F1A]"
-                      style={{ fontFamily: "'Microsoft YaHei', '微软雅黑', sans-serif" }}
-                    >
-                      {s.en}
-                    </p>
-                    <p className="text-xs text-[#7A6A58]">{s.cn}</p>
-                  </div>
+              <div className="flex items-center gap-2">
+                {cachedHistory.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => speakBritishEnglish(s.en, 0.84)}
-                    className="p-1.5 text-[#8C2E22] hover:bg-[#EFE5D3] rounded-lg cursor-pointer shrink-0"
-                    title="英式朗读例句"
+                    onClick={handleClearCache}
+                    className="text-xs text-red-600 hover:text-red-800 flex items-center gap-1 cursor-pointer px-2 py-1 rounded hover:bg-red-50"
                   >
-                    <Volume2 className="w-4 h-4" />
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>清空缓存</span>
                   </button>
-                </div>
-              ))}
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowCachePanel(false)}
+                  className="p-1 text-[#8C7A68] hover:text-black rounded-lg cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
+
+            {/* 缓存搜索 */}
+            <div className="relative">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#8C7A68]" />
+              <input
+                type="text"
+                value={historySearch}
+                onChange={(e) => setHistorySearch(e.target.value)}
+                placeholder="在已缓存的词条与译文中搜索..."
+                className="w-full pl-9 pr-3 py-2 text-xs bg-[#FAF7F1] border border-[#DDD0BE] rounded-xl focus:outline-none focus:border-[#8C2E22]"
+              />
+            </div>
+
+            {/* 缓存列表 */}
+            {filteredHistory.length > 0 ? (
+              <div className="max-h-60 overflow-y-auto border border-[#E8DFC9] rounded-xl divide-y divide-[#F0E8DC]">
+                {filteredHistory.map((item, idx) => (
+                  <div
+                    key={idx}
+                    onClick={() => {
+                      setInputText(item.sourceText);
+                      setResult({
+                        sourceText: item.sourceText,
+                        translatedText: item.translatedText,
+                        from: item.from,
+                        to: item.to,
+                        fromCache: true,
+                        speedMs: 0,
+                      });
+                    }}
+                    className="p-3 hover:bg-[#FAF6EE] cursor-pointer transition-colors flex items-center justify-between gap-3 text-xs"
+                  >
+                    <div className="space-y-0.5 min-w-0 flex-1">
+                      <div className="font-bold text-[#1F1C18] truncate flex items-center gap-1.5">
+                        <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#8C2E22]/10 text-[#8C2E22]">
+                          {item.from} → {item.to}
+                        </span>
+                        <span>{item.sourceText}</span>
+                      </div>
+                      <div className="text-[#6D5E50] truncate">{item.translatedText}</div>
+                    </div>
+
+                    <span className="text-[10px] text-[#A09282] shrink-0 font-mono">
+                      {new Date(item.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="py-6 text-center text-xs text-[#9E8E7E]">
+                暂无匹配的本地缓存记录
+              </div>
+            )}
           </div>
         )}
       </main>
