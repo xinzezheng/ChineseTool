@@ -70,24 +70,12 @@ export const InstantTranslator: React.FC<InstantTranslatorProps> = ({
     }
   };
 
-  // 监听输入变化（防抖 120ms）
+  // 移除自动防抖翻译，改为仅在初始化传入 initialQuery 时自动执行一次，其余全凭用户点击【确认翻译】触发
   useEffect(() => {
-    if (debounceTimerRef.current) {
-      clearTimeout(debounceTimerRef.current);
+    if (initialQuery && initialQuery.trim()) {
+      handleTranslate(initialQuery);
     }
-    if (!inputText.trim()) {
-      setResult(null);
-      setIsLoading(false);
-      return;
-    }
-    debounceTimerRef.current = setTimeout(() => {
-      handleTranslate(inputText);
-    }, 120);
-
-    return () => {
-      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
-    };
-  }, [inputText]);
+  }, [initialQuery]);
 
   // 复制译文
   const handleCopy = () => {
@@ -135,16 +123,22 @@ export const InstantTranslator: React.FC<InstantTranslatorProps> = ({
     >
       {/* 极简顶栏 */}
       <header className={`w-full h-14 px-4 sm:px-8 border-b border-[#E8DFC9] bg-[#FAF6EC] flex items-center justify-between shrink-0 ${deviceMode === 'mobile' ? 'pl-11 sm:pl-8' : ''}`}>
-        {deviceMode !== 'mobile' ? (
-          <button
-            type="button"
-            onClick={onBack}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-[#4D4236] bg-[#EFE7DA] hover:bg-[#E5DCCF] border border-[#DDD0BE] transition-colors cursor-pointer"
-          >
-            <ArrowLeft className="w-4 h-4 stroke-[2.2]" />
-            <span>返回工具箱</span>
-          </button>
-        ) : <div />}
+        <div className="flex items-center gap-3">
+          {deviceMode !== 'mobile' && (
+            <button
+              type="button"
+              onClick={onBack}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-[#4D4236] bg-[#EFE7DA] hover:bg-[#E5DCCF] border border-[#DDD0BE] transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4 stroke-[2.2]" />
+              <span>返回工具箱</span>
+            </button>
+          )}
+          <h1 className="text-base sm:text-lg font-bold font-classical text-[#231E18] flex items-center gap-1.5">
+            <Languages className="w-5 h-5 text-[#8C2E22]" />
+            <span>翻译</span>
+          </h1>
+        </div>
 
         <div className="flex items-center gap-2">
           {/* 本地缓存记录指示器与抽屉切换 */}
@@ -169,45 +163,70 @@ export const InstantTranslator: React.FC<InstantTranslatorProps> = ({
         {/* 双栏交互卡片：输入框与百度翻译即时译文卡片 */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* 左侧：输入框 */}
-          <div className="bg-white border border-[#DFD5C6] rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col justify-between min-h-[260px]">
-            <div className="flex items-center justify-between pb-2 border-b border-[#F0E8DC]">
-              <span className="text-xs font-bold text-[#7A6B5B] flex items-center gap-1">
-                <Languages className="w-3.5 h-3.5 text-[#8C2E22]" />
-                原文输入（打字即刻自动翻译）
-              </span>
-              {inputText && (
-                <button
-                  type="button"
-                  onClick={() => setInputText('')}
-                  className="text-xs text-[#9E8E7E] hover:text-red-700 transition-colors cursor-pointer p-1"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
+          <div className="bg-white border border-[#DFD5C6] rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col justify-between min-h-[280px]">
+            <div>
+              <div className="flex items-center justify-between pb-2 border-b border-[#F0E8DC]">
+                <span className="text-xs font-bold text-[#7A6B5B] flex items-center gap-1">
+                  <Languages className="w-3.5 h-3.5 text-[#8C2E22]" />
+                  原文输入
+                </span>
+                {inputText && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setInputText('');
+                      setResult(null);
+                    }}
+                    className="text-xs text-[#9E8E7E] hover:text-red-700 transition-colors cursor-pointer p-1"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+              <textarea
+                value={inputText}
+                onChange={(e) => setInputText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                    e.preventDefault();
+                    handleTranslate(inputText);
+                  }
+                }}
+                placeholder="在此输入或粘贴英文/中文单词、短语或句子，点击“确认翻译”按钮进行翻译..."
+                rows={5}
+                className="w-full mt-3 p-2 bg-transparent text-[#231E18] text-base leading-relaxed resize-none focus:outline-none placeholder:text-[#A89A89]"
+                style={{
+                  fontFamily:
+                    "'Microsoft YaHei', '微软雅黑', 'PingFang SC', sans-serif",
+                }}
+              />
             </div>
 
-            <textarea
-              value={inputText}
-              onChange={(e) => setInputText(e.target.value)}
-              placeholder="在此直接输入或粘贴英文/中文单词、短语或句子，智能自动识别人称与语种..."
-              rows={6}
-              className="w-full mt-3 p-2 bg-transparent text-[#231E18] text-base leading-relaxed resize-none focus:outline-none placeholder:text-[#A89A89]"
-              style={{
-                fontFamily:
-                  "'Microsoft YaHei', '微软雅黑', 'PingFang SC', sans-serif",
-              }}
-            />
+            <div className="pt-2 border-t border-[#F0E8DC] flex flex-col gap-2">
+              <div className="flex items-center justify-between text-xs text-[#8C7A68]">
+                <span>{inputText.length} 字符</span>
+                <span className="text-[#A09383]">支持 Ctrl + Enter 快捷键</span>
+              </div>
 
-            <div className="flex items-center justify-between pt-2 border-t border-[#F0E8DC] text-xs text-[#8C7A68]">
-              <span>{inputText.length} 字符</span>
-              {isLoading ? (
-                <span className="text-amber-700 font-medium flex items-center gap-1">
-                  <RefreshCw className="w-3 h-3 animate-spin" />
-                  <span>正在翻译...</span>
-                </span>
-              ) : inputText.trim() ? (
-                <span className="text-emerald-700 font-medium">⚡ 实时响应就绪</span>
-              ) : null}
+              <button
+                type="button"
+                onClick={() => handleTranslate(inputText)}
+                disabled={isLoading || !inputText.trim()}
+                className="w-full py-2.5 px-4 bg-[#8C2E22] hover:bg-[#722318] active:scale-[0.99] disabled:bg-[#E2DACD] disabled:text-[#A09383] disabled:cursor-not-allowed text-white font-bold text-sm sm:text-base rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                {isLoading ? (
+                  <>
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    <span>正在翻译中...</span>
+                  </>
+                ) : (
+                  <>
+                    <Languages className="w-4 h-4" />
+                    <span>确认翻译</span>
+                  </>
+                )}
+              </button>
             </div>
           </div>
 

@@ -853,12 +853,12 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
 
         {/* 顶部工具按钮组 */}
         <div className="flex items-center gap-1.5 shrink-0">
-          {/* 秒级中英双向翻译入口按钮 */}
+          {/* 翻译入口按钮 */}
           <button
             type="button"
             onClick={() => setShowTranslatorModal(true)}
             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-[#8C2E22] bg-[#FAF3F2] hover:bg-[#F5E6E4] border border-[#EED7D4] transition-colors cursor-pointer shadow-2xs whitespace-nowrap shrink-0"
-            title="打开秒级中英双向翻译器"
+            title="打开翻译"
           >
             <Languages className="w-3.5 h-3.5" />
             <span>翻译</span>

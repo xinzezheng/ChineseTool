@@ -91,13 +91,13 @@ const ALL_TOOLS: ToolDefinition[] = [
     },
   },
 
-  // 英语：秒级中英双向翻译器
+  // 英语：翻译
   {
     id: 'english',
-    title: '秒级中英双向翻译器',
+    title: '翻译',
     subject: 'english',
     subjectName: '英语',
-    actionText: '立即翻译',
+    actionText: '开始翻译',
     icon: Languages,
     accentColor: {
       bg: 'bg-[#FAF3F2]',
