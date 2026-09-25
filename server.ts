@@ -54,8 +54,51 @@ app.post('/api/translate', async (req: Request, res: Response) => {
     let translatedResult: string | null = null;
     let apiProvider = 'baidu';
 
+    const effectiveApiKey = BAIDU_API_KEY;
     const effectiveAppId = appId || BAIDU_APP_ID;
     const effectiveSecret = secretKey || BAIDU_SECRET_KEY;
+
+    // 1. 优先使用百度【大模型文本翻译 API Key】
+    if (effectiveApiKey && !translatedResult) {
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 2500);
+
+        const llmRes = await fetch('https://fanyi-api.baidu.com/api/trans/vip/llmtranslate', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${effectiveApiKey}`,
+            'X-Appbuilder-Authorization': `Bearer ${effectiveApiKey}`,
+          },
+          body: JSON.stringify({
+            from: sourceLang,
+            to: targetLang,
+            q: textToTranslate,
+            apikey: effectiveApiKey,
+          }),
+          signal: controller.signal,
+        });
+
+        clearTimeout(timeoutId);
+
+        if (llmRes.ok) {
+          const llmData: any = await llmRes.json();
+          if (llmData && (llmData.trans_result || llmData.result)) {
+            if (Array.isArray(llmData.trans_result)) {
+              translatedResult = llmData.trans_result.map((item: any) => item.dst).join('\n');
+            } else if (typeof llmData.result === 'string') {
+              translatedResult = llmData.result;
+            } else if (llmData.result?.trans_result?.[0]?.dst) {
+              translatedResult = llmData.result.trans_result.map((item: any) => item.dst).join('\n');
+            }
+            if (translatedResult) apiProvider = 'baidu_llm_apikey';
+          }
+        }
+      } catch (e) {
+        // continue
+      }
+    }
 
     // 1. 若配置了标准百度 VIP API (appid + secretKey)，按照 https://fanyi-api.baidu.com/doc/23 执行
     if (effectiveAppId && effectiveSecret) {

@@ -1,0 +1,18 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+
+# 将前端发送的 /api/translate 自动重定向代理至 Netlify Serverless Function
+[[redirects]]
+  from = "/api/translate"
+  to = "/.netlify/functions/translate"
+  status = 200
+
+# React SPA 单页应用路由重定向
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
