@@ -535,23 +535,23 @@ export const QuadraticFunctionVisualizer: React.FC<QuadraticProps> = ({
               </div>
             </div>
 
-            {/* 参数输入网格：2列并排，紧凑有序 */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 text-xs font-sans">
+            {/* 参数输入网格：2列并排，加 min-w-0 绝不撑爆屏幕 */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 text-xs font-sans w-full min-w-0 overflow-hidden">
               {/* 二次项系数 a */}
-              <div className="p-2.5 rounded-xl bg-[#FAF1F0] border border-[#ECCDC7] space-y-1">
-                <div className="font-bold text-[#8C2E22]">二次项系数 a</div>
-                <div className="flex items-center gap-1.5">
-                  <span className="font-mono text-xs font-bold text-[#8C2E22]">a =</span>
+              <div className="p-2 sm:p-2.5 rounded-xl bg-[#FAF1F0] border border-[#ECCDC7] space-y-1 min-w-0">
+                <div className="font-bold text-[#8C2E22] truncate text-[11px] sm:text-xs">二次项 a</div>
+                <div className="flex items-center gap-1 min-w-0">
+                  <span className="font-mono text-xs font-bold text-[#8C2E22] shrink-0">a=</span>
                   <input
                     type="text"
                     value={intAStr}
                     onChange={(e) => setIntAStr(e.target.value)}
-                    placeholder="如 1 或 -1"
-                    className="flex-1 px-2 py-1 font-mono font-bold text-xs bg-white border border-[#ECCDC7] rounded text-[#8C2E22] focus:outline-none focus:ring-1 focus:ring-[#8C2E22]"
+                    placeholder="1"
+                    className="w-0 flex-1 min-w-0 px-1.5 py-1 font-mono font-bold text-xs bg-white border border-[#ECCDC7] rounded text-[#8C2E22] focus:outline-none focus:ring-1 focus:ring-[#8C2E22]"
                   />
                   <button
                     onClick={() => setIntAStr((prev) => (parseFloat(prev) * -1 || -1).toString())}
-                    className="px-1.5 py-1 rounded bg-white hover:bg-[#FAF3E8] border border-[#ECCDC7] text-[10px] font-bold text-[#8C2E22]"
+                    className="px-1 py-1 rounded bg-white hover:bg-[#FAF3E8] border border-[#ECCDC7] text-[10px] font-bold text-[#8C2E22] shrink-0"
                     title="切换正负号"
                   >
                     ±
@@ -560,21 +560,21 @@ export const QuadraticFunctionVisualizer: React.FC<QuadraticProps> = ({
               </div>
 
               {/* 一次项系数 b */}
-              <div className="p-2.5 rounded-xl bg-[#EFF5FC] border border-[#CBDDF5] space-y-1">
-                <div className="font-bold text-[#2B4C7E]">一次项系数 b</div>
-                <div className="flex items-center gap-1.5">
-                  <span className="font-mono text-xs font-bold text-[#2B4C7E]">b =</span>
+              <div className="p-2 sm:p-2.5 rounded-xl bg-[#EFF5FC] border border-[#CBDDF5] space-y-1 min-w-0">
+                <div className="font-bold text-[#2B4C7E] truncate text-[11px] sm:text-xs">一次项 b</div>
+                <div className="flex items-center gap-1 min-w-0">
+                  <span className="font-mono text-xs font-bold text-[#2B4C7E] shrink-0">b=</span>
                   <input
                     type="text"
                     value={intBStr}
                     onChange={(e) => setIntBStr(e.target.value)}
-                    placeholder="如 -4 或 2"
+                    placeholder="-4"
                     disabled={intervalType === 'moving_axis' && isPlaying}
-                    className="flex-1 px-2 py-1 font-mono font-bold text-xs bg-white border border-[#CBDDF5] rounded text-[#2B4C7E] focus:outline-none focus:ring-1 focus:ring-[#2B4C7E] disabled:bg-gray-100"
+                    className="w-0 flex-1 min-w-0 px-1.5 py-1 font-mono font-bold text-xs bg-white border border-[#CBDDF5] rounded text-[#2B4C7E] focus:outline-none focus:ring-1 focus:ring-[#2B4C7E] disabled:bg-gray-100"
                   />
                   <button
                     onClick={() => setIntBStr((prev) => (parseFloat(prev) * -1 || -1).toString())}
-                    className="px-1.5 py-1 rounded bg-white hover:bg-[#EFF5FC] border border-[#CBDDF5] text-[10px] font-bold text-[#2B4C7E]"
+                    className="px-1 py-1 rounded bg-white hover:bg-[#EFF5FC] border border-[#CBDDF5] text-[10px] font-bold text-[#2B4C7E] shrink-0"
                     title="切换正负号"
                   >
                     ±
@@ -583,20 +583,20 @@ export const QuadraticFunctionVisualizer: React.FC<QuadraticProps> = ({
               </div>
 
               {/* 常数项 c */}
-              <div className="p-2.5 rounded-xl bg-[#FAF5EC] border border-[#E8DFC9] space-y-1">
-                <div className="font-bold text-[#8A5A2B]">常数项 c</div>
-                <div className="flex items-center gap-1.5">
-                  <span className="font-mono text-xs font-bold text-[#8A5A2B]">c =</span>
+              <div className="p-2 sm:p-2.5 rounded-xl bg-[#FAF5EC] border border-[#E8DFC9] space-y-1 min-w-0">
+                <div className="font-bold text-[#8A5A2B] truncate text-[11px] sm:text-xs">常数项 c</div>
+                <div className="flex items-center gap-1 min-w-0">
+                  <span className="font-mono text-xs font-bold text-[#8A5A2B] shrink-0">c=</span>
                   <input
                     type="text"
                     value={intCStr}
                     onChange={(e) => setIntCStr(e.target.value)}
-                    placeholder="如 3 或 -2"
-                    className="flex-1 px-2 py-1 font-mono font-bold text-xs bg-white border border-[#E8DFC9] rounded text-[#8A5A2B] focus:outline-none focus:ring-1 focus:ring-[#8A5A2B]"
+                    placeholder="3"
+                    className="w-0 flex-1 min-w-0 px-1.5 py-1 font-mono font-bold text-xs bg-white border border-[#E8DFC9] rounded text-[#8A5A2B] focus:outline-none focus:ring-1 focus:ring-[#8A5A2B]"
                   />
                   <button
                     onClick={() => setIntCStr((prev) => (parseFloat(prev) * -1 || -1).toString())}
-                    className="px-1.5 py-1 rounded bg-white hover:bg-[#FAF5EC] border border-[#E8DFC9] text-[10px] font-bold text-[#8A5A2B]"
+                    className="px-1 py-1 rounded bg-white hover:bg-[#FAF5EC] border border-[#E8DFC9] text-[10px] font-bold text-[#8A5A2B] shrink-0"
                     title="切换正负号"
                   >
                     ±
@@ -605,21 +605,21 @@ export const QuadraticFunctionVisualizer: React.FC<QuadraticProps> = ({
               </div>
 
               {/* 区间左端点 m */}
-              <div className="p-2.5 rounded-xl bg-[#FEF3C7]/40 border border-[#FDE68A] space-y-1">
-                <div className="font-bold text-[#B45309]">区间左端点 m</div>
-                <div className="flex items-center gap-1.5">
-                  <span className="font-mono text-xs font-bold text-[#B45309]">m =</span>
+              <div className="p-2 sm:p-2.5 rounded-xl bg-[#FEF3C7]/40 border border-[#FDE68A] space-y-1 min-w-0">
+                <div className="font-bold text-[#B45309] truncate text-[11px] sm:text-xs">左端点 m</div>
+                <div className="flex items-center gap-1 min-w-0">
+                  <span className="font-mono text-xs font-bold text-[#B45309] shrink-0">m=</span>
                   <input
                     type="text"
                     value={intMStr}
                     onChange={(e) => setIntMStr(e.target.value)}
-                    placeholder="如 -1 或 0"
+                    placeholder="-1"
                     disabled={intervalType === 'moving_interval' && isPlaying}
-                    className="flex-1 px-2 py-1 font-mono font-bold text-xs bg-white border border-[#FDE68A] rounded text-[#B45309] focus:outline-none focus:ring-1 focus:ring-[#B45309] disabled:bg-gray-100"
+                    className="w-0 flex-1 min-w-0 px-1.5 py-1 font-mono font-bold text-xs bg-white border border-[#FDE68A] rounded text-[#B45309] focus:outline-none focus:ring-1 focus:ring-[#B45309] disabled:bg-gray-100"
                   />
                   <button
                     onClick={() => setIntMStr((prev) => (parseFloat(prev) * -1 || -1).toString())}
-                    className="px-1.5 py-1 rounded bg-white hover:bg-[#FEF3C7] border border-[#FDE68A] text-[10px] font-bold text-[#B45309]"
+                    className="px-1 py-1 rounded bg-white hover:bg-[#FEF3C7] border border-[#FDE68A] text-[10px] font-bold text-[#B45309] shrink-0"
                     title="切换正负号"
                   >
                     ±
@@ -628,21 +628,21 @@ export const QuadraticFunctionVisualizer: React.FC<QuadraticProps> = ({
               </div>
 
               {/* 区间右端点 n */}
-              <div className="p-2.5 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] space-y-1">
-                <div className="font-bold text-[#047857]">区间右端点 n</div>
-                <div className="flex items-center gap-1.5">
-                  <span className="font-mono text-xs font-bold text-[#047857]">n =</span>
+              <div className="p-2 sm:p-2.5 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] space-y-1 min-w-0 col-span-2 sm:col-span-1">
+                <div className="font-bold text-[#047857] truncate text-[11px] sm:text-xs">右端点 n</div>
+                <div className="flex items-center gap-1 min-w-0">
+                  <span className="font-mono text-xs font-bold text-[#047857] shrink-0">n=</span>
                   <input
                     type="text"
                     value={intNStr}
                     onChange={(e) => setIntNStr(e.target.value)}
-                    placeholder="如 4 或 2"
+                    placeholder="4"
                     disabled={intervalType === 'moving_interval' && isPlaying}
-                    className="flex-1 px-2 py-1 font-mono font-bold text-xs bg-white border border-[#A7F3D0] rounded text-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857] disabled:bg-gray-100"
+                    className="w-0 flex-1 min-w-0 px-1.5 py-1 font-mono font-bold text-xs bg-white border border-[#A7F3D0] rounded text-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857] disabled:bg-gray-100"
                   />
                   <button
                     onClick={() => setIntNStr((prev) => (parseFloat(prev) * -1 || -1).toString())}
-                    className="px-1.5 py-1 rounded bg-white hover:bg-[#ECFDF5] border border-[#A7F3D0] text-[10px] font-bold text-[#047857]"
+                    className="px-1 py-1 rounded bg-white hover:bg-[#ECFDF5] border border-[#A7F3D0] text-[10px] font-bold text-[#047857] shrink-0"
                     title="切换正负号"
                   >
                     ±

@@ -97,7 +97,7 @@ export const HistoricalTerritoryModal: React.FC<HistoricalTerritoryModalProps> =
                 }`}
               >
                 <Landmark className="w-3.5 h-3.5" />
-                <span>国内各时期版图</span>
+                <span>国内</span>
               </button>
 
               <button
@@ -114,7 +114,7 @@ export const HistoricalTerritoryModal: React.FC<HistoricalTerritoryModalProps> =
                 }`}
               >
                 <Globe className="w-3.5 h-3.5" />
-                <span>国外帝国形成版图</span>
+                <span>国外</span>
               </button>
             </div>
 

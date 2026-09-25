@@ -67,18 +67,62 @@ export const DecibelDetector: React.FC<DecibelDetectorProps> = ({
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const animationFrameRef = useRef<number | null>(null);
 
-  // 启动麦克风检测
+  const [isSimulated, setIsSimulated] = useState(false);
+  const simulationIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  // 启动模拟噪声逻辑（当物理麦克风未授权或被环境限制时）
+  const startSimulation = () => {
+    stopListening();
+    setIsSimulated(true);
+    setPermissionState('granted');
+    setErrorMessage(null);
+
+    let baseDb = 42;
+    let targetDb = 45;
+
+    simulationIntervalRef.current = setInterval(() => {
+      // 随机目标音量平滑过度
+      if (Math.random() < 0.15) {
+        targetDb = 35 + Math.floor(Math.random() * 52);
+      }
+      baseDb = baseDb * 0.8 + targetDb * 0.2;
+      const jitter = (Math.random() - 0.5) * 4;
+      const roundDb = Math.max(30, Math.min(95, Math.round(baseDb + jitter)));
+
+      setCurrentDecibel(roundDb);
+
+      if (roundDb < 50) {
+        setCurrentLevel('quiet');
+      } else if (roundDb < 65) {
+        setCurrentLevel('moderate');
+      } else if (roundDb < 80) {
+        setCurrentLevel('loud');
+      } else {
+        setCurrentLevel('extreme');
+      }
+
+      const scaleVal = 1 + ((roundDb - 30) / 70) * 0.35;
+      setPulseScale(scaleVal);
+    }, 120);
+  };
+
+  // 启动真实麦克风检测
   const startListening = async () => {
     try {
+      if (simulationIntervalRef.current) {
+        clearInterval(simulationIntervalRef.current);
+        simulationIntervalRef.current = null;
+      }
+      setIsSimulated(false);
       setErrorMessage(null);
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         setPermissionState('denied');
-        setErrorMessage('您的浏览器暂不支持麦克风音量检测。');
+        setErrorMessage('您的浏览器环境暂不支持物理麦克风检测。');
         return;
       }
 
-      // 移动端优先使用标准 audio: true 约束，提高 iOS/Android 硬件兼容度
+      // 移动端/Preview 优先尝试获取基础音频流
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
 
       mediaStreamRef.current = stream;
@@ -141,14 +185,27 @@ export const DecibelDetector: React.FC<DecibelDetectorProps> = ({
       };
 
       updateDecibel();
-    } catch (err) {
-      console.error('Microphone access failed:', err);
+    } catch (err: any) {
+      console.warn('Microphone access handled gracefully:', err);
       setPermissionState('denied');
-      setErrorMessage('移动端未获取到麦克风权限。请点击下方“允许使用麦克风”重试。');
+      const isDenied =
+        err?.name === 'NotAllowedError' ||
+        err?.name === 'PermissionDeniedError' ||
+        err?.message?.includes('Permission denied');
+
+      setErrorMessage(
+        isDenied
+          ? '浏览器或预览窗口未获得麦克风授权。您可以重试授权或直接开启“演示模拟模式”测试应用。'
+          : '未检测到可用麦克风设备。您可以点击“演示模拟模式”体验分贝仪表盘。'
+      );
     }
   };
 
   const stopListening = () => {
+    if (simulationIntervalRef.current) {
+      clearInterval(simulationIntervalRef.current);
+      simulationIntervalRef.current = null;
+    }
     if (animationFrameRef.current) {
       cancelAnimationFrame(animationFrameRef.current);
       animationFrameRef.current = null;
@@ -231,23 +288,45 @@ export const DecibelDetector: React.FC<DecibelDetectorProps> = ({
       {/* 居中核心状态显示：全屏纯色，绝无额外框框，中间只显示四种情况：很好 / 小声点 / 太吵了 / 啊！ */}
       <main className="relative z-10 my-auto flex flex-col items-center justify-center text-center px-4">
         {permissionState === 'denied' ? (
-          <div className="bg-white/95 rounded-2xl p-6 sm:p-8 max-w-sm shadow-2xl text-center space-y-4 text-gray-800">
-            <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
+          <div className="bg-white/95 backdrop-blur-md rounded-2xl p-6 sm:p-8 max-w-sm shadow-2xl text-center space-y-4 text-gray-800 border border-white/50">
+            <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto shadow-inner">
               <ShieldAlert className="w-6 h-6" />
             </div>
             <h3 className="text-xl font-classical font-bold text-red-700">麦克风未授权</h3>
             <p className="text-xs text-gray-600 leading-relaxed">
               {errorMessage || '请允许麦克风权限后使用环境分贝检测。'}
             </p>
-            <button
-              onClick={startListening}
-              className="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-classical font-bold cursor-pointer transition-colors shadow-sm"
-            >
-              点击重试授权
-            </button>
+            <div className="flex flex-col gap-2 pt-2">
+              <button
+                type="button"
+                onClick={startListening}
+                className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-classical font-bold cursor-pointer transition-all shadow-sm"
+              >
+                重试获取麦克风
+              </button>
+              <button
+                type="button"
+                onClick={startSimulation}
+                className="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-white text-sm font-classical font-bold cursor-pointer transition-all shadow-sm"
+              >
+                ✨ 开启演示模拟模式
+              </button>
+            </div>
           </div>
         ) : (
           <div className="relative flex flex-col items-center justify-center">
+            {isSimulated && (
+              <div className="absolute -top-12 z-20 px-3 py-1 bg-black/40 backdrop-blur-md border border-white/30 rounded-full text-[11px] text-white/90 font-medium flex items-center gap-1.5 shadow-md">
+                <span>✨ 正在运行演示模拟模式</span>
+                <button
+                  type="button"
+                  onClick={startListening}
+                  className="underline text-amber-300 hover:text-white ml-1 cursor-pointer"
+                >
+                  重连麦克风
+                </button>
+              </div>
+            )}
             {/* 声波动态光圈 (柔和放大扩散) */}
             <div
               className="absolute w-80 h-80 sm:w-112 sm:h-112 rounded-full pointer-events-none transition-transform duration-300 ease-out"
@@ -261,23 +340,46 @@ export const DecibelDetector: React.FC<DecibelDetectorProps> = ({
               style={{ animationDuration: '3.5s' }}
             />
 
-            {/* 核心大字：很好 / 小声点 / 太吵了 / 啊！ */}
-            <h1 className="relative z-10 text-6xl sm:text-8xl md:text-9xl font-classical font-black text-white tracking-widest drop-shadow-[0_4px_20px_rgba(0,0,0,0.22)] antialiased transition-all duration-700">
-              {config.text}
-            </h1>
+            {/* 纯极简高级高斯模糊方块 (Frosted Glass Card) */}
+            <div className="relative z-10 bg-white/10 backdrop-blur-2xl border border-white/25 rounded-3xl p-6 sm:p-10 shadow-[0_20px_50px_rgba(0,0,0,0.25)] flex flex-col items-center justify-center min-w-[280px] sm:min-w-[360px] max-w-md transition-all duration-500">
+              {/* 顶部极简状态 Badge */}
+              <div className="px-3.5 py-1 rounded-full bg-white/20 border border-white/30 text-white text-xs font-sans font-bold tracking-wider mb-3 shadow-xs">
+                {currentLevel === 'quiet'
+                  ? '静谧环境 · 适合学习'
+                  : currentLevel === 'moderate'
+                  ? '适宜音量 · 正常交流'
+                  : currentLevel === 'loud'
+                  ? '嘈杂预警 · 建议安静'
+                  : '极度嘈杂 · 注意保护听力'}
+              </div>
 
-            {/* 数值变化的数字：增加字体大小伸缩或渐变的动画过渡效果 */}
-            <div className="relative z-10 mt-6 sm:mt-8 flex items-baseline gap-1 text-white/90">
-              <span
-                className="font-mono font-bold tracking-tight transition-all duration-300 drop-shadow-md"
-                style={{
-                  fontSize: `${Math.min(48, Math.max(26, currentDecibel * 0.55))}px`,
-                  opacity: 0.85 + (pulseScale - 1) * 0.4,
-                }}
-              >
-                {currentDecibel}
-              </span>
-              <span className="text-xs sm:text-sm font-sans font-medium text-white/80">dB</span>
+              {/* 核心状态文字（纯极简高级字体） */}
+              <h1 className="text-5xl sm:text-7xl font-sans font-black tracking-tight text-white drop-shadow-sm transition-all duration-500 my-2">
+                {config.text}
+              </h1>
+
+              {/* 分贝数值与单位 */}
+              <div className="mt-4 flex items-baseline gap-1.5 text-white">
+                <span
+                  className="font-mono font-extrabold tracking-tighter transition-all duration-300 drop-shadow-sm"
+                  style={{
+                    fontSize: `${Math.min(56, Math.max(32, currentDecibel * 0.68))}px`,
+                  }}
+                >
+                  {currentDecibel}
+                </span>
+                <span className="text-sm sm:text-base font-mono font-bold text-white/80">dB</span>
+              </div>
+
+              {/* 极简实时声压电平指示条 */}
+              <div className="w-full h-2 bg-white/20 rounded-full mt-5 overflow-hidden p-0.5 border border-white/10">
+                <div
+                  className="h-full bg-white rounded-full transition-all duration-150 ease-out shadow-xs"
+                  style={{
+                    width: `${Math.min(100, Math.max(6, ((currentDecibel - 30) / 65) * 100))}%`,
+                  }}
+                />
+              </div>
             </div>
           </div>
         )}

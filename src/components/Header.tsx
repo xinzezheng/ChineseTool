@@ -25,14 +25,14 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-4">
           
           {/* Row 1 on mobile: Logo & Action Buttons */}
-          <div className="flex items-center justify-between gap-3 w-full md:w-auto">
+          <div className="flex items-center justify-between gap-1.5 w-full md:w-auto overflow-hidden">
             {/* 左上角工具标题 */}
-            <div className={`flex items-center gap-2 sm:gap-3 shrink-0 ${deviceMode === 'mobile' ? 'pl-11 md:pl-0' : ''}`}>
+            <div className={`flex items-center gap-1.5 shrink-0 ${deviceMode === 'mobile' ? 'pl-10 md:pl-0' : ''}`}>
               {currentTool !== 'toolbox' && onBackToToolbox && deviceMode !== 'mobile' && (
                 <button
                   id="btn-header-back-to-toolbox"
                   onClick={onBackToToolbox}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-classical font-bold text-[#5B5043] bg-[#EFE9DD] hover:bg-[#E2D6C5] border border-[#DDD0BF] rounded-lg transition-colors cursor-pointer shadow-2xs whitespace-nowrap"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-classical font-bold text-[#5B5043] bg-[#EFE9DD] hover:bg-[#E2D6C5] border border-[#DDD0BF] rounded-lg transition-colors cursor-pointer shadow-2xs whitespace-nowrap"
                   title="返回"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
@@ -40,25 +40,20 @@ export const Header: React.FC<HeaderProps> = ({
                 </button>
               )}
 
-              <h1 className="text-xl sm:text-2xl font-classical font-bold tracking-wide text-[#231F1B] whitespace-nowrap flex items-center gap-2">
-                <span>{currentTool === 'toolbox' ? '学习工具箱' : '文言文'}</span>
-                {currentTool === 'wenyan' && (
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-[#FAF2E6] text-[#8A5A2B] border border-[#E3D5C1] font-classical font-bold">
-                    工具
-                  </span>
-                )}
+              <h1 className="text-lg sm:text-2xl font-classical font-bold tracking-wide text-[#231F1B] whitespace-nowrap flex items-center gap-1.5">
+                <span>{currentTool === 'toolbox' ? '学习工具箱' : '文言文研习'}</span>
               </h1>
             </div>
 
-            {/* Actions on mobile (Row 1 right: 紧凑字号 + 知识库，保证不溢出) */}
-            <div className="flex md:hidden items-center gap-1.5 shrink-0">
+            {/* Actions on mobile (Row 1 right: 紧凑字号 + 知识库，保证绝不溢出屏幕) */}
+            <div className="flex md:hidden items-center gap-1 shrink-0">
               {currentTool === 'wenyan' && (
                 <>
                   <FontSizeController />
                   <button
                     id="btn-knowledge-matrix-mobile"
                     onClick={onOpenKnowledgeMatrix}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-serif font-bold text-[#2B5E52] bg-[#EAF2EE] hover:bg-[#D8E6DF] border border-[#BFD9CE] rounded-full shadow-2xs cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-1 px-2 py-1 text-xs font-serif font-bold text-[#2B5E52] bg-[#EAF2EE] hover:bg-[#D8E6DF] border border-[#BFD9CE] rounded-full shadow-2xs cursor-pointer whitespace-nowrap"
                     title="查看文言知识总库"
                   >
                     <Layers className="w-3.5 h-3.5" />

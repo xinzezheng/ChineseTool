@@ -1160,9 +1160,9 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
         {(activeTab === 'words' || activeTab === 'word') && activeWordItem && (
           <div className="space-y-4">
             {/* 顶栏控制导航：连读控制、单元内翻页、只读英文调速 */}
-            <div className="w-full max-w-2xl mx-auto bg-white/90 border border-[#E3D7C5] rounded-2xl p-3 sm:p-4 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+            <div className="w-full max-w-2xl mx-auto bg-white/90 border border-[#E3D7C5] rounded-2xl p-2.5 sm:p-3.5 shadow-2xs flex items-center justify-between gap-2 overflow-x-auto scrollbar-none">
               {/* 左侧：播放与连读按钮 */}
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => {
@@ -1172,21 +1172,22 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
                       startAutoWordSequence();
                     }
                   }}
-                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-xs cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-xs cursor-pointer shrink-0 ${
                     isPlayingAutoWords
                       ? 'bg-amber-600 hover:bg-amber-700 text-white animate-pulse'
                       : 'bg-[#8C2E22] hover:bg-[#732319] text-white'
                   }`}
+                  title="自动顺序连读（每词读两遍）"
                 >
                   {isPlayingAutoWords ? (
                     <>
                       <Pause className="w-4 h-4 fill-current" />
-                      <span>暂停连读</span>
+                      <span>暂停</span>
                     </>
                   ) : (
                     <>
                       <Play className="w-4 h-4 fill-current" />
-                      <span>自动顺序连读（每词读两遍）</span>
+                      <span>顺序</span>
                     </>
                   )}
                 </button>
@@ -1194,32 +1195,32 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
                 <button
                   type="button"
                   onClick={handleSpeakCurrentCard}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer shrink-0 ${
                     isSpeakingCurrent || repeatPhase !== 'idle'
                       ? 'bg-[#8C2E22]/10 border-[#8C2E22] text-[#8C2E22]'
                       : 'bg-[#FAF6EC] border-[#DDD0BE] text-[#55473A] hover:bg-[#F0E6D6]'
                   }`}
-                  title="朗读当前词（读两遍 + 1秒停顿）"
+                  title="朗读当前词（读两遍）"
                 >
                   <Volume2 className="w-4 h-4" />
-                  <span>朗读当前词（两遍）</span>
+                  <span>当前</span>
                 </button>
 
-                {/* 语速 */}
+                {/* 语速下拉选框：直接简洁展示 0.75x / 1.0x / 1.1x */}
                 <select
                   value={readSpeed}
                   onChange={(e) => setReadSpeed(parseFloat(e.target.value))}
-                  className="px-2.5 py-2 rounded-xl text-xs bg-[#FAF6EC] border border-[#DDD0BE] text-[#44382B] cursor-pointer font-bold"
+                  className="px-2 py-2 rounded-xl text-xs bg-[#FAF6EC] border border-[#DDD0BE] text-[#44382B] cursor-pointer font-bold shrink-0"
                   title="朗读语速（英式标准音）"
                 >
-                  <option value={0.75}>0.75x 慢速（清晰逐词·无连音）</option>
-                  <option value={1.0}>1.0x 标准（默认）</option>
-                  <option value={1.1}>1.1x 快速</option>
+                  <option value={0.75}>0.75x</option>
+                  <option value={1.0}>1.0x</option>
+                  <option value={1.1}>1.1x</option>
                 </select>
               </div>
 
               {/* 右侧：上一个/下一个切换 + 进度计数 */}
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 shrink-0">
                 <span className="text-xs font-mono font-bold text-[#8C7A68]">
                   {currentWordIndex + 1} / {currentUnitWords.length}
                 </span>
@@ -1227,7 +1228,7 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
                 <button
                   type="button"
                   onClick={handlePrevWord}
-                  className="p-2 rounded-xl bg-[#FAF6EC] hover:bg-[#EFE5D3] border border-[#DDD0BE] text-[#4F4336] transition-colors cursor-pointer"
+                  className="p-1.5 sm:p-2 rounded-xl bg-[#FAF6EC] hover:bg-[#EFE5D3] border border-[#DDD0BE] text-[#4F4336] transition-colors cursor-pointer shrink-0"
                   title="上一个单词 (←)"
                 >
                   <ChevronLeft className="w-4 h-4" />
@@ -1236,7 +1237,7 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
                 <button
                   type="button"
                   onClick={handleNextWord}
-                  className="p-2 rounded-xl bg-[#FAF6EC] hover:bg-[#EFE5D3] border border-[#DDD0BE] text-[#4F4336] transition-colors cursor-pointer"
+                  className="p-1.5 sm:p-2 rounded-xl bg-[#FAF6EC] hover:bg-[#EFE5D3] border border-[#DDD0BE] text-[#4F4336] transition-colors cursor-pointer shrink-0"
                   title="下一个单词 (→)"
                 >
                   <ChevronRight className="w-4 h-4" />
