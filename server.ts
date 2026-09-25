@@ -13,7 +13,7 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 
 // 百度翻译 API 配置（支持标准 VIP API https://fanyi-api.baidu.com/doc/23 与 百度云/文心 API）
-const BAIDU_API_KEY = process.env.BAIDU_API_KEY || 'd0Fy_daqv38tupokb0ptl8bug';
+const BAIDU_API_KEY = process.env.BAIDU_API_KEY || '';
 const BAIDU_APP_ID = process.env.BAIDU_APP_ID || '';
 const BAIDU_SECRET_KEY = process.env.BAIDU_SECRET_KEY || '';
 

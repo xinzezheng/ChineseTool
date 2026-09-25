@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 
-const BAIDU_API_KEY = process.env.BAIDU_API_KEY || 'd0Fy_daqv38tupokb0ptl8bug';
+const BAIDU_API_KEY = process.env.BAIDU_API_KEY || '';
 const BAIDU_APP_ID = process.env.BAIDU_APP_ID || '';
 const BAIDU_SECRET_KEY = process.env.BAIDU_SECRET_KEY || '';
 
