@@ -10,10 +10,8 @@ import { ToolboxHome } from './components/ToolboxHome';
 import { HistoryTimeline } from './components/HistoryTimeline';
 import { DecibelDetector } from './components/DecibelDetector';
 import { QuadraticFunctionVisualizer } from './components/QuadraticFunctionVisualizer';
-import { EnglishDictionary } from './components/EnglishDictionary';
 import { InstantTranslator } from './components/InstantTranslator';
 import { EnglishResourcesViewer } from './components/EnglishResourcesViewer';
-import { LanzhouNoodleViewer } from './components/LanzhouNoodleViewer';
 import { ToolType } from './components/ToolboxHome';
 
 export function App() {
@@ -174,12 +172,7 @@ export function App() {
           <EnglishResourcesViewer onBack={() => setCurrentTool('toolbox')} />
         )}
 
-        {/* 7. 100% 正宗兰州牛肉拉面秘方研习 (A选项) */}
-        {currentTool === 'lanzhou-noodle' && (
-          <LanzhouNoodleViewer onBack={() => setCurrentTool('toolbox')} />
-        )}
-
-        {/* 8. 文言文工具 */}
+        {/* 7. 文言文工具 */}
         {currentTool === 'wenyan' && (
           <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 flex-1 flex flex-col">
             {selectedArticle ? (
@@ -220,8 +213,8 @@ export function App() {
 
       </main>
 
-      {/* 全局底部署名：上面细横线隔开小一点，一行小字 Mr.Zheng制作（时间轴、分贝检测、二次函数、英语与兰州拉面内部自带） */}
-      {currentTool !== 'timeline' && currentTool !== 'decibel' && currentTool !== 'quadratic' && currentTool !== 'english' && currentTool !== 'lanzhou-noodle' && (
+      {/* 全局底部署名：上面细横线隔开小一点，一行小字 Mr.Zheng制作（时间轴、分贝检测、二次函数和英语查词内部自带） */}
+      {currentTool !== 'timeline' && currentTool !== 'decibel' && currentTool !== 'quadratic' && currentTool !== 'english' && (
         <footer className="w-full mt-auto py-2.5 px-4 flex flex-col items-center justify-center border-t border-[#E5DACB] bg-[#FAF7F0]/80 shrink-0">
           <div className="text-[11px] text-[#7A6E5E] font-serif tracking-wider">
             Mr.Zheng制作
