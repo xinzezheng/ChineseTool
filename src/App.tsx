@@ -13,8 +13,28 @@ import { QuadraticFunctionVisualizer } from './components/QuadraticFunctionVisua
 import { InstantTranslator } from './components/InstantTranslator';
 import { EnglishResourcesViewer } from './components/EnglishResourcesViewer';
 import { ToolType } from './components/ToolboxHome';
+import { Smartphone, Monitor, CheckCircle2, RotateCcw, ArrowLeft } from 'lucide-react';
 
 export function App() {
+  // 设备版型选择状态：'mobile' (手机版) | 'desktop' (电脑版)
+  const [deviceMode, setDeviceMode] = useState<'mobile' | 'desktop'>(() => {
+    const saved = localStorage.getItem('app_device_mode');
+    if (saved === 'mobile' || saved === 'desktop') return saved;
+    return window.innerWidth < 768 ? 'mobile' : 'desktop';
+  });
+
+  // 是否显示首次/重新选择设备模式弹窗
+  const [showModeSelectorModal, setShowModeSelectorModal] = useState<boolean>(() => {
+    return !localStorage.getItem('app_device_mode');
+  });
+
+  // 保存设备版型选择
+  const handleSelectDeviceMode = (mode: 'mobile' | 'desktop') => {
+    setDeviceMode(mode);
+    localStorage.setItem('app_device_mode', mode);
+    setShowModeSelectorModal(false);
+  };
+
   // 当前处于哪一个子工具：'toolbox' | 'wenyan' | 'timeline' | 'decibel' | 'quadratic' | 'english' | 'english-resources'
   const [currentTool, setCurrentTool] = useState<ToolType | 'toolbox'>('toolbox');
 
@@ -122,15 +142,38 @@ export function App() {
     });
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F5EE] text-[#2C2825] font-serif selection:bg-[#A33526]/15 selection:text-[#A33526]">
-      
-      {/* 仅在文言文工具页面显示顶部导航搜索栏；工具箱首页、时间轴和分贝检测拥有各自纯粹沉浸式页面 */}
+    <div
+      className={`min-h-screen flex flex-col bg-[#F8F5EE] text-[#2C2825] font-serif selection:bg-[#A33526]/15 selection:text-[#A33526] ${
+        deviceMode === 'mobile' ? 'mobile-mode-active' : 'desktop-mode-active'
+      }`}
+    >
+      {/* 仅在手机模式下的子工具页面显示极简白色圆形图标返回按钮（无“返回”文字，绝不重复） */}
+      {deviceMode === 'mobile' && currentTool !== 'toolbox' && (
+        <button
+          type="button"
+          onClick={() => {
+            if (currentTool === 'wenyan' && selectedArticleId) {
+              setSelectedArticleId(null);
+              setTargetSentenceIndex(null);
+            } else {
+              setCurrentTool('toolbox');
+            }
+          }}
+          className="fixed top-2.5 left-2.5 z-[100] w-9 h-9 rounded-full bg-white hover:bg-[#FAF7F0] text-[#1F1C18] border border-[#E3D8C8] shadow-md flex items-center justify-center transition-transform active:scale-95 cursor-pointer"
+          title="返回"
+        >
+          <ArrowLeft className="w-5 h-5 text-[#8C2E22] stroke-[2.5]" />
+        </button>
+      )}
+
+      {/* 仅在文言文工具页面显示顶部导航搜索栏 */}
       {currentTool === 'wenyan' && (
         <Header
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           onOpenKnowledgeMatrix={() => setIsMatrixModalOpen(true)}
           currentTool={currentTool}
+          deviceMode={deviceMode}
           onBackToToolbox={() => {
             setSelectedArticleId(null);
             setTargetSentenceIndex(null);
@@ -141,35 +184,53 @@ export function App() {
 
       {/* Main Container */}
       <main className="flex-1 w-full mx-auto flex flex-col">
-        
         {/* 1. 工具箱大首页 */}
         {currentTool === 'toolbox' && (
-          <ToolboxHome onSelectTool={(tool) => setCurrentTool(tool)} />
+          <ToolboxHome
+            onSelectTool={(tool) => setCurrentTool(tool)}
+            deviceMode={deviceMode}
+            onSelectDeviceMode={handleSelectDeviceMode}
+          />
         )}
 
-        {/* 2. 历史时间轴（全屏横向长卷） */}
+        {/* 2. 历史时间轴 */}
         {currentTool === 'timeline' && (
-          <HistoryTimeline onBack={() => setCurrentTool('toolbox')} />
+          <HistoryTimeline
+            onBack={() => setCurrentTool('toolbox')}
+            deviceMode={deviceMode}
+          />
         )}
 
-        {/* 3. 分贝检测工具（全屏纯色变色） */}
+        {/* 3. 分贝检测工具 */}
         {currentTool === 'decibel' && (
-          <DecibelDetector onBack={() => setCurrentTool('toolbox')} />
+          <DecibelDetector
+            onBack={() => setCurrentTool('toolbox')}
+            deviceMode={deviceMode}
+          />
         )}
 
         {/* 4. 二次函数模拟图像 */}
         {currentTool === 'quadratic' && (
-          <QuadraticFunctionVisualizer onBack={() => setCurrentTool('toolbox')} />
+          <QuadraticFunctionVisualizer
+            onBack={() => setCurrentTool('toolbox')}
+            deviceMode={deviceMode}
+          />
         )}
 
-        {/* 5. 秒级中英双向翻译器（即时双向互译、英式发音、核心考点词拆解） */}
+        {/* 5. 秒级中英双向翻译器 */}
         {currentTool === 'english' && (
-          <InstantTranslator onBack={() => setCurrentTool('toolbox')} />
+          <InstantTranslator
+            onBack={() => setCurrentTool('toolbox')}
+            deviceMode={deviceMode}
+          />
         )}
 
-        {/* 6. 英语资料分类中心（二六沪教九上单词视频彩虹播放器、课文精读、阳光音频） */}
+        {/* 6. 英语资料分类中心 */}
         {currentTool === 'english-resources' && (
-          <EnglishResourcesViewer onBack={() => setCurrentTool('toolbox')} />
+          <EnglishResourcesViewer
+            onBack={() => setCurrentTool('toolbox')}
+            deviceMode={deviceMode}
+          />
         )}
 
         {/* 7. 文言文工具 */}
@@ -186,7 +247,6 @@ export function App() {
                 targetSentenceIndex={targetSentenceIndex}
               />
             ) : (
-              /* Grade/Volume Selector and Article Cards Directory */
               <div className="space-y-4">
                 <GradeVolumeSelector
                   selectedGrade={selectedGrade}
@@ -210,16 +270,110 @@ export function App() {
             )}
           </div>
         )}
-
       </main>
 
-      {/* 全局底部署名：上面细横线隔开小一点，一行小字 Mr.Zheng制作（时间轴、分贝检测、二次函数和英语查词内部自带） */}
       {currentTool !== 'timeline' && currentTool !== 'decibel' && currentTool !== 'quadratic' && currentTool !== 'english' && (
         <footer className="w-full mt-auto py-2.5 px-4 flex flex-col items-center justify-center border-t border-[#E5DACB] bg-[#FAF7F0]/80 shrink-0">
           <div className="text-[11px] text-[#7A6E5E] font-serif tracking-wider">
             Mr.Zheng制作
           </div>
         </footer>
+      )}
+
+      {/* 核心改动：进入网站时的两个超大版本选择按钮面板 */}
+      {showModeSelectorModal && (
+        <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200">
+          <div className="bg-[#FAF7F0] border-2 border-[#8C2E22]/40 rounded-3xl p-6 sm:p-8 max-w-3xl w-full shadow-2xl text-center space-y-6 my-auto">
+            <div>
+              <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#8C2E22]/10 text-[#8C2E22] tracking-wider uppercase border border-[#8C2E22]/20">
+                请选择您的浏览版本
+              </span>
+              <h2 className="text-2xl sm:text-4xl font-bold font-sans text-[#1F1C18] mt-3 tracking-tight">
+                欢迎进入学习工具箱
+              </h2>
+              <p className="text-xs sm:text-sm text-[#7A6E5E] mt-2 font-sans max-w-lg mx-auto">
+                已专门针对手机竖屏手势与电脑大屏做深度重构适配，请点击下方大按钮选择适合您的版本：
+              </p>
+            </div>
+
+            {/* 两个超大按钮选项 */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
+              {/* 手机适配版 (超大按钮) */}
+              <button
+                type="button"
+                onClick={() => handleSelectDeviceMode('mobile')}
+                className={`group cursor-pointer p-6 sm:p-8 rounded-2xl border-3 transition-all duration-300 text-left flex flex-col justify-between relative overflow-hidden ${
+                  deviceMode === 'mobile'
+                    ? 'bg-[#FAF1F0] border-[#8C2E22] ring-4 ring-[#8C2E22]/20 shadow-xl'
+                    : 'bg-white hover:bg-[#FAF1F0]/50 border-[#E8DFC9] hover:border-[#8C2E22]'
+                }`}
+              >
+                <div className="space-y-4">
+                  <div className="w-14 h-14 rounded-2xl bg-[#8C2E22] text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
+                    <Smartphone className="w-8 h-8 stroke-[2.2]" />
+                  </div>
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-xl sm:text-2xl font-bold font-sans text-[#1F1C18] group-hover:text-[#8C2E22]">
+                        📱 手机适配版
+                      </h3>
+                      {deviceMode === 'mobile' && (
+                        <CheckCircle2 className="w-6 h-6 text-[#8C2E22]" />
+                      )}
+                    </div>
+                    <p className="text-xs sm:text-sm text-[#6E6050] font-sans mt-2 leading-relaxed">
+                      专为手机竖屏优化！采用竖版流式时间轴、防滑防挡控制条、地图旋转横置大图与大触控按键，告别按键重叠点不到的问题。
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-6 pt-4 border-t border-[#E8DFC9] text-xs sm:text-sm font-bold text-[#8C2E22] flex items-center justify-between">
+                  <span>进入手机专享视图</span>
+                  <span className="text-lg font-bold">→</span>
+                </div>
+              </button>
+
+              {/* 电脑高清版 (超大按钮) */}
+              <button
+                type="button"
+                onClick={() => handleSelectDeviceMode('desktop')}
+                className={`group cursor-pointer p-6 sm:p-8 rounded-2xl border-3 transition-all duration-300 text-left flex flex-col justify-between relative overflow-hidden ${
+                  deviceMode === 'desktop'
+                    ? 'bg-[#EFF5FC] border-[#2B4C7E] ring-4 ring-[#2B4C7E]/20 shadow-xl'
+                    : 'bg-white hover:bg-[#EFF5FC]/50 border-[#E8DFC9] hover:border-[#2B4C7E]'
+                }`}
+              >
+                <div className="space-y-4">
+                  <div className="w-14 h-14 rounded-2xl bg-[#2B4C7E] text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
+                    <Monitor className="w-8 h-8 stroke-[2.2]" />
+                  </div>
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-xl sm:text-2xl font-bold font-sans text-[#1F1C18] group-hover:text-[#2B4C7E]">
+                        💻 电脑高清版
+                      </h3>
+                      {deviceMode === 'desktop' && (
+                        <CheckCircle2 className="w-6 h-6 text-[#2B4C7E]" />
+                      )}
+                    </div>
+                    <p className="text-xs sm:text-sm text-[#5C6A7E] font-sans mt-2 leading-relaxed">
+                      全景横向双向长卷画卷！多维考点浮窗、交互式漫游拉条与高清全景画布，非常适合电脑桌面大屏幕浏览。
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-6 pt-4 border-t border-[#E8DFC9] text-xs sm:text-sm font-bold text-[#2B4C7E] flex items-center justify-between">
+                  <span>进入电脑大屏视图</span>
+                  <span className="text-lg font-bold">→</span>
+                </div>
+              </button>
+            </div>
+
+            <div className="pt-2 text-[11px] text-[#8C7A68]">
+              （提示：进入后随时可点击顶部“切换版本”按钮随时更换版型）
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Cross-Article 8-Category Knowledge Matrix Modal */}

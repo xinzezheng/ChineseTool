@@ -16,6 +16,7 @@ import {
 
 interface QuadraticProps {
   onBack: () => void;
+  deviceMode?: 'mobile' | 'desktop';
 }
 
 type MainTab = 'basic' | 'interval';
@@ -25,7 +26,10 @@ type IntervalProblemType = 'fixed' | 'moving_axis' | 'moving_interval';
 // 辅助数值截断函数：严格保留最多 2 位小数
 const to2 = (val: number): number => Math.round(val * 100) / 100;
 
-export const QuadraticFunctionVisualizer: React.FC<QuadraticProps> = ({ onBack }) => {
+export const QuadraticFunctionVisualizer: React.FC<QuadraticProps> = ({
+  onBack,
+  deviceMode = 'desktop',
+}) => {
   // 顶部只保留两个简洁核心选项：'basic' (基础) | 'interval' (区间问题)
   const [mainTab, setMainTab] = useState<MainTab>('interval');
 
@@ -435,18 +439,22 @@ export const QuadraticFunctionVisualizer: React.FC<QuadraticProps> = ({ onBack }
 
   return (
     <div className="w-full flex-1 flex flex-col bg-[#FAF7F0] text-[#2C2825]">
-      {/* 顶部主导航栏：仅保留「基础」与「区间问题」两项，清爽大方 */}
+      {/* 顶部主导航栏 */}
       <header className="w-full bg-[#FCFAF7] border-b border-[#E8DFC9] px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3 shadow-2xs shrink-0">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={onBack}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FAF3E8] hover:bg-[#F2E5D2] border border-[#E0D0BD] text-[#8C2E22] font-classical font-bold text-xs sm:text-sm transition-all duration-200 cursor-pointer shadow-2xs"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>返回学习工具箱</span>
-          </button>
+        <div className={`flex items-center gap-3 ${deviceMode === 'mobile' ? 'pl-11 sm:pl-0' : ''}`}>
+          {deviceMode !== 'mobile' && (
+            <>
+              <button
+                onClick={onBack}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FAF3E8] hover:bg-[#F2E5D2] border border-[#E0D0BD] text-[#8C2E22] font-classical font-bold text-xs sm:text-sm transition-all duration-200 cursor-pointer shadow-2xs"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>返回学习工具箱</span>
+              </button>
 
-          <div className="h-4 w-px bg-[#E3D7C5]" />
+              <div className="h-4 w-px bg-[#E3D7C5]" />
+            </>
+          )}
 
           {/* 顶栏两个纯粹标签页：基础 | 区间问题 */}
           <div className="flex bg-[#F2EADB] p-1 rounded-xl border border-[#DECBB4]">
@@ -527,8 +535,8 @@ export const QuadraticFunctionVisualizer: React.FC<QuadraticProps> = ({ onBack }
               </div>
             </div>
 
-            {/* 参数输入网格：清晰整洁，允许直接输入负数与符号 */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs font-sans">
+            {/* 参数输入网格：2列并排，紧凑有序 */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 text-xs font-sans">
               {/* 二次项系数 a */}
               <div className="p-2.5 rounded-xl bg-[#FAF1F0] border border-[#ECCDC7] space-y-1">
                 <div className="font-bold text-[#8C2E22]">二次项系数 a</div>

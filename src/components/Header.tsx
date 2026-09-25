@@ -8,6 +8,7 @@ interface HeaderProps {
   onOpenKnowledgeMatrix: () => void;
   currentTool?: 'toolbox' | 'wenyan' | 'timeline' | 'decibel';
   onBackToToolbox?: () => void;
+  deviceMode?: 'mobile' | 'desktop';
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -16,6 +17,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenKnowledgeMatrix,
   currentTool = 'wenyan',
   onBackToToolbox,
+  deviceMode = 'desktop',
 }) => {
   return (
     <header className="border-b border-[#E3D9CB] bg-[#FDFBF7]/95 backdrop-blur-sm sticky top-0 z-30 shadow-[0_2px_12px_-4px_rgba(70,50,30,0.06)]">
@@ -24,9 +26,9 @@ export const Header: React.FC<HeaderProps> = ({
           
           {/* Row 1 on mobile: Logo & Action Buttons */}
           <div className="flex items-center justify-between gap-3 w-full md:w-auto">
-            {/* 左上角工具标题：已删除红底白色标志与“文言雅筑”，改为“文言文”并配备“返回上一页（学习工具箱）” */}
-            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-              {currentTool !== 'toolbox' && onBackToToolbox && (
+            {/* 左上角工具标题 */}
+            <div className={`flex items-center gap-2 sm:gap-3 shrink-0 ${deviceMode === 'mobile' ? 'pl-11 md:pl-0' : ''}`}>
+              {currentTool !== 'toolbox' && onBackToToolbox && deviceMode !== 'mobile' && (
                 <button
                   id="btn-header-back-to-toolbox"
                   onClick={onBackToToolbox}

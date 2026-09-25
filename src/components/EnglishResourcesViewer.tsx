@@ -49,11 +49,15 @@ import {
 
 interface EnglishResourcesViewerProps {
   onBack: () => void;
+  deviceMode?: 'mobile' | 'desktop';
 }
 
 const STORAGE_KEY = 'learning_english_local_resources_v5';
 
-export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ onBack }) => {
+export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
+  onBack,
+  deviceMode = 'desktop',
+}) => {
   // 是否打开秒级中英双向翻译浮层
   const [showTranslatorModal, setShowTranslatorModal] = useState<boolean>(false);
 
@@ -835,27 +839,29 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
       }}
     >
       {/* 极简顶栏 */}
-      <header className="w-full h-14 px-4 sm:px-8 border-b border-[#E8DFC9] bg-[#FAF6EC] flex items-center justify-between shrink-0 font-sans">
-        <button
-          type="button"
-          onClick={onBack}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-[#4D4236] bg-[#EFE7DA] hover:bg-[#E5DCCF] border border-[#DDD0BE] transition-colors cursor-pointer"
-        >
-          <ArrowLeft className="w-4 h-4 stroke-[2.2]" />
-          <span>返回工具箱</span>
-        </button>
+      <header className={`w-full min-h-12 py-2 px-2 sm:px-8 border-b border-[#E8DFC9] bg-[#FAF6EC] flex items-center justify-between gap-1.5 shrink-0 overflow-x-auto scrollbar-none font-sans ${deviceMode === 'mobile' ? 'pl-11 sm:pl-8' : ''}`}>
+        {deviceMode !== 'mobile' && (
+          <button
+            type="button"
+            onClick={onBack}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-[#4D4236] bg-[#EFE7DA] hover:bg-[#E5DCCF] border border-[#DDD0BE] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <ArrowLeft className="w-3.5 h-3.5 stroke-[2.2]" />
+            <span>返回</span>
+          </button>
+        )}
 
         {/* 顶部工具按钮组 */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 shrink-0">
           {/* 秒级中英双向翻译入口按钮 */}
           <button
             type="button"
             onClick={() => setShowTranslatorModal(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold text-[#8C2E22] bg-[#FAF3F2] hover:bg-[#F5E6E4] border border-[#EED7D4] transition-colors cursor-pointer shadow-2xs"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-[#8C2E22] bg-[#FAF3F2] hover:bg-[#F5E6E4] border border-[#EED7D4] transition-colors cursor-pointer shadow-2xs whitespace-nowrap shrink-0"
             title="打开秒级中英双向翻译器"
           >
             <Languages className="w-3.5 h-3.5" />
-            <span>秒级双向翻译</span>
+            <span>翻译</span>
           </button>
 
           {resources.length > 0 && (
@@ -869,29 +875,29 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({ 
                   localStorage.removeItem(STORAGE_KEY);
                 }
               }}
-              className="text-xs text-[#9E8B79] hover:text-red-700 px-2 py-1 transition-colors cursor-pointer flex items-center gap-1"
+              className="text-xs text-[#9E8B79] hover:text-red-700 px-1.5 py-1 transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              <span>清空索引</span>
+              <span>清空</span>
             </button>
           )}
 
           <button
             type="button"
             onClick={() => multiFileInputRef.current?.click()}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-[#55473A] bg-[#EFE7DA] hover:bg-[#E2D8C7] border border-[#DDD0BE] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-[#55473A] bg-[#EFE7DA] hover:bg-[#E2D8C7] border border-[#DDD0BE] transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <Upload className="w-3.5 h-3.5" />
-            <span>批量选本地文件</span>
+            <span>导入文件</span>
           </button>
 
           <button
             type="button"
             onClick={handleConnectDirectory}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-white bg-[#8C2E22] hover:bg-[#732319] transition-colors cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-white bg-[#8C2E22] hover:bg-[#732319] transition-colors cursor-pointer shadow-xs whitespace-nowrap shrink-0"
           >
-            <HardDrive className="w-4 h-4" />
-            <span>关联桌面文件夹</span>
+            <HardDrive className="w-3.5 h-3.5" />
+            <span>关联文件夹</span>
           </button>
 
           {/* 隐藏原生输入框 */}

@@ -26,11 +26,13 @@ import {
 interface InstantTranslatorProps {
   onBack: () => void;
   initialQuery?: string;
+  deviceMode?: 'mobile' | 'desktop';
 }
 
 export const InstantTranslator: React.FC<InstantTranslatorProps> = ({
   onBack,
   initialQuery = '',
+  deviceMode = 'desktop',
 }) => {
   const [inputText, setInputText] = useState(initialQuery);
   const [result, setResult] = useState<BaiduTranslateResponse | null>(null);
@@ -132,15 +134,17 @@ export const InstantTranslator: React.FC<InstantTranslatorProps> = ({
       }}
     >
       {/* 极简顶栏 */}
-      <header className="w-full h-14 px-4 sm:px-8 border-b border-[#E8DFC9] bg-[#FAF6EC] flex items-center justify-between shrink-0">
-        <button
-          type="button"
-          onClick={onBack}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-[#4D4236] bg-[#EFE7DA] hover:bg-[#E5DCCF] border border-[#DDD0BE] transition-colors cursor-pointer"
-        >
-          <ArrowLeft className="w-4 h-4 stroke-[2.2]" />
-          <span>返回工具箱</span>
-        </button>
+      <header className={`w-full h-14 px-4 sm:px-8 border-b border-[#E8DFC9] bg-[#FAF6EC] flex items-center justify-between shrink-0 ${deviceMode === 'mobile' ? 'pl-11 sm:pl-8' : ''}`}>
+        {deviceMode !== 'mobile' ? (
+          <button
+            type="button"
+            onClick={onBack}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-[#4D4236] bg-[#EFE7DA] hover:bg-[#E5DCCF] border border-[#DDD0BE] transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4 stroke-[2.2]" />
+            <span>返回工具箱</span>
+          </button>
+        ) : <div />}
 
         <div className="flex items-center gap-2">
           {/* 本地缓存记录指示器与抽屉切换 */}

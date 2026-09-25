@@ -3,6 +3,7 @@ import { ArrowLeft, ShieldAlert } from 'lucide-react';
 
 interface DecibelDetectorProps {
   onBack: () => void;
+  deviceMode?: 'mobile' | 'desktop';
 }
 
 type SoundLevel = 'quiet' | 'moderate' | 'loud' | 'extreme';
@@ -51,7 +52,10 @@ const LEVEL_CONFIGS: Record<SoundLevel, LevelConfig> = {
   },
 };
 
-export const DecibelDetector: React.FC<DecibelDetectorProps> = ({ onBack }) => {
+export const DecibelDetector: React.FC<DecibelDetectorProps> = ({
+  onBack,
+  deviceMode = 'desktop',
+}) => {
   const [permissionState, setPermissionState] = useState<'prompt' | 'granted' | 'denied'>('prompt');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [currentLevel, setCurrentLevel] = useState<SoundLevel>('quiet');
@@ -67,13 +71,15 @@ export const DecibelDetector: React.FC<DecibelDetectorProps> = ({ onBack }) => {
   const startListening = async () => {
     try {
       setErrorMessage(null);
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: false,
-          noiseSuppression: false,
-          autoGainControl: false,
-        },
-      });
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setPermissionState('denied');
+        setErrorMessage('您的浏览器暂不支持麦克风音量检测。');
+        return;
+      }
+
+      // 移动端优先使用标准 audio: true 约束，提高 iOS/Android 硬件兼容度
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
 
       mediaStreamRef.current = stream;
       setPermissionState('granted');
@@ -138,7 +144,7 @@ export const DecibelDetector: React.FC<DecibelDetectorProps> = ({ onBack }) => {
     } catch (err) {
       console.error('Microphone access failed:', err);
       setPermissionState('denied');
-      setErrorMessage('无法访问麦克风，请在浏览器中允许麦克风权限后重试。');
+      setErrorMessage('移动端未获取到麦克风权限。请点击下方“允许使用麦克风”重试。');
     }
   };
 
@@ -206,18 +212,20 @@ export const DecibelDetector: React.FC<DecibelDetectorProps> = ({ onBack }) => {
         ))}
       </div>
 
-      {/* 左上角返回：仅显示“返回”加箭头 */}
+      {/* 左上角返回（仅电脑版显示；手机版由 App.tsx 统一控制浮动白色图标） */}
       <header className="relative z-20 flex items-center justify-between px-6 sm:px-10 pt-6">
-        <button
-          onClick={() => {
-            stopListening();
-            onBack();
-          }}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white hover:bg-white/20 font-classical text-sm sm:text-base font-bold transition-all cursor-pointer shadow-xs"
-        >
-          <ArrowLeft className="w-5 h-5 stroke-[2.5]" />
-          <span>返回</span>
-        </button>
+        {deviceMode !== 'mobile' && (
+          <button
+            onClick={() => {
+              stopListening();
+              onBack();
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white hover:bg-white/20 font-classical text-sm sm:text-base font-bold transition-all cursor-pointer shadow-xs"
+          >
+            <ArrowLeft className="w-5 h-5 stroke-[2.5]" />
+            <span>返回</span>
+          </button>
+        )}
       </header>
 
       {/* 居中核心状态显示：全屏纯色，绝无额外框框，中间只显示四种情况：很好 / 小声点 / 太吵了 / 啊！ */}

@@ -33,6 +33,7 @@ export const HistoricalTerritoryModal: React.FC<HistoricalTerritoryModalProps> =
   const [selectedId, setSelectedId] = useState<string>('cn-qing');
   const [zoomLevel, setZoomLevel] = useState<number>(1);
   const [showFullImageModal, setShowFullImageModal] = useState<boolean>(false);
+  const [mobileSubTab, setMobileSubTab] = useState<'list' | 'map'>('map');
 
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -120,7 +121,7 @@ export const HistoricalTerritoryModal: React.FC<HistoricalTerritoryModalProps> =
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-xl bg-[#E8DFD0] hover:bg-[#DDD2C0] text-[#594C3F] transition-colors cursor-pointer"
+              className="p-2 rounded-xl bg-[#E8DFD0] hover:bg-[#DDD2C0] text-[#594C3F] transition-colors cursor-pointer min-w-[40px] min-h-[40px] flex items-center justify-center"
               title="关闭"
             >
               <X className="w-5 h-5" />
@@ -128,10 +129,40 @@ export const HistoricalTerritoryModal: React.FC<HistoricalTerritoryModalProps> =
           </div>
         </header>
 
+        {/* 移动端专属二级切换按钮条 */}
+        <div className="flex lg:hidden items-center justify-center p-2 bg-[#EFE8DC] border-b border-[#E3D8C8] gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setMobileSubTab('list')}
+            className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer text-center ${
+              mobileSubTab === 'list'
+                ? 'bg-[#8C2E22] text-white shadow-xs'
+                : 'bg-white text-[#5C4D3E] hover:bg-[#F5EFE4]'
+            }`}
+          >
+            📜 选择时期版图 ({currentList.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileSubTab('map')}
+            className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer text-center ${
+              mobileSubTab === 'map'
+                ? 'bg-[#8C2E22] text-white shadow-xs'
+                : 'bg-white text-[#5C4D3E] hover:bg-[#F5EFE4]'
+            }`}
+          >
+            🗺️ 查看地图与考点 ({selectedTerritory.name})
+          </button>
+        </div>
+
         {/* 主体分栏 */}
         <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
           {/* 左侧导航列表 */}
-          <aside className="w-full lg:w-72 xl:w-80 border-b lg:border-b-0 lg:border-r border-[#E5DAC8] bg-[#F7F3E9] overflow-y-auto p-3 space-y-2 shrink-0">
+          <aside
+            className={`w-full lg:w-72 xl:w-80 border-b lg:border-b-0 lg:border-r border-[#E5DAC8] bg-[#F7F3E9] overflow-y-auto p-3 space-y-2 shrink-0 ${
+              mobileSubTab === 'list' ? 'block' : 'hidden lg:block'
+            }`}
+          >
             <div className="text-[11px] font-bold text-[#7E7062] px-2 py-1 uppercase tracking-wider">
               {activeTab === 'domestic' ? '中华历代疆域与政区' : '世界历史上形成的帝国'}
             </div>
@@ -144,6 +175,7 @@ export const HistoricalTerritoryModal: React.FC<HistoricalTerritoryModalProps> =
                   onClick={() => {
                     setSelectedId(item.id);
                     setZoomLevel(1);
+                    setMobileSubTab('map');
                   }}
                   className={`w-full text-left p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
                     isSelected
@@ -166,7 +198,11 @@ export const HistoricalTerritoryModal: React.FC<HistoricalTerritoryModalProps> =
           </aside>
 
           {/* 右侧展示区域 */}
-          <main className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#FAF7F0] space-y-5">
+          <main
+            className={`flex-1 overflow-y-auto p-4 sm:p-6 bg-[#FAF7F0] space-y-5 ${
+              mobileSubTab === 'map' ? 'block' : 'hidden lg:block'
+            }`}
+          >
             {/* 顶层信息卡片：左侧基本信息，右侧按照要求替换为大字号的“覆盖的地区” */}
             <div className="bg-white p-5 rounded-2xl border border-[#E3D8C8] shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
               <div className="shrink-0 lg:max-w-xs">

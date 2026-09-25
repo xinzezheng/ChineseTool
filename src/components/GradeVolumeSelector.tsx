@@ -42,26 +42,26 @@ export const GradeVolumeSelector: React.FC<GradeVolumeSelectorProps> = ({
   };
 
   return (
-    <div className="bg-[#FCFAF5] border border-[#E5DDD0] rounded-lg p-3.5 shadow-sm space-y-3">
+    <div className="bg-[#FCFAF5] border border-[#E5DDD0] rounded-xl p-2.5 sm:p-3.5 shadow-xs space-y-2.5">
       
       {/* Top row: Grade & Volume selection */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         
         {/* Grade Selection */}
         <div
           onWheel={handleHorizontalWheel}
-          className="flex items-center gap-2 overflow-x-auto classical-scroll-x pb-1"
+          className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5"
         >
-          <span className="text-xs font-serif text-[#786E63] flex items-center gap-1 font-semibold px-1 shrink-0">
+          <span className="text-xs font-serif text-[#786E63] flex items-center gap-1 font-semibold px-0.5 shrink-0">
             <span className="w-1.5 h-1.5 rounded-full bg-[#A33526]"></span>
             年级：
           </span>
           <button
             id="grade-btn-all"
             onClick={() => onSelectGrade('all')}
-            className={`whitespace-nowrap px-3 py-1.5 text-xs font-serif rounded transition-all cursor-pointer shrink-0 ${
+            className={`whitespace-nowrap px-2.5 py-1 text-xs font-serif rounded-lg transition-all cursor-pointer shrink-0 ${
               selectedGrade === 'all'
-                ? 'bg-[#2B2824] text-[#F9F6F0] font-bold shadow-sm'
+                ? 'bg-[#2B2824] text-[#F9F6F0] font-bold shadow-xs'
                 : 'bg-[#F2ECE1] text-[#696156] hover:bg-[#E8E0D2] font-semibold'
             }`}
           >
@@ -74,10 +74,10 @@ export const GradeVolumeSelector: React.FC<GradeVolumeSelectorProps> = ({
                 key={g.key}
                 id={`grade-btn-${g.key}`}
                 onClick={() => onSelectGrade(g.key)}
-                className={`whitespace-nowrap px-3.5 py-1.5 text-xs font-serif rounded transition-all border cursor-pointer shrink-0 ${
+                className={`whitespace-nowrap px-2.5 py-1 text-xs font-serif rounded-lg transition-all border cursor-pointer shrink-0 ${
                   isSelected
-                    ? 'bg-[#A33526] text-[#FAF6F0] border-[#8C2C1F] font-bold shadow-sm'
-                    : 'bg-[#F4EEE2] text-[#4A433A] border-[#DFD5C5] hover:bg-[#EBE2D2] hover:border-[#CFBEA8] font-semibold'
+                    ? 'bg-[#A33526] text-[#FAF6F0] border-[#8C2C1F] font-bold shadow-xs'
+                    : 'bg-[#F4EEE2] text-[#4A433A] border-[#DFD5C5] hover:bg-[#EBE2D2] font-semibold'
                 }`}
               >
                 {g.label}
@@ -89,18 +89,18 @@ export const GradeVolumeSelector: React.FC<GradeVolumeSelectorProps> = ({
         {/* Volume Selection (上册 / 下册) */}
         <div
           onWheel={handleHorizontalWheel}
-          className="flex items-center gap-2 overflow-x-auto classical-scroll-x pb-1 border-t sm:border-t-0 pt-2.5 sm:pt-0 border-[#EFE7DA]"
+          className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5 border-t sm:border-t-0 pt-1.5 sm:pt-0 border-[#EFE7DA]"
         >
-          <span className="text-xs font-serif text-[#786E63] flex items-center gap-1 font-bold px-1 whitespace-nowrap shrink-0">
+          <span className="text-xs font-serif text-[#786E63] flex items-center gap-1 font-bold px-0.5 whitespace-nowrap shrink-0">
             <span className="w-1.5 h-1.5 rounded-full bg-[#2B5E52]"></span>
             分册：
           </span>
           <button
             id="vol-btn-all"
             onClick={() => onSelectVolume('all')}
-            className={`whitespace-nowrap px-3 py-1.5 text-xs font-serif rounded transition-all cursor-pointer shrink-0 ${
+            className={`whitespace-nowrap px-2.5 py-1 text-xs font-serif rounded-lg transition-all cursor-pointer shrink-0 ${
               selectedVolume === 'all'
-                ? 'bg-[#2B5E52] text-[#FAF6F0] font-bold shadow-sm'
+                ? 'bg-[#2B5E52] text-[#FAF6F0] font-bold shadow-xs'
                 : 'bg-[#F2ECE1] text-[#696156] hover:bg-[#E8E0D2] font-semibold'
             }`}
           >
@@ -113,9 +113,9 @@ export const GradeVolumeSelector: React.FC<GradeVolumeSelectorProps> = ({
                 key={v.key}
                 id={`vol-btn-${v.key}`}
                 onClick={() => onSelectVolume(v.key)}
-                className={`whitespace-nowrap px-3.5 py-1.5 text-xs font-serif rounded transition-all border cursor-pointer shrink-0 ${
+                className={`whitespace-nowrap px-2.5 py-1 text-xs font-serif rounded-lg transition-all border cursor-pointer shrink-0 ${
                   isSelected
-                    ? 'bg-[#2B5E52] text-[#FAF6F0] border-[#20493F] font-bold shadow-sm'
+                    ? 'bg-[#2B5E52] text-[#FAF6F0] border-[#20493F] font-bold shadow-xs'
                     : 'bg-[#F4EEE2] text-[#4A433A] border-[#DFD5C5] hover:bg-[#EBE2D2] font-semibold'
                 }`}
               >
@@ -128,21 +128,21 @@ export const GradeVolumeSelector: React.FC<GradeVolumeSelectorProps> = ({
       </div>
 
       {/* Bottom row: Genre filters on the left, View mode (表格/列表) on the right */}
-      <div className="pt-2 border-t border-[#EDE4D6] flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+      <div className="pt-1.5 border-t border-[#EDE4D6] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         
         {/* Left: Genre list */}
         <div
           onWheel={handleHorizontalWheel}
-          className="flex items-center gap-1.5 overflow-x-auto classical-scroll-x pb-1 flex-1"
+          className="flex items-center gap-1 overflow-x-auto scrollbar-none pb-0.5 flex-1"
         >
-          <span className="text-xs font-serif text-[#786E63] mr-1 flex items-center gap-1 font-bold whitespace-nowrap shrink-0">
+          <span className="text-xs font-serif text-[#786E63] mr-0.5 flex items-center gap-1 font-bold whitespace-nowrap shrink-0">
             <Compass className="w-3.5 h-3.5 text-[#8A5A2B]" />
             体裁：
           </span>
           <button
             id="genre-btn-all"
             onClick={() => onSelectGenre('all')}
-            className={`whitespace-nowrap px-2.5 py-1 text-xs rounded transition-colors cursor-pointer shrink-0 ${
+            className={`whitespace-nowrap px-2 py-0.5 text-xs rounded-md transition-colors cursor-pointer shrink-0 ${
               selectedGenre === 'all'
                 ? 'bg-[#8A5A2B] text-white font-bold shadow-xs'
                 : 'text-[#61594F] hover:bg-[#EFE7DA] bg-transparent font-semibold'

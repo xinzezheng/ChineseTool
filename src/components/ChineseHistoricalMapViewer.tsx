@@ -9,10 +9,12 @@ import {
   ZoomIn,
   ZoomOut,
   RotateCcw,
+  RotateCw,
   Sparkles,
   Info,
   Minimize2,
   Maximize2,
+  Smartphone,
 } from 'lucide-react';
 
 interface ChineseHistoricalMapViewerProps {
@@ -287,6 +289,9 @@ export const ChineseHistoricalMapViewer: React.FC<ChineseHistoricalMapViewerProp
   // 是否开启全中文覆盖标注（默认开启，彻底替换图一中的英文与红框字样）
   const [showChineseOverlay, setShowChineseOverlay] = useState(true);
 
+  // 手机端地图横屏旋转状态
+  const [isRotatedLandscape, setIsRotatedLandscape] = useState(false);
+
   // 本地内部缩放与拖拽偏移
   const [localZoom, setLocalZoom] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -427,81 +432,77 @@ export const ChineseHistoricalMapViewer: React.FC<ChineseHistoricalMapViewerProp
       style={{ cursor: isDragging ? 'grabbing' : 'grab' }}
     >
       {/* 顶部纯中文信息条 */}
-      <div className="absolute top-3 left-4 right-4 z-30 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-        <div className="bg-[#FAF6EE]/95 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-[#D5C7B2] shadow-sm flex items-center gap-2 pointer-events-auto">
-          <ShieldCheck className="w-4 h-4 text-[#8C2E22]" />
-          <div>
-            <span className="font-serif font-bold text-xs sm:text-sm text-[#231F1B]">
-              {entry.name}
-            </span>
-            <span className="ml-2 text-[11px] text-[#7A6D5E]">
-              ({entry.era} · {entry.periodTime})
-            </span>
-            <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-[#8C2E22]/10 text-[#8C2E22] font-sans font-bold">
-              来源: 地图集网 (dituji.com) 高清原图
-            </span>
-          </div>
+      <div className="absolute top-2 left-2 right-2 z-30 flex items-center justify-between gap-1.5 pointer-events-none">
+        <div className="bg-[#FAF6EE]/95 backdrop-blur-md px-2.5 py-1 rounded-xl border border-[#D5C7B2] shadow-xs flex items-center gap-1.5 pointer-events-auto max-w-[85%] truncate">
+          <ShieldCheck className="w-3.5 h-3.5 text-[#8C2E22] shrink-0" />
+          <span className="font-serif font-bold text-xs text-[#231F1B] truncate">
+            {entry.name} ({entry.periodTime})
+          </span>
         </div>
 
-        {/* 交互控制按钮组 */}
-        <div className="flex items-center gap-1.5 bg-[#FAF6EE]/95 backdrop-blur-md px-2.5 py-1.5 rounded-xl border border-[#D5C7B2] shadow-sm pointer-events-auto">
-          {/* 中文覆盖图层切换 */}
-          <button
-            type="button"
-            onClick={() => setShowChineseOverlay(!showChineseOverlay)}
-            className={`px-2 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
-              showChineseOverlay
-                ? 'bg-[#8C2E22] text-white'
-                : 'bg-[#EAE2D4] text-[#55473A] hover:bg-[#DDD2C0]'
-            }`}
-            title="切换全中文标注覆盖图层"
-          >
-            {showChineseOverlay ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-            <span>全中文考点标注</span>
-          </button>
-
+        {/* 交互控制按钮组 (水平一排，无竖向按钮) */}
+        <div className="flex items-center gap-1 bg-[#FAF6EE]/95 backdrop-blur-md px-2 py-1 rounded-xl border border-[#D5C7B2] shadow-xs pointer-events-auto shrink-0">
           {/* 实时缩放百分比 */}
-          <span className="font-mono font-bold text-xs text-[#8C2E22] px-2 py-0.5 bg-white rounded-md border border-[#D5C7B2] min-w-[54px] text-center">
+          <span className="font-mono font-bold text-[11px] text-[#8C2E22] px-1.5 py-0.5 bg-white rounded border border-[#D5C7B2]">
             {Math.round(totalZoom * 100)}%
           </span>
-
-          {/* 放大 */}
-          <button
-            type="button"
-            onClick={handleZoomIn}
-            className="p-1.5 rounded-lg hover:bg-[#EAE2D4] text-[#4A3D2F] transition-colors cursor-pointer"
-            title="放大地图 (上限 1500%)"
-          >
-            <ZoomIn className="w-4 h-4" />
-          </button>
 
           {/* 缩小 */}
           <button
             type="button"
             onClick={handleZoomOut}
-            className="p-1.5 rounded-lg hover:bg-[#EAE2D4] text-[#4A3D2F] transition-colors cursor-pointer"
-            title="缩小地图 (下限 80%)"
+            className="p-1 rounded hover:bg-[#EAE2D4] text-[#4A3D2F] cursor-pointer"
+            title="缩小"
           >
-            <ZoomOut className="w-4 h-4" />
+            <ZoomOut className="w-3.5 h-3.5" />
+          </button>
+
+          {/* 放大 */}
+          <button
+            type="button"
+            onClick={handleZoomIn}
+            className="p-1 rounded hover:bg-[#EAE2D4] text-[#4A3D2F] cursor-pointer"
+            title="放大"
+          >
+            <ZoomIn className="w-3.5 h-3.5" />
           </button>
 
           {/* 复位 100% */}
           <button
             type="button"
             onClick={handleReset}
-            className="p-1.5 rounded-lg hover:bg-[#EAE2D4] text-[#4A3D2F] transition-colors cursor-pointer"
-            title="还原 100% 视图与居中"
+            className="p-1 rounded hover:bg-[#EAE2D4] text-[#4A3D2F] cursor-pointer"
+            title="复位 100%"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
+            <RotateCcw className="w-3 h-3" />
+          </button>
+
+          {/* 手机端 90度 旋转横屏 */}
+          <button
+            type="button"
+            onClick={() => setIsRotatedLandscape(!isRotatedLandscape)}
+            className={`px-1.5 py-0.5 rounded text-[11px] font-bold transition-all cursor-pointer flex items-center gap-0.5 border ${
+              isRotatedLandscape
+                ? 'bg-[#2B4C7E] text-white border-[#2B4C7E]'
+                : 'bg-white text-[#2B4C7E] border-[#BFDBFE]'
+            }`}
+            title="旋转90度横置查看"
+          >
+            <RotateCw className="w-3 h-3" />
+            <span>横置</span>
           </button>
         </div>
       </div>
 
       {/* 地图图片与中文覆盖层容器 */}
       <div
-        className="relative max-w-full w-auto max-h-full flex items-center justify-center transition-transform duration-75 ease-out"
+        className={`relative max-w-full w-auto max-h-full flex items-center justify-center transition-transform duration-200 ease-out ${
+          isRotatedLandscape ? 'rotate-90 scale-125' : ''
+        }`}
         style={{
-          transform: `translate(${offset.x}px, ${offset.y}px) scale(${totalZoom})`,
+          transform: `translate(${offset.x}px, ${offset.y}px) scale(${totalZoom}) ${
+            isRotatedLandscape ? 'rotate(90deg)' : ''
+          }`,
           transformOrigin: 'center center',
         }}
       >

@@ -46,6 +46,7 @@ import { findBestMatchingEvent, searchHistoryEvents } from '../utils/historySear
 
 interface HistoryTimelineProps {
   onBack: () => void;
+  deviceMode?: 'mobile' | 'desktop';
 }
 
 // 维度三分类定义
@@ -113,10 +114,15 @@ const DIMENSION_CONFIG = [
   { key: 'insight', label: '认识/启示', icon: Lightbulb, category: 'impact', color: 'text-[#A16207] bg-[#FEFCE8] border-[#FEF08A]' },
 ] as const;
 
-export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
+export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack, deviceMode }) => {
   // 当前分类：国内 或 国外
   const [activeRegion, setActiveRegion] = useState<'domestic' | 'international'>('domestic');
   const [searchQuery, setSearchQuery] = useState('');
+  
+  // 移动竖屏专属展开事件与时期筛选状态
+  const isMobileMode = deviceMode === 'mobile' || (typeof window !== 'undefined' && window.innerWidth < 768);
+  const [expandedMobileEventId, setExpandedMobileEventId] = useState<number | null>(null);
+  const [selectedMobileEra, setSelectedMobileEra] = useState<string>('all');
   
   // 横竖屏切换状态
   const [isLandscape, setIsLandscape] = useState(false);
@@ -519,6 +525,339 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack }) => {
   // 跨度卡片垂直阶梯高度（横屏与紧凑模式下动态微调）
   const baseMacroCardBottomY = isLandscape ? 170 : 210;
   const macroTrackStepY = isLandscape ? 110 : 125;
+
+  // 手机竖屏专属重构布局 (Mobile Vertical Stream Timeline)
+  if (isMobileMode && !isLandscape) {
+    const filteredMobileEvents = currentEvents.filter((ev) => {
+      if (selectedMobileEra !== 'all' && ev.era !== selectedMobileEra) return false;
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase().trim();
+        return (
+          ev.title.toLowerCase().includes(q) ||
+          ev.date.toLowerCase().includes(q) ||
+          (ev.location && ev.location.toLowerCase().includes(q)) ||
+          (ev.era && ev.era.toLowerCase().includes(q))
+        );
+      }
+      return true;
+    });
+
+    const uniqueEras = Array.from(new Set(currentEvents.map((e) => e.era).filter(Boolean)));
+
+    return (
+      <div className="fixed inset-0 z-40 flex flex-col bg-[#F8F5EE] text-[#241F1A] font-serif select-none overflow-hidden">
+        {/* 手机竖屏顶栏：左侧给 App.tsx 的悬浮白色圆圈返回按钮预留 pl-11 空间，绝不重叠 */}
+        <header className="flex-none pl-11 pr-2 py-2 border-b border-[#E3D8C8] bg-[#FAF7F0] flex items-center justify-between gap-1 shadow-xs shrink-0 overflow-x-auto scrollbar-none">
+          {/* 分类切换：中国史 / 世界史 */}
+          <div className="flex items-center bg-[#EAE0CE] p-0.5 rounded-xl shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveRegion('domestic');
+                setExpandedMobileEventId(null);
+              }}
+              className={`px-2 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                activeRegion === 'domestic'
+                  ? 'bg-[#8C2E22] text-white shadow-xs'
+                  : 'text-[#695C4C]'
+              }`}
+            >
+              中国史
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveRegion('international');
+                setExpandedMobileEventId(null);
+              }}
+              className={`px-2 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                activeRegion === 'international'
+                  ? 'bg-[#2B4C7E] text-white shadow-xs'
+                  : 'text-[#695C4C]'
+              }`}
+            >
+              世界史
+            </button>
+          </div>
+
+          {/* 版图与制度按钮 */}
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowTerritoryModal(true)}
+              className="px-1.5 py-1 rounded-lg bg-[#FDF2ED] text-[#8C2E22] border border-[#ECCDC7] cursor-pointer text-xs font-bold flex items-center gap-0.5"
+              title="历史版图"
+            >
+              <Map className="w-3.5 h-3.5" />
+              <span>版图</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowSystemModal(true)}
+              className="px-1.5 py-1 rounded-lg bg-[#EFF5FC] text-[#2B4C7E] border border-[#BFDBFE] cursor-pointer text-xs font-bold flex items-center gap-0.5"
+              title="历史制度"
+            >
+              <Landmark className="w-3.5 h-3.5" />
+              <span>制度</span>
+            </button>
+          </div>
+        </header>
+
+        {/* 快捷搜索与时期筛选标签 */}
+        <div className="flex-none px-3 py-2 bg-[#F3ECE0] border-b border-[#E3D8C8] space-y-2 shrink-0">
+          <div className="relative w-full">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#8C7A68]" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="搜索历史事件、人物、战役、典故..."
+              className="w-full pl-9 pr-8 py-1.5 text-xs bg-white border border-[#DDD0BE] rounded-xl focus:outline-none focus:border-[#8C2E22]"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8C7A68] hover:text-black"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          {/* 时期快速跳转 Chip 列表 */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none text-xs">
+            <button
+              type="button"
+              onClick={() => setSelectedMobileEra('all')}
+              className={`px-2.5 py-1 rounded-lg font-bold shrink-0 transition-colors cursor-pointer border ${
+                selectedMobileEra === 'all'
+                  ? 'bg-[#8C2E22] text-white border-[#8C2E22]'
+                  : 'bg-white text-[#5C4D3E] border-[#DDD0BE]'
+              }`}
+            >
+              全部时期 ({currentEvents.length})
+            </button>
+            {uniqueEras.map((era) => {
+              const isSelected = selectedMobileEra === era;
+              return (
+                <button
+                  key={era}
+                  type="button"
+                  onClick={() => setSelectedMobileEra(era)}
+                  className={`px-2.5 py-1 rounded-lg font-bold shrink-0 transition-colors cursor-pointer border ${
+                    isSelected
+                      ? 'bg-[#8C2E22] text-white border-[#8C2E22]'
+                      : 'bg-white text-[#5C4D3E] border-[#DDD0BE]'
+                  }`}
+                >
+                  {era}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 竖向流式时间轴主列表 */}
+        <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-4 pb-20 relative">
+          <div className="absolute left-6 top-4 bottom-4 w-1 bg-[#8C2E22]/30 rounded-full pointer-events-none" />
+
+          {filteredMobileEvents.map((ev) => {
+            const isExpanded = expandedMobileEventId === ev.id;
+            const isSelected = selectedEventId === ev.id;
+
+            return (
+              <div
+                key={`mobile-event-${ev.id}`}
+                id={`mobile-event-${ev.id}`}
+                className="relative pl-10 space-y-2"
+              >
+                {/* 时间轴节点图标 */}
+                <div
+                  className={`absolute left-4 top-3.5 -translate-x-1/2 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-transform ${
+                    isSelected
+                      ? 'bg-[#8C2E22] border-white ring-2 ring-[#8C2E22]/30 scale-125'
+                      : 'bg-white border-[#8C2E22]'
+                  }`}
+                >
+                  <div className="w-1.5 h-1.5 rounded-full bg-[#8C2E22]" />
+                </div>
+
+                {/* 事件主卡片 */}
+                <div
+                  className={`bg-white rounded-2xl border p-4 shadow-2xs transition-all ${
+                    isSelected
+                      ? 'border-[#8C2E22] ring-2 ring-[#8C2E22]/15 bg-[#FCFAF7]'
+                      : 'border-[#E3D8C8] hover:border-[#8C2E22]/50'
+                  }`}
+                >
+                  {/* 顶栏：时期与日期 */}
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#8C2E22]/10 text-[#8C2E22] border border-[#8C2E22]/20">
+                        {ev.era || '历史时期'}
+                      </span>
+                      <span className="text-xs font-mono font-bold text-[#8C2E22] flex items-center gap-1">
+                        <Clock className="w-3 h-3" />
+                        <span>{ev.date}</span>
+                      </span>
+                    </div>
+                    {ev.location && (
+                      <span className="text-[11px] text-[#7A6E60] font-sans flex items-center gap-1">
+                        <MapPin className="w-3 h-3 text-[#2B4C7E]" />
+                        <span>{ev.location}</span>
+                      </span>
+                    )}
+                  </div>
+
+                  {/* 标题 */}
+                  <h3 className="text-lg sm:text-xl font-serif font-bold text-[#1F1C18] leading-snug">
+                    {ev.title}
+                  </h3>
+
+                  {/* 考点与意义摘要 */}
+                  {ev.significance && (
+                    <p className="text-xs text-[#6E6050] font-serif mt-1.5 leading-relaxed line-clamp-2">
+                      {ev.significance}
+                    </p>
+                  )}
+
+                  {/* 操作按键组 */}
+                  <div className="mt-3 pt-2.5 border-t border-[#F0E8DC] flex items-center justify-between gap-2 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleSelectEvent(ev);
+                        setExpandedMobileEventId(isExpanded ? null : ev.id);
+                      }}
+                      className={`px-3 py-1.5 rounded-xl font-bold flex items-center gap-1 cursor-pointer transition-colors ${
+                        isExpanded
+                          ? 'bg-[#8C2E22] text-white'
+                          : 'bg-[#FAF3E8] text-[#8C2E22] hover:bg-[#F2E5D3]'
+                      }`}
+                    >
+                      <span>{isExpanded ? '收起考点分析' : '展开 3 维考点分析'}</span>
+                      {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleSelectEvent(ev, true)}
+                      className="px-3 py-1.5 rounded-xl font-bold text-[#2B4C7E] bg-[#EFF5FC] hover:bg-[#DCE7F7] border border-[#BFDBFE] cursor-pointer flex items-center gap-1"
+                    >
+                      <GitBranch className="w-3.5 h-3.5" />
+                      <span>前因后果</span>
+                    </button>
+                  </div>
+
+                  {/* 展开的三维考点垂直折叠列表 */}
+                  {isExpanded && (
+                    <div className="mt-4 pt-3 border-t-2 border-[#E8DFC9] space-y-3 animate-in fade-in duration-150">
+                      {categorizedDimensions.map((cat) => (
+                        <div
+                          key={cat.id}
+                          className={`p-3 rounded-xl border ${cat.borderClass} ${cat.bgClass} space-y-2`}
+                        >
+                          <div className={`font-bold text-xs ${cat.headerColor} flex items-center justify-between`}>
+                            <span>{cat.title}</span>
+                            <span className="text-[10px] opacity-75">{cat.badge}</span>
+                          </div>
+                          <div className="space-y-1.5 divide-y divide-black/5">
+                            {cat.items.map((item) => (
+                              <div key={item.key} className="pt-1.5 first:pt-0 text-xs leading-relaxed">
+                                <span className={`inline-block font-bold px-1.5 py-0.2 rounded text-[10px] border mr-1.5 ${item.color}`}>
+                                  {item.label}
+                                </span>
+                                <span className="text-[#3A3127] font-serif">{item.content}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* 史事因果前因后果抽屉 */}
+        {showCausalityModal && selectedEvent && (
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div className="bg-[#FAF7F0] w-full sm:max-w-2xl max-h-[80vh] rounded-t-3xl sm:rounded-2xl border-2 border-[#D8CEBC] shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-200">
+              <div className="p-4 border-b border-[#E3D8C8] bg-[#F4EFE6] flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <GitBranch className="w-5 h-5 text-[#8C2E22]" />
+                  <h3 className="font-serif font-bold text-base text-[#1F1C18]">
+                    前因后果：{selectedEvent.title}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowCausalityModal(false)}
+                  className="p-1.5 rounded-lg bg-[#E8DFD0] hover:bg-[#DDD2C0] text-[#594C3F]"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="p-4 overflow-y-auto space-y-4 text-xs sm:text-sm">
+                <div className="space-y-2">
+                  <div className="font-bold text-[#8C2E22] text-xs uppercase tracking-wider">
+                    【前因】起因历史因论 ({causalityData.causes.length} 条)
+                  </div>
+                  {causalityData.causes.length === 0 ? (
+                    <div className="text-xs text-gray-500 italic">暂无前因记录</div>
+                  ) : (
+                    causalityData.causes.map((c, idx) => (
+                      <div key={idx} className="p-3 bg-white rounded-xl border border-[#ECCDC7] space-y-1">
+                        <div className="font-bold text-[#8C2E22]">{c.fromEvent}</div>
+                        <div className="text-[#4A3D31]">{c.reason}</div>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                <div className="space-y-2 pt-2 border-t border-[#E8DFC9]">
+                  <div className="font-bold text-[#2B4C7E] text-xs uppercase tracking-wider">
+                    【后果】后续深远影响 ({causalityData.effects.length} 条)
+                  </div>
+                  {causalityData.effects.length === 0 ? (
+                    <div className="text-xs text-gray-500 italic">暂无后果记录</div>
+                  ) : (
+                    causalityData.effects.map((ef, idx) => (
+                      <div key={idx} className="p-3 bg-white rounded-xl border border-[#BFDBFE] space-y-1">
+                        <div className="font-bold text-[#2B4C7E]">{ef.toEvent}</div>
+                        <div className="text-[#4A3D31]">{ef.resultingEffect}</div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 历史版图全景弹窗 */}
+        <HistoricalTerritoryModal
+          isOpen={showTerritoryModal}
+          onClose={() => setShowTerritoryModal(false)}
+        />
+
+        {/* 历史统治制度全景弹窗 */}
+        <HistoricalSystemModal
+          isOpen={showSystemModal}
+          onClose={() => setShowSystemModal(false)}
+        />
+
+        <footer className="flex-none bg-[#FAF7F0] border-t border-[#E5DACB] py-2 px-6 flex flex-col items-center justify-center">
+          <div className="text-[11px] text-[#7A6E5E] font-serif tracking-wider">
+            Mr.Zheng制作
+          </div>
+        </footer>
+      </div>
+    );
+  }
 
   return (
     <div
