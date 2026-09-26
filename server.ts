@@ -17,11 +17,11 @@ const BAIDU_API_KEY = process.env.BAIDU_API_KEY || '';
 const BAIDU_APP_ID = process.env.BAIDU_APP_ID || '';
 const BAIDU_SECRET_KEY = process.env.BAIDU_SECRET_KEY || '';
 
+const BAIDU_AI_TEXT_TRANSLATE_URL = 'https://fanyi-api.baidu.com/ait/api/aiTextTranslate';
 const BAIDU_VIP_API_URL = 'https://fanyi-api.baidu.com/api/trans/vip/translate';
-const BAIDU_API_URL = 'https://aip.baidubce.com/rpc/2.0/ai_custom/v1/wenxinworkshop/texttrans/v1';
-const BAIDU_MT_URL = 'https://aip.baidubce.com/rpc/2.0/mt/texttrans/v1';
+const BAIDU_QIANFAN_API_URL = 'https://aip.baidubce.com/rpc/2.0/ai_custom/v1/wenxinworkshop/texttrans/v1';
 
-// MD5 签名生成器 (用于百度 VIP 翻译接口)
+// MD5 签名生成器 (用于百度 API sign 鉴权)
 function buildBaiduSign(appid: string, q: string, salt: string, secretKey: string): string {
   const str = appid + q + salt + secretKey;
   return crypto.createHash('md5').update(str, 'utf8').digest('hex');
@@ -58,50 +58,84 @@ app.post('/api/translate', async (req: Request, res: Response) => {
     const effectiveAppId = appId || BAIDU_APP_ID;
     const effectiveSecret = secretKey || BAIDU_SECRET_KEY;
 
-    // 1. 优先使用百度【大模型文本翻译 API Key】
+    // 1. 优先调用【百度大模型文本翻译 API (https://fanyi-api.baidu.com/ait/api/aiTextTranslate)】
+    // 方案 A: 使用 API Key 鉴权 (Header Authorization: Bearer YOUR_API_KEY)
     if (effectiveApiKey && !translatedResult) {
       try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 2500);
+        const timeoutId = setTimeout(() => controller.abort(), 3500);
 
-        const llmRes = await fetch('https://fanyi-api.baidu.com/api/trans/vip/llmtranslate', {
+        const aiRes = await fetch(BAIDU_AI_TEXT_TRANSLATE_URL, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${effectiveApiKey}`,
-            'X-Appbuilder-Authorization': `Bearer ${effectiveApiKey}`,
           },
           body: JSON.stringify({
+            appid: effectiveAppId || effectiveApiKey,
             from: sourceLang,
             to: targetLang,
             q: textToTranslate,
-            apikey: effectiveApiKey,
+            model_type: 'llm',
           }),
           signal: controller.signal,
         });
 
         clearTimeout(timeoutId);
 
-        if (llmRes.ok) {
-          const llmData: any = await llmRes.json();
-          if (llmData && (llmData.trans_result || llmData.result)) {
-            if (Array.isArray(llmData.trans_result)) {
-              translatedResult = llmData.trans_result.map((item: any) => item.dst).join('\n');
-            } else if (typeof llmData.result === 'string') {
-              translatedResult = llmData.result;
-            } else if (llmData.result?.trans_result?.[0]?.dst) {
-              translatedResult = llmData.result.trans_result.map((item: any) => item.dst).join('\n');
-            }
-            if (translatedResult) apiProvider = 'baidu_llm_apikey';
+        if (aiRes.ok) {
+          const aiData: any = await aiRes.json();
+          if (aiData && aiData.trans_result && Array.isArray(aiData.trans_result)) {
+            translatedResult = aiData.trans_result.map((item: any) => item.dst).join('\n');
+            apiProvider = 'baidu_ait_llm_apikey';
           }
         }
       } catch (e) {
-        // continue
+        // Continue
       }
     }
 
-    // 1. 若配置了标准百度 VIP API (appid + secretKey)，按照 https://fanyi-api.baidu.com/doc/23 执行
-    if (effectiveAppId && effectiveSecret) {
+    // 方案 B: 使用 Sign 鉴权 (appid + q + salt + secretKey 的 MD5 值) 请求【大模型文本翻译 API】
+    if (effectiveAppId && effectiveSecret && !translatedResult) {
+      try {
+        const salt = Date.now().toString();
+        const sign = buildBaiduSign(effectiveAppId, textToTranslate, salt, effectiveSecret);
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 3500);
+
+        const aiSignRes = await fetch(BAIDU_AI_TEXT_TRANSLATE_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            appid: effectiveAppId,
+            from: sourceLang,
+            to: targetLang,
+            q: textToTranslate,
+            model_type: 'llm',
+            salt,
+            sign,
+          }),
+          signal: controller.signal,
+        });
+
+        clearTimeout(timeoutId);
+
+        if (aiSignRes.ok) {
+          const aiData: any = await aiSignRes.json();
+          if (aiData && aiData.trans_result && Array.isArray(aiData.trans_result)) {
+            translatedResult = aiData.trans_result.map((item: any) => item.dst).join('\n');
+            apiProvider = 'baidu_ait_llm_sign';
+          }
+        }
+      } catch (e) {
+        // Continue
+      }
+    }
+
+    // 2. 备用策略：百度 VIP 翻译通道 (https://fanyi-api.baidu.com/api/trans/vip/translate)
+    if (effectiveAppId && effectiveSecret && !translatedResult) {
       try {
         const salt = Date.now().toString();
         const sign = buildBaiduSign(effectiveAppId, textToTranslate, salt, effectiveSecret);
@@ -115,20 +149,19 @@ app.post('/api/translate', async (req: Request, res: Response) => {
         });
 
         const vipRes = await fetch(`${BAIDU_VIP_API_URL}?${params.toString()}`);
-
         if (vipRes.ok) {
           const vipData: any = await vipRes.json();
           if (vipData && vipData.trans_result && Array.isArray(vipData.trans_result)) {
             translatedResult = vipData.trans_result.map((item: any) => item.dst).join('\n');
-            apiProvider = 'baidu_vip_official';
+            apiProvider = 'baidu_vip_fallback';
           }
         }
       } catch (e) {
-        // Continue to fallback
+        // Continue
       }
     }
 
-    // 2. 百度网页即时翻译 API (fanyi.baidu.com/transapi) - 零延迟直连百度官方引擎
+    // 3. 百度官方翻译引擎直连 (fanyi.baidu.com/transapi)
     if (!translatedResult) {
       try {
         const baiduWebRes = await fetch(
@@ -146,11 +179,11 @@ app.post('/api/translate', async (req: Request, res: Response) => {
           const webData: any = await baiduWebRes.json();
           if (webData && webData.data && Array.isArray(webData.data) && webData.data.length > 0) {
             translatedResult = webData.data.map((item: any) => item.dst).join('\n');
-            apiProvider = 'baidu_web_official';
+            apiProvider = 'baidu_web_fallback';
           }
         }
       } catch (e) {
-        // Continue to fallback
+        // Continue
       }
     }
 
@@ -160,7 +193,7 @@ app.post('/api/translate', async (req: Request, res: Response) => {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 2500);
 
-        const baiduRes = await fetch(BAIDU_API_URL, {
+        const baiduRes = await fetch(BAIDU_QIANFAN_API_URL, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

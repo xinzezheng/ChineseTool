@@ -49,8 +49,8 @@ export const InstantTranslator: React.FC<InstantTranslatorProps> = ({
 
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // 执行百度翻译逻辑（服务内部优先命中 LocalStorage 缓存，未命中则发起百度 API 请求并存入缓存）
-  const handleTranslate = async (textToTranslate: string) => {
+  // 执行百度翻译逻辑（调用百度通用文本翻译 API 文档 21 专用通道）
+  const handleTranslate = async (textToTranslate: string, forceFresh = true) => {
     const raw = textToTranslate.trim();
     if (!raw) {
       setResult(null);
@@ -59,7 +59,8 @@ export const InstantTranslator: React.FC<InstantTranslatorProps> = ({
     }
     setIsLoading(true);
     try {
-      const res = await executeBaiduTranslation(raw, 'auto');
+      // 显式指定 forceFresh 为 true，直接从百度通用文本翻译 API 获取最新准确结果
+      const res = await executeBaiduTranslation(raw, 'auto', forceFresh);
       setResult(res);
       // 刷新缓存记录列表
       setCachedHistory(getAllCachedTranslations());
@@ -315,7 +316,7 @@ export const InstantTranslator: React.FC<InstantTranslatorProps> = ({
                 ) : (
                   <div className="py-12 flex flex-col items-center justify-center text-center text-[#9E8F7F]">
                     <Sparkles className="w-8 h-8 stroke-1 text-[#C4B5A2] mb-2" />
-                    <p className="text-sm">在左侧输入任何内容，右侧将自动识别并翻译</p>
+                    <p className="text-sm">在左侧输入文本后，点击“确认翻译”即可获取百度通用文本精译结果</p>
                     <p className="text-xs text-[#B5A695] mt-1">
                       输入英文自动翻译为中文，输入中文自动翻译为英文
                     </p>

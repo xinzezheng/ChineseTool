@@ -10,7 +10,7 @@ export interface TranslationCacheEntry {
   timestamp: number;
 }
 
-const STORAGE_CACHE_KEY = 'baidu_translate_local_cache_v2';
+const STORAGE_CACHE_KEY = 'baidu_translate_local_cache_v5';
 const MAX_CACHE_ITEMS = 1000;
 
 // 获取规范化缓存 Key
@@ -108,10 +108,11 @@ export interface BaiduTranslateResponse {
   speedMs: number;
 }
 
-// 5. 核心翻译请求逻辑：优先读本地缓存 -> 未命中则调用百度翻译 API -> 存入缓存
+// 5. 核心翻译请求逻辑：优先读本地缓存 -> 未命中则调用百度通用文本翻译 API (文档 21) -> 存入缓存
 export async function executeBaiduTranslation(
   text: string,
-  forcedDirection?: 'auto' | 'zh-to-en' | 'en-to-zh'
+  forcedDirection?: 'auto' | 'zh-to-en' | 'en-to-zh',
+  bypassCache = false
 ): Promise<BaiduTranslateResponse> {
   const startTime = performance.now();
   const trimmed = text.trim();
@@ -143,18 +144,20 @@ export async function executeBaiduTranslation(
     to = detected === 'zh' ? 'en' : 'zh';
   }
 
-  // 1) 检查本地 LocalStorage 缓存 (0ms 极速命中，减少冗余 API 请求)
-  const cached = getCachedTranslation(trimmed, from, to);
-  if (cached && cached.translatedText) {
-    const elapsed = Math.round(performance.now() - startTime);
-    return {
-      sourceText: trimmed,
-      translatedText: cached.translatedText,
-      from,
-      to,
-      fromCache: true,
-      speedMs: Math.max(1, elapsed),
-    };
+  // 1) 检查本地 LocalStorage 缓存 (除非显式指定 bypassCache)
+  if (!bypassCache) {
+    const cached = getCachedTranslation(trimmed, from, to);
+    if (cached && cached.translatedText) {
+      const elapsed = Math.round(performance.now() - startTime);
+      return {
+        sourceText: trimmed,
+        translatedText: cached.translatedText,
+        from,
+        to,
+        fromCache: true,
+        speedMs: Math.max(1, elapsed),
+      };
+    }
   }
 
   // 2) 未命中缓存，发起百度翻译 API 请求
