@@ -1,5 +1,5 @@
-// 百度翻译 API 核心服务与 LocalStorage 本地极速缓存引擎
-// 严格按照用户提供的 API Key 与接口标准实现，完全替代旧有牛津策略，实现高命中率 0ms 本地缓存与百度云端直连
+// 智谱大模型 (GLM-4) 翻译核心服务与 LocalStorage 本地极速缓存引擎
+// 严格接入智谱 BigModel API (https://docs.bigmodel.cn/cn/api/introduction)，提供极速高质量中英互译
 
 export interface TranslationCacheEntry {
   key: string;
@@ -10,8 +10,24 @@ export interface TranslationCacheEntry {
   timestamp: number;
 }
 
-const STORAGE_CACHE_KEY = 'baidu_translate_local_cache_v5';
+const STORAGE_CACHE_KEY = 'bigmodel_translate_cache_v1';
 const MAX_CACHE_ITEMS = 1000;
+
+// 自动清理旧版遗留的错误缓存（彻底防止 KongFu 等旧缓存影响体验）
+try {
+  if (typeof window !== 'undefined' && window.localStorage) {
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && (k.startsWith('baidu_translate') || k.includes('KongFu'))) {
+        keysToRemove.push(k);
+      }
+    }
+    keysToRemove.forEach((k) => localStorage.removeItem(k));
+  }
+} catch {
+  // ignore
+}
 
 // 获取规范化缓存 Key
 function generateCacheKey(text: string, from: string, to: string): string {

@@ -316,7 +316,7 @@ export const InstantTranslator: React.FC<InstantTranslatorProps> = ({
                 ) : (
                   <div className="py-12 flex flex-col items-center justify-center text-center text-[#9E8F7F]">
                     <Sparkles className="w-8 h-8 stroke-1 text-[#C4B5A2] mb-2" />
-                    <p className="text-sm">在左侧输入文本后，点击“确认翻译”即可获取百度通用文本精译结果</p>
+                    <p className="text-sm">在左侧输入文本后，点击“确认翻译”即可获取智谱大模型 (GLM-4) 精译结果</p>
                     <p className="text-xs text-[#B5A695] mt-1">
                       输入英文自动翻译为中文，输入中文自动翻译为英文
                     </p>
@@ -328,6 +328,9 @@ export const InstantTranslator: React.FC<InstantTranslatorProps> = ({
             {result && (
               <div className="pt-3 border-t border-[#E8DFC9] flex items-center justify-between text-xs text-[#7A6A58]">
                 <span>源语言: {result.from === 'zh' ? '中文' : '英语'} → 目标语言: {result.to === 'en' ? '英语' : '中文'}</span>
+                <span className="text-[11px] text-[#8C2E22] font-medium bg-[#FAF3F2] px-2 py-0.5 rounded border border-[#EED7D4]">
+                  智谱 GLM-4 大模型
+                </span>
               </div>
             )}
           </div>

@@ -1,5 +1,10 @@
 import crypto from 'crypto';
 
+// 智谱 AI BigModel (GLM-4) 翻译配置 (https://docs.bigmodel.cn/cn/api/introduction)
+const BIGMODEL_API_KEY = process.env.BIGMODEL_API_KEY || '7703aea2d1b64a679a358d69a4d3773b.tiz3ZVfjkNb7AdzM';
+const BIGMODEL_MODEL = process.env.BIGMODEL_MODEL || 'glm-4-flash';
+const BIGMODEL_API_URL = 'https://open.bigmodel.cn/api/paas/v4/chat/completions';
+
 const BAIDU_API_KEY = process.env.BAIDU_API_KEY || '';
 const BAIDU_APP_ID = process.env.BAIDU_APP_ID || '';
 const BAIDU_SECRET_KEY = process.env.BAIDU_SECRET_KEY || '';
@@ -62,13 +67,66 @@ export const handler = async (event: any) => {
     }
 
     let translatedResult: string | null = null;
-    let apiProvider = 'baidu';
+    let apiProvider = 'bigmodel_glm4';
+
+    // 1. 优先调用【智谱 AI 大模型翻译 API (GLM-4) https://docs.bigmodel.cn/cn/api/introduction】
+    const effectiveBigModelKey = (apiKey && apiKey.includes('.')) ? apiKey : BIGMODEL_API_KEY;
+    if (effectiveBigModelKey && !translatedResult) {
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 6000);
+
+        const targetLangName = (targetLang === 'en' || (!containsChinese && targetLang === 'en') || (containsChinese && targetLang !== 'zh')) ? '英文' : '中文';
+        const sourceLangName = (sourceLang === 'zh' || containsChinese) ? '中文' : '英文';
+
+        const zhipuRes = await fetch(BIGMODEL_API_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${effectiveBigModelKey}`,
+          },
+          body: JSON.stringify({
+            model: BIGMODEL_MODEL,
+            messages: [
+              {
+                role: 'system',
+                content: '你是一个专业、严谨的高质量中英互译引擎。严格只输出最终的翻译文本，绝不要输出任何解释说明、拼音、注音、例句或问候语。不要包裹多余的双引号。',
+              },
+              {
+                role: 'user',
+                content: `请将以下${sourceLangName}内容翻译成${targetLangName}：\n${textToTranslate}`,
+              },
+            ],
+            temperature: 0.1,
+            stream: false,
+          }),
+          signal: controller.signal,
+        });
+
+        clearTimeout(timeoutId);
+
+        if (zhipuRes.ok) {
+          const zData: any = await zhipuRes.json();
+          let rawContent = zData?.choices?.[0]?.message?.content;
+          if (typeof rawContent === 'string' && rawContent.trim()) {
+            rawContent = rawContent.trim();
+            if ((rawContent.startsWith('"') && rawContent.endsWith('"')) || (rawContent.startsWith('“') && rawContent.endsWith('”'))) {
+              rawContent = rawContent.slice(1, -1).trim();
+            }
+            translatedResult = rawContent;
+            apiProvider = 'bigmodel_glm4';
+          }
+        }
+      } catch (e) {
+        // Continue to fallback
+      }
+    }
 
     const effectiveApiKey = apiKey || BAIDU_API_KEY;
     const effectiveAppId = appId || BAIDU_APP_ID;
     const effectiveSecret = secretKey || BAIDU_SECRET_KEY;
 
-    // 1. 优先调用【百度大模型文本翻译 API (https://fanyi-api.baidu.com/ait/api/aiTextTranslate)】
+    // 2. 备用调用【百度大模型文本翻译 API (https://fanyi-api.baidu.com/ait/api/aiTextTranslate)】
     // 方案 A: 使用 API Key 鉴权 (Header Authorization: Bearer YOUR_API_KEY)
     if (effectiveApiKey && !translatedResult) {
       try {
