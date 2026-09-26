@@ -7,6 +7,7 @@ import {
   TrendingUp,
   Languages,
   FolderArchive,
+  FileSpreadsheet,
   Smartphone,
   Monitor,
 } from 'lucide-react';
@@ -17,7 +18,8 @@ export type ToolType =
   | 'decibel'
   | 'quadratic'
   | 'english'
-  | 'english-resources';
+  | 'english-resources'
+  | 'dictation-sheet';
 
 export type SubjectCategory = 'all' | 'chinese' | 'history' | 'math' | 'english' | 'other';
 
@@ -120,6 +122,22 @@ const ALL_TOOLS: ToolDefinition[] = [
       border: 'border-[#BBF7D0]',
       text: 'text-[#16A34A]',
       hoverBorder: 'hover:border-[#16A34A]',
+    },
+  },
+
+  // 英语：默写表（白底黑字黑框图片生成）
+  {
+    id: 'dictation-sheet',
+    title: '默写表',
+    subject: 'english',
+    subjectName: '英语',
+    actionText: '制作默写表',
+    icon: FileSpreadsheet,
+    accentColor: {
+      bg: 'bg-[#F8F9FA]',
+      border: 'border-[#000000]/25',
+      text: 'text-[#1E1B18]',
+      hoverBorder: 'hover:border-black',
     },
   },
 

@@ -12,6 +12,7 @@ import { DecibelDetector } from './components/DecibelDetector';
 import { QuadraticFunctionVisualizer } from './components/QuadraticFunctionVisualizer';
 import { InstantTranslator } from './components/InstantTranslator';
 import { EnglishResourcesViewer } from './components/EnglishResourcesViewer';
+import { EnglishDictationSheet } from './components/EnglishDictationSheet';
 import { ToolType } from './components/ToolboxHome';
 import { Smartphone, Monitor, CheckCircle2, RotateCcw, ArrowLeft } from 'lucide-react';
 
@@ -233,7 +234,15 @@ export function App() {
           />
         )}
 
-        {/* 7. 文言文工具 */}
+        {/* 7. 默写表（英语科目：白底黑字黑框图片生成） */}
+        {currentTool === 'dictation-sheet' && (
+          <EnglishDictationSheet
+            onBack={() => setCurrentTool('toolbox')}
+            deviceMode={deviceMode}
+          />
+        )}
+
+        {/* 8. 文言文工具 */}
         {currentTool === 'wenyan' && (
           <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 flex-1 flex flex-col">
             {selectedArticle ? (
@@ -272,7 +281,7 @@ export function App() {
         )}
       </main>
 
-      {currentTool !== 'timeline' && currentTool !== 'decibel' && currentTool !== 'quadratic' && currentTool !== 'english' && (
+      {currentTool !== 'timeline' && currentTool !== 'decibel' && currentTool !== 'quadratic' && currentTool !== 'english' && currentTool !== 'dictation-sheet' && (
         <footer className="w-full mt-auto py-2.5 px-4 flex flex-col items-center justify-center border-t border-[#E5DACB] bg-[#FAF7F0]/80 shrink-0">
           <div className="text-[11px] text-[#7A6E5E] font-serif tracking-wider">
             Mr.Zheng制作

@@ -73,9 +73,6 @@ export const HistoricalTerritoryModal: React.FC<HistoricalTerritoryModalProps> =
                 <h2 className="font-serif font-bold text-lg sm:text-xl text-[#231F1B]">
                   历史版图全景库
                 </h2>
-                <span className="hidden sm:inline-block px-2 py-0.5 rounded text-[11px] font-medium bg-[#E8DEC8] text-[#5C4D3E]">
-                  权威教材标准 · 真实历史地图与官方疆域四至
-                </span>
               </div>
             </div>
           </div>
@@ -207,9 +204,6 @@ export const HistoricalTerritoryModal: React.FC<HistoricalTerritoryModalProps> =
             <div className="bg-white p-5 rounded-2xl border border-[#E3D8C8] shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
               <div className="shrink-0 lg:max-w-xs">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-[#8C2E22]/10 text-[#8C2E22]">
-                    {selectedTerritory.era}
-                  </span>
                   <span className="text-xs text-[#7A6E60] font-mono">{selectedTerritory.periodTime}</span>
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[#1E1A16]">
@@ -217,26 +211,31 @@ export const HistoricalTerritoryModal: React.FC<HistoricalTerritoryModalProps> =
                 </h1>
                 <div className="flex items-center gap-2 mt-2 text-sm text-[#5C4F42]">
                   <MapPin className="w-4 h-4 text-[#A33526]" />
-                  <span>统治中心/都城：</span>
+                  <span>统治中心：</span>
                   <strong className="text-[#231F1B] font-bold text-base">{selectedTerritory.capital}</strong>
                 </div>
               </div>
 
-              {/* 核心改动：彻底删除原图一红框圈起来的标志性形成事件文字，替换为官方权威覆盖地区大字描述 */}
+              {/* 覆盖地区与主要特征 */}
               <div className="flex-1 w-full bg-[#FCFBF7] p-4 sm:p-5 rounded-2xl border-2 border-[#D9CABB] shadow-2xs">
-                <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#E8DFD0]">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-[#E8DFD0]">
                   <div className="flex items-center gap-2">
                     <Compass className="w-4 h-4 text-[#8C2E22]" />
                     <span className="font-bold text-sm text-[#8C2E22]">
                       {selectedTerritory.category === 'domestic'
-                        ? '覆盖的地区 · 官方疆域四至标准描述'
-                        : '覆盖的地区 · 官方跨洲版图范围描述'}
+                        ? '官方疆域四至标准描述'
+                        : '官方跨洲版图范围描述'}
                     </span>
                   </div>
+
+                  {/* 主要特征：放大凸显 */}
                   {selectedTerritory.officialTerritoryExtent.continentsCrossed && (
-                    <span className="px-2 py-0.5 rounded text-xs font-bold bg-[#2B4C7E]/10 text-[#2B4C7E]">
-                      {selectedTerritory.officialTerritoryExtent.continentsCrossed}
-                    </span>
+                    <div className="px-3.5 py-1.5 rounded-xl bg-[#2B4C7E] text-white shadow-xs flex items-center gap-1.5">
+                      <span className="text-xs text-white/80 font-medium">主要特征：</span>
+                      <strong className="text-sm sm:text-base font-extrabold tracking-wide">
+                        {selectedTerritory.officialTerritoryExtent.continentsCrossed}
+                      </strong>
+                    </div>
                   )}
                 </div>
 
@@ -284,7 +283,7 @@ export const HistoricalTerritoryModal: React.FC<HistoricalTerritoryModalProps> =
                 <div className="flex items-center gap-2">
                   <BookOpen className="w-4 h-4 text-[#8C2E22]" />
                   <span className="font-serif font-bold text-sm text-[#2D261F]">
-                    历史地理定位地图（100%全中文地名与城市标识）
+                    历史地理定位地图
                   </span>
                 </div>
 
