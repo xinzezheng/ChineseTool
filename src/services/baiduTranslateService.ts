@@ -1,5 +1,6 @@
 // 智谱大模型 (GLM-4) 翻译核心服务与 LocalStorage 本地极速缓存引擎
 // 严格接入智谱 BigModel API (https://docs.bigmodel.cn/cn/api/introduction)，提供极速高质量中英互译
+import { universalSpeak } from '../utils/speechHelper';
 
 export interface TranslationCacheEntry {
   key: string;
@@ -224,34 +225,12 @@ export async function executeBaiduTranslation(
   };
 }
 
-// 6. 标准英式英语语音合成（Web Speech API）
-export function speakTextPronunciation(text: string, rate = 0.84): Promise<void> {
-  return new Promise((resolve) => {
-    if (!('speechSynthesis' in window)) {
-      resolve();
-      return;
-    }
-    try {
-      window.speechSynthesis.cancel();
-      const isEnglish = /^[a-zA-Z\s.,!?'"-]+$/.test(text.trim());
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = isEnglish ? 'en-GB' : 'zh-CN';
-      utter.rate = rate;
-      utter.pitch = 1.0;
-
-      if (isEnglish) {
-        const voices = window.speechSynthesis.getVoices();
-        const ukVoice =
-          voices.find((v) => v.lang === 'en-GB' || v.lang === 'en_GB') ||
-          voices.find((v) => v.lang.startsWith('en'));
-        if (ukVoice) utter.voice = ukVoice;
-      }
-
-      utter.onend = () => resolve();
-      utter.onerror = () => resolve();
-      window.speechSynthesis.speak(utter);
-    } catch {
-      resolve();
-    }
-  });
+// 6. 标准地道英语与双语语音合成（全客户端兼容双引擎保底）
+export function speakTextPronunciation(text: string, rate = 1.0): Promise<void> {
+  const isEnglish = /^[a-zA-Z\s.,!?'"-]+$/.test(text.trim());
+  return universalSpeak({
+    text,
+    userRate: rate,
+    lang: isEnglish ? 'en-GB' : 'zh-CN',
+  }).then(() => {});
 }

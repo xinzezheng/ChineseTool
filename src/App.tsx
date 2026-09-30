@@ -8,11 +8,14 @@ import { ArticleReader } from './components/ArticleReader';
 import { KnowledgeMatrixModal } from './components/KnowledgeMatrixModal';
 import { ToolboxHome } from './components/ToolboxHome';
 import { HistoryTimeline } from './components/HistoryTimeline';
+import { HistoricalTerritoryTool } from './components/HistoricalTerritoryTool';
+import { HistoricalSystemTool } from './components/HistoricalSystemTool';
+import { HistoryContextTimeline } from './components/HistoryContextTimeline';
 import { DecibelDetector } from './components/DecibelDetector';
 import { QuadraticFunctionVisualizer } from './components/QuadraticFunctionVisualizer';
 import { InstantTranslator } from './components/InstantTranslator';
 import { EnglishResourcesViewer } from './components/EnglishResourcesViewer';
-import { EnglishDictationSheet } from './components/EnglishDictationSheet';
+import { DictationCenter } from './components/DictationCenter';
 import { ToolType } from './components/ToolboxHome';
 import { Smartphone, Monitor, CheckCircle2, RotateCcw, ArrowLeft } from 'lucide-react';
 
@@ -36,7 +39,7 @@ export function App() {
     setShowModeSelectorModal(false);
   };
 
-  // 当前处于哪一个子工具：'toolbox' | 'wenyan' | 'timeline' | 'decibel' | 'quadratic' | 'english' | 'english-resources'
+  // 当前处于哪一个子工具：'toolbox' | 'wenyan' | 'timeline' | 'history-territory' | 'history-system' | 'history-context' | 'decibel' | 'quadratic' | 'english' | 'english-resources' | 'dictation-sheet'
   const [currentTool, setCurrentTool] = useState<ToolType | 'toolbox'>('toolbox');
 
   // 文章列表数据管理
@@ -68,8 +71,6 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // 严格精准的搜索与筛选匹配算法：
-  // 杜绝因现代白话译文中的杂字产生误导匹配；若搜索词在标题/作者/原文/考点字词/例句中均不存在，坚决不硬显！
   const filteredArticles = articles
     .filter((art) => {
       // Filter by grade
@@ -97,13 +98,13 @@ export function App() {
 
         if (inBasic) return true;
 
-        // 2. 原文段落与文言文原句（不检测译文，保证搜“雪”等字时仅当古汉语原文存在该字才命中）
+        // 2. 原文段落与文言文原句
         const inOriginalText =
           art.paragraphs.some((p) => p.toLowerCase().includes(q)) ||
           art.sentencePairs.some((sp) => sp.original.toLowerCase().includes(q));
         if (inOriginalText) return true;
 
-        // 3. 八类核心知识点字词或例句匹配（严格匹配目标字词本身与原文例句，不匹配现代汉语翻译杂词）
+        // 3. 八类核心知识点字词或例句匹配
         const inTongjia = art.knowledge.tongjia.some(
           (t) => t.char.includes(q) || t.originalChar.includes(q) || t.sentence.includes(q)
         );
@@ -148,7 +149,7 @@ export function App() {
         deviceMode === 'mobile' ? 'mobile-mode-active' : 'desktop-mode-active'
       }`}
     >
-      {/* 仅在手机模式下的子工具页面显示极简白色圆形图标返回按钮（无“返回”文字，绝不重复） */}
+      {/* 仅在手机模式下的子工具页面显示极简白色圆形图标返回按钮 */}
       {deviceMode === 'mobile' && currentTool !== 'toolbox' && (
         <button
           type="button"
@@ -202,7 +203,31 @@ export function App() {
           />
         )}
 
-        {/* 3. 分贝检测工具 */}
+        {/* 3. 历史版图（独立新工具） */}
+        {currentTool === 'history-territory' && (
+          <HistoricalTerritoryTool
+            onBack={() => setCurrentTool('toolbox')}
+            deviceMode={deviceMode}
+          />
+        )}
+
+        {/* 4. 历史制度（独立新工具） */}
+        {currentTool === 'history-system' && (
+          <HistoricalSystemTool
+            onBack={() => setCurrentTool('toolbox')}
+            deviceMode={deviceMode}
+          />
+        )}
+
+        {/* 5. 历史脉络（全新工具：时间顺序、核心逻辑常亮置顶、国内/国外分类） */}
+        {currentTool === 'history-context' && (
+          <HistoryContextTimeline
+            onBack={() => setCurrentTool('toolbox')}
+            deviceMode={deviceMode}
+          />
+        )}
+
+        {/* 6. 分贝检测工具 */}
         {currentTool === 'decibel' && (
           <DecibelDetector
             onBack={() => setCurrentTool('toolbox')}
@@ -210,7 +235,7 @@ export function App() {
           />
         )}
 
-        {/* 4. 二次函数模拟图像 */}
+        {/* 7. 二次函数模拟图像 */}
         {currentTool === 'quadratic' && (
           <QuadraticFunctionVisualizer
             onBack={() => setCurrentTool('toolbox')}
@@ -218,7 +243,7 @@ export function App() {
           />
         )}
 
-        {/* 5. 秒级中英双向翻译器 */}
+        {/* 8. 秒级中英双向翻译器 */}
         {currentTool === 'english' && (
           <InstantTranslator
             onBack={() => setCurrentTool('toolbox')}
@@ -226,7 +251,7 @@ export function App() {
           />
         )}
 
-        {/* 6. 英语资料分类中心 */}
+        {/* 9. 英语资料分类中心 */}
         {currentTool === 'english-resources' && (
           <EnglishResourcesViewer
             onBack={() => setCurrentTool('toolbox')}
@@ -234,15 +259,15 @@ export function App() {
           />
         )}
 
-        {/* 7. 默写表（英语科目：白底黑字黑框图片生成） */}
+        {/* 10. 默写表（点进去再次分为英语默写表和语文默写表两大工具框架） */}
         {currentTool === 'dictation-sheet' && (
-          <EnglishDictationSheet
+          <DictationCenter
             onBack={() => setCurrentTool('toolbox')}
             deviceMode={deviceMode}
           />
         )}
 
-        {/* 8. 文言文工具 */}
+        {/* 11. 文言文工具 */}
         {currentTool === 'wenyan' && (
           <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 flex-1 flex flex-col">
             {selectedArticle ? (
@@ -281,7 +306,7 @@ export function App() {
         )}
       </main>
 
-      {currentTool !== 'timeline' && currentTool !== 'decibel' && currentTool !== 'quadratic' && currentTool !== 'english' && currentTool !== 'dictation-sheet' && (
+      {currentTool !== 'timeline' && currentTool !== 'history-context' && currentTool !== 'history-territory' && currentTool !== 'history-system' && currentTool !== 'decibel' && currentTool !== 'quadratic' && currentTool !== 'english' && currentTool !== 'dictation-sheet' && (
         <footer className="w-full mt-auto py-2.5 px-4 flex flex-col items-center justify-center border-t border-[#E5DACB] bg-[#FAF7F0]/80 shrink-0">
           <div className="text-[11px] text-[#7A6E5E] font-serif tracking-wider">
             Mr.Zheng制作
@@ -289,7 +314,7 @@ export function App() {
         </footer>
       )}
 
-      {/* 核心改动：进入网站时的两个超大版本选择按钮面板 */}
+      {/* 进入网站时的设备模式选择面板 */}
       {showModeSelectorModal && (
         <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200">
           <div className="bg-[#FAF7F0] border-2 border-[#8C2E22]/40 rounded-3xl p-6 sm:p-8 max-w-3xl w-full shadow-2xl text-center space-y-6 my-auto">
@@ -298,105 +323,76 @@ export function App() {
                 请选择您的浏览版本
               </span>
               <h2 className="text-2xl sm:text-4xl font-bold font-sans text-[#1F1C18] mt-3 tracking-tight">
-                欢迎进入学习工具箱
+                您当前使用的设备是？
               </h2>
-              <p className="text-xs sm:text-sm text-[#7A6E5E] mt-2 font-sans max-w-lg mx-auto">
-                已专门针对手机竖屏手势与电脑大屏做深度重构适配，请点击下方大按钮选择适合您的版本：
+              <p className="text-sm sm:text-base text-[#736353] mt-2">
+                系统将根据您的设备自动启用最佳排版与交互体验
               </p>
             </div>
 
-            {/* 两个超大按钮选项 */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
-              {/* 手机适配版 (超大按钮) */}
-              <button
-                type="button"
-                onClick={() => handleSelectDeviceMode('mobile')}
-                className={`group cursor-pointer p-6 sm:p-8 rounded-2xl border-3 transition-all duration-300 text-left flex flex-col justify-between relative overflow-hidden ${
-                  deviceMode === 'mobile'
-                    ? 'bg-[#FAF1F0] border-[#8C2E22] ring-4 ring-[#8C2E22]/20 shadow-xl'
-                    : 'bg-white hover:bg-[#FAF1F0]/50 border-[#E8DFC9] hover:border-[#8C2E22]'
-                }`}
-              >
-                <div className="space-y-4">
-                  <div className="w-14 h-14 rounded-2xl bg-[#8C2E22] text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
-                    <Smartphone className="w-8 h-8 stroke-[2.2]" />
-                  </div>
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-xl sm:text-2xl font-bold font-sans text-[#1F1C18] group-hover:text-[#8C2E22]">
-                        📱 手机适配版
-                      </h3>
-                      {deviceMode === 'mobile' && (
-                        <CheckCircle2 className="w-6 h-6 text-[#8C2E22]" />
-                      )}
-                    </div>
-                    <p className="text-xs sm:text-sm text-[#6E6050] font-sans mt-2 leading-relaxed">
-                      专为手机竖屏优化！采用竖版流式时间轴、防滑防挡控制条、地图旋转横置大图与大触控按键，告别按键重叠点不到的问题。
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-6 pt-4 border-t border-[#E8DFC9] text-xs sm:text-sm font-bold text-[#8C2E22] flex items-center justify-between">
-                  <span>进入手机专享视图</span>
-                  <span className="text-lg font-bold">→</span>
-                </div>
-              </button>
-
-              {/* 电脑高清版 (超大按钮) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 pt-2">
               <button
                 type="button"
                 onClick={() => handleSelectDeviceMode('desktop')}
-                className={`group cursor-pointer p-6 sm:p-8 rounded-2xl border-3 transition-all duration-300 text-left flex flex-col justify-between relative overflow-hidden ${
-                  deviceMode === 'desktop'
-                    ? 'bg-[#EFF5FC] border-[#2B4C7E] ring-4 ring-[#2B4C7E]/20 shadow-xl'
-                    : 'bg-white hover:bg-[#EFF5FC]/50 border-[#E8DFC9] hover:border-[#2B4C7E]'
-                }`}
+                className="group p-6 rounded-2xl bg-white border-2 border-[#EADCC8] hover:border-[#8C2E22] hover:shadow-xl transition-all duration-300 text-left flex flex-col justify-between space-y-4 cursor-pointer"
               >
-                <div className="space-y-4">
-                  <div className="w-14 h-14 rounded-2xl bg-[#2B4C7E] text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
-                    <Monitor className="w-8 h-8 stroke-[2.2]" />
+                <div className="flex items-center justify-between">
+                  <div className="p-3.5 rounded-xl bg-[#FAF1F0] text-[#8C2E22] group-hover:scale-110 transition-transform">
+                    <Monitor className="w-8 h-8" />
                   </div>
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-xl sm:text-2xl font-bold font-sans text-[#1F1C18] group-hover:text-[#2B4C7E]">
-                        💻 电脑高清版
-                      </h3>
-                      {deviceMode === 'desktop' && (
-                        <CheckCircle2 className="w-6 h-6 text-[#2B4C7E]" />
-                      )}
-                    </div>
-                    <p className="text-xs sm:text-sm text-[#5C6A7E] font-sans mt-2 leading-relaxed">
-                      全景横向双向长卷画卷！多维考点浮窗、交互式漫游拉条与高清全景画布，非常适合电脑桌面大屏幕浏览。
-                    </p>
-                  </div>
+                  <span className="text-xs px-2.5 py-1 rounded-full bg-[#EAE0CE] font-bold text-[#5C4D3E]">
+                    推荐大屏
+                  </span>
                 </div>
-
-                <div className="mt-6 pt-4 border-t border-[#E8DFC9] text-xs sm:text-sm font-bold text-[#2B4C7E] flex items-center justify-between">
-                  <span>进入电脑大屏视图</span>
-                  <span className="text-lg font-bold">→</span>
+                <div>
+                  <h3 className="text-xl font-bold text-[#1F1C18] group-hover:text-[#8C2E22]">
+                    电脑版 (Desktop)
+                  </h3>
+                  <p className="text-xs text-[#736353] mt-1.5 leading-relaxed">
+                    全景宽屏横向滚动时间轴、双栏对照与全功能桌面排版。
+                  </p>
                 </div>
               </button>
-            </div>
 
-            <div className="pt-2 text-[11px] text-[#8C7A68]">
-              （提示：进入后随时可点击顶部“切换版本”按钮随时更换版型）
+              <button
+                type="button"
+                onClick={() => handleSelectDeviceMode('mobile')}
+                className="group p-6 rounded-2xl bg-white border-2 border-[#EADCC8] hover:border-[#8C2E22] hover:shadow-xl transition-all duration-300 text-left flex flex-col justify-between space-y-4 cursor-pointer"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="p-3.5 rounded-xl bg-[#FAF1F0] text-[#8C2E22] group-hover:scale-110 transition-transform">
+                    <Smartphone className="w-8 h-8" />
+                  </div>
+                  <span className="text-xs px-2.5 py-1 rounded-full bg-[#EAE0CE] font-bold text-[#5C4D3E]">
+                    推荐手机
+                  </span>
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold text-[#1F1C18] group-hover:text-[#8C2E22]">
+                    手机版 (Mobile)
+                  </h3>
+                  <p className="text-xs text-[#736353] mt-1.5 leading-relaxed">
+                    单手竖屏流式瀑布流时间轴、专为触控优化的紧凑阅读视窗。
+                  </p>
+                </div>
+              </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Cross-Article 8-Category Knowledge Matrix Modal */}
+      {/* 八类知识点总库矩阵弹窗 */}
       <KnowledgeMatrixModal
         isOpen={isMatrixModalOpen}
         onClose={() => setIsMatrixModalOpen(false)}
         articles={articles}
-        onSelectArticle={(art) => {
-          setCurrentTool('wenyan');
-          handleSelectArticle(art);
+        onNavigateToArticle={(article, sentenceIndex) => {
+          setIsMatrixModalOpen(false);
+          handleSelectArticle(article, sentenceIndex);
         }}
       />
-
     </div>
   );
 }
+
 export default App;

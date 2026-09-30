@@ -10,6 +10,7 @@ import {
   lookupBilingualQuick,
   FormattedLookupResult,
 } from '../data/englishDictionary';
+import { universalSpeak } from '../utils/speechHelper';
 
 interface EnglishDictionaryProps {
   onBack: () => void;
@@ -22,21 +23,15 @@ export const EnglishDictionary: React.FC<EnglishDictionaryProps> = ({ onBack }) 
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // 语音播报发音（标准 Web Speech API 朗读发音）
+  // 语音播报发音（支持全客户端 Web Speech API + 原声音频双引擎保底）
   const handlePlayPronunciation = (wordToSpeak: string) => {
-    if (!('speechSynthesis' in window)) return;
-    try {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(wordToSpeak);
-      utterance.lang = 'en-US';
-      utterance.rate = 1.0;
-      utterance.onstart = () => setIsPlayingAudio(true);
-      utterance.onend = () => setIsPlayingAudio(false);
-      utterance.onerror = () => setIsPlayingAudio(false);
-      window.speechSynthesis.speak(utterance);
-    } catch {
-      setIsPlayingAudio(false);
-    }
+    universalSpeak({
+      text: wordToSpeak,
+      userRate: 1.0,
+      lang: 'en-GB',
+      onStart: () => setIsPlayingAudio(true),
+      onEnd: () => setIsPlayingAudio(false),
+    });
   };
 
   // 极速同步检索逻辑（完全基于本地内存预载 Map，毫秒级即刻返回，已移除原有的异步搜索与网络等待）

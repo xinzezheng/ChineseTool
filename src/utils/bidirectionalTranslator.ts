@@ -7,6 +7,7 @@ import { RAW_UNIT_WORDS } from '../data/unitWordsData';
 import { COMPREHENSIVE_CORE_VOCAB, COMPREHENSIVE_CHINESE_MAP } from '../data/comprehensiveCoreVocab';
 import { lookupBilingualQuick, FormattedLookupResult } from '../data/englishDictionary';
 import { getStoredCustomDictionary } from './pdfDictionaryParser';
+import { universalSpeak } from './speechHelper';
 
 export interface KeyWordDetail {
   word: string;
@@ -692,52 +693,11 @@ export async function instantBilingualTranslate(
   };
 }
 
-// 统一标准英式发音语音合成（en-GB，纯净饱满，无网络依赖）
-export function speakBritishEnglish(text: string, rate = 0.84): Promise<void> {
-  return new Promise((resolve) => {
-    if (!('speechSynthesis' in window)) {
-      resolve();
-      return;
-    }
-    try {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'en-GB';
-      utter.rate = rate;
-      utter.pitch = 1.0;
-
-      const voices = window.speechSynthesis.getVoices();
-      const ukVoice =
-        voices.find(
-          (v) =>
-            (v.lang === 'en-GB' || v.lang === 'en_GB') &&
-            (v.name.includes('Natural') ||
-              v.name.includes('Online') ||
-              v.name.includes('Neural') ||
-              v.name.includes('Google') ||
-              v.name.includes('Daniel') ||
-              v.name.includes('Oliver') ||
-              v.name.includes('Hazel') ||
-              v.name.includes('Serena'))
-        ) ||
-        voices.find((v) => v.lang === 'en-GB' || v.lang === 'en_GB') ||
-        voices.find(
-          (v) =>
-            v.name.toLowerCase().includes('united kingdom') ||
-            v.name.toLowerCase().includes('british') ||
-            v.name.toLowerCase().includes('uk english')
-        ) ||
-        voices.find((v) => v.lang.startsWith('en'));
-
-      if (ukVoice) {
-        utter.voice = ukVoice;
-      }
-
-      utter.onend = () => resolve();
-      utter.onerror = () => resolve();
-      window.speechSynthesis.speak(utter);
-    } catch {
-      resolve();
-    }
-  });
+// 统一标准英式发音语音合成（全客户端兼容双引擎保底）
+export function speakBritishEnglish(text: string, rate = 1.0): Promise<void> {
+  return universalSpeak({
+    text,
+    userRate: rate,
+    lang: 'en-GB',
+  }).then(() => {});
 }

@@ -46,6 +46,14 @@ import {
   verifyHandlePermission,
   clearLastDirectoryHandle,
 } from '../utils/localFileStorage';
+import {
+  unlockAudioContext,
+  getAvailableVoices,
+  universalSpeak,
+  calculateWordPauseMs,
+  stopAllSpeech,
+  stopSpeechKeepAlive,
+} from '../utils/speechHelper';
 
 interface EnglishResourcesViewerProps {
   onBack: () => void;
@@ -67,7 +75,7 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
   // 当前选中的单元（默认 Unit 1）
   const [selectedUnit, setSelectedUnit] = useState<number>(1);
 
-  // 【核心需求】：进入单元直接展示第一个单词超大卡片（索引 0）
+  // 进入单元直接展示第一个单词超大卡片（索引 0）
   const [currentWordIndex, setCurrentWordIndex] = useState<number>(0);
 
   // 听力小测验答题状态
@@ -133,11 +141,19 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
     isCompleted: false,
   });
 
-  // 【发音要求】：读英式标准发音(en-GB)，默认1.0倍速，慢速0.75倍（清晰逐词无连音），快速1.1倍，单词停顿3秒，短语停顿3.5秒
+  // 朗读与语速控制：
+  // 按照需求：显示 1.0x，但实际物理语速比原来的 1.0 更快一点（提升约 18%），停顿时间也随之加快（由 ~2.7s 提速为 ~1.8s，短语 ~2.2s）
   const [isPlayingAutoWords, setIsPlayingAutoWords] = useState<boolean>(false);
   const [isSpeakingCurrent, setIsSpeakingCurrent] = useState<boolean>(false);
   const [repeatPhase, setRepeatPhase] = useState<'idle' | 'round1' | 'pause1' | 'round2' | 'pause2'>('idle');
   const [readSpeed, setReadSpeed] = useState<number>(1.0);
+  const readSpeedRef = useRef<number>(1.0);
+
+  // 允许在播放中途改变语速，当前正在朗读的不中断不变，下一个词/下一段自动以新语速生效
+  const handleSpeedChange = useCallback((newSpeed: number) => {
+    setReadSpeed(newSpeed);
+    readSpeedRef.current = newSpeed;
+  }, []);
   const autoPlayCancelRef = useRef<boolean>(false);
   // 全局播放会话令牌（递增计数），用于彻底阻断切单元、切词或停止时的旧循环与跨单元打架
   const playbackSessionRef = useRef<number>(0);
@@ -148,7 +164,7 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
   const [isPlayingSpeakingAudio, setIsPlayingSpeakingAudio] = useState<boolean>(false);
   const [currentSpeakingDialogueIndex, setCurrentSpeakingDialogueIndex] = useState<number>(-1);
 
-  // 【中英文字号独立调节】：默认 2 档（大号），支持 1(标准) / 2(大号) / 3(特大) / 4(超大)
+  // 中英文字号独立调节：默认 2 档（大号），支持 1(标准) / 2(大号) / 3(特大) / 4(超大)
   const [enFontSizeLevel, setEnFontSizeLevel] = useState<number>(2);
   const [cnFontSizeLevel, setCnFontSizeLevel] = useState<number>(2);
 
@@ -172,7 +188,6 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
         default: return 'text-lg sm:text-xl leading-relaxed';
       }
     }
-    // dialogue / general
     switch (enFontSizeLevel) {
       case 1: return 'text-sm sm:text-base leading-relaxed';
       case 2: return 'text-base sm:text-lg leading-relaxed';
@@ -217,30 +232,30 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
     return unitWordsMap[selectedUnit] || [];
   }, [unitWordsMap, selectedUnit]);
 
-  // 当前正在展示的那个【超大单词卡片】
+  // 当前正在展示的超大单词卡片
   const activeWordItem: UnitWordItem | undefined = useMemo(() => {
     if (currentUnitWords.length === 0) return undefined;
     const safeIdx = Math.min(Math.max(0, currentWordIndex), currentUnitWords.length - 1);
     return currentUnitWords[safeIdx];
   }, [currentUnitWords, currentWordIndex]);
 
-  // 判断当前卡片是否为短语（单词数 >= 2 或词性包含“短语”）
+  // 判断当前卡片是否为短语
   const isCurrentPhrase = useMemo(() => {
     if (!activeWordItem) return false;
     return isPhraseWord(activeWordItem.word, activeWordItem.pos);
   }, [activeWordItem, isPhraseWord]);
 
-  // 当前单元全章节数据（Reading, Listening, Speaking, Focusing, Cross）
+  // 当前单元全章节数据
   const currentChapterData = useMemo(() => {
     return UNIT_FULL_CHAPTERS[selectedUnit] || UNIT_FULL_CHAPTERS[1];
   }, [selectedUnit]);
 
-  // 当用户点击切换单元时：立即终止前一单元全部朗读与定时器，严格重置为新单元第一个单词，绝不自动播放！
+  // 切换单元时立即终止所有朗读与定时器，重置到新单元第1个单词
   const handleSelectUnit = (unit: number) => {
     stopAutoWordSequence();
     stopTextSequence();
     setSelectedUnit(unit);
-    setCurrentWordIndex(0); // 严格重置为新单元第 1 个单词（索引 0）
+    setCurrentWordIndex(0);
   };
 
   // 本地存储同步
@@ -286,137 +301,47 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
       }
     };
     restoreHandle();
+
+    // 预热并唤醒 voices 列表，防止部分客户端首次点击无声音
+    getAvailableVoices().catch(() => {});
+
     return () => {
       isMounted = false;
       stopAutoWordSequence();
-      window.speechSynthesis?.cancel();
+      stopSpeechKeepAlive();
+      stopAllSpeech();
     };
   }, []);
 
-  // 获取标准地道英式发音语音对象 (en-GB / British English)
-  const getBritishVoice = useCallback((): SpeechSynthesisVoice | null => {
-    if (!('speechSynthesis' in window)) return null;
-    const voices = window.speechSynthesis.getVoices();
-    return (
-      voices.find(
-        (v) =>
-          (v.lang === 'en-GB' || v.lang === 'en_GB') &&
-          (v.name.includes('Natural') ||
-            v.name.includes('Online') ||
-            v.name.includes('Neural') ||
-            v.name.includes('Google') ||
-            v.name.includes('Daniel') ||
-            v.name.includes('Oliver') ||
-            v.name.includes('George') ||
-            v.name.includes('Hazel') ||
-            v.name.includes('Serena'))
-      ) ||
-      voices.find((v) => v.lang === 'en-GB' || v.lang === 'en_GB') ||
-      voices.find(
-        (v) =>
-          v.name.toLowerCase().includes('united kingdom') ||
-          v.name.toLowerCase().includes('british') ||
-          v.name.toLowerCase().includes('uk english')
-      ) ||
-      voices.find((v) => v.lang.startsWith('en')) ||
-      null
-    );
-  }, []);
-
-  // 纯英文英式标准发音底层函数（en-GB，支持0.75x/1.0x/1.1x语速调节，自动展开缩写并消除连音粘连，实现逐词清晰流畅朗读）
+  // 纯英文英式标准发音底层函数（增强客户端兼容性，对标教学视频录音语速，支持男女声交替）
   const speakEnglishOnly = useCallback(
-    (text: string, rate = readSpeed, session?: number): Promise<boolean> => {
-      return new Promise((resolve) => {
-        if (!('speechSynthesis' in window)) {
-          resolve(true);
-          return;
-        }
-        if (session !== undefined && playbackSessionRef.current !== session) {
-          resolve(false);
-          return;
-        }
-        window.speechSynthesis.cancel();
-
-        // 展开缩写并规范连字号，防止语音合成器产生模糊连读或吞音
-        let processed = text
-          .replace(/\bI'm\b/gi, 'I am')
-          .replace(/\bYou're\b/gi, 'You are')
-          .replace(/\bHe's\b/gi, 'He is')
-          .replace(/\bShe's\b/gi, 'She is')
-          .replace(/\bIt's\b/gi, 'It is')
-          .replace(/\bWe're\b/gi, 'We are')
-          .replace(/\bThey're\b/gi, 'They are')
-          .replace(/\bThat's\b/gi, 'That is')
-          .replace(/\bThere's\b/gi, 'There is')
-          .replace(/\bWhat's\b/gi, 'What is')
-          .replace(/\bWho's\b/gi, 'Who is')
-          .replace(/\bWhere's\b/gi, 'Where is')
-          .replace(/\bHere's\b/gi, 'Here is')
-          .replace(/\bHow's\b/gi, 'How is')
-          .replace(/\bDon't\b/gi, 'Do not')
-          .replace(/\bDoesn't\b/gi, 'Does not')
-          .replace(/\bDidn't\b/gi, 'Did not')
-          .replace(/\bWon't\b/gi, 'Will not')
-          .replace(/\bCan't\b/gi, 'Cannot')
-          .replace(/\bCouldn't\b/gi, 'Could not')
-          .replace(/\bShouldn't\b/gi, 'Should not')
-          .replace(/\bWouldn't\b/gi, 'Would not')
-          .replace(/\bIsn't\b/gi, 'Is not')
-          .replace(/\bAren't\b/gi, 'Are not')
-          .replace(/\bWasn't\b/gi, 'Was not')
-          .replace(/\bWeren't\b/gi, 'Were not')
-          .replace(/\bHaven't\b/gi, 'Have not')
-          .replace(/\bHasn't\b/gi, 'Has not')
-          .replace(/\bHadn't\b/gi, 'Had not')
-          .replace(/\bI've\b/gi, 'I have')
-          .replace(/\bYou've\b/gi, 'You have')
-          .replace(/\bWe've\b/gi, 'We have')
-          .replace(/\bThey've\b/gi, 'They have')
-          .replace(/\bI'll\b/gi, 'I will')
-          .replace(/\bYou'll\b/gi, 'You will')
-          .replace(/\bHe'll\b/gi, 'He will')
-          .replace(/\bShe'll\b/gi, 'She will')
-          .replace(/\bWe'll\b/gi, 'We will')
-          .replace(/\bThey'll\b/gi, 'They will')
-          .replace(/\bI'd\b/gi, 'I would')
-          .replace(/\bYou'd\b/gi, 'You would')
-          .replace(/\bHe'd\b/gi, 'He would')
-          .replace(/\bShe'd\b/gi, 'She would')
-          .replace(/\bWe'd\b/gi, 'We would')
-          .replace(/\bThey'd\b/gi, 'They would')
-          .replace(/(\w)-(\w)/g, '$1 $2');
-
-        const utter = new SpeechSynthesisUtterance(processed);
-        utter.lang = 'en-GB';
-        utter.rate = rate;
-        utter.pitch = 1.0;
-        const ukVoice = getBritishVoice();
-        if (ukVoice) utter.voice = ukVoice;
-
-        utter.onstart = () => {
-          setIsSpeakingCurrent(true);
-        };
-        utter.onend = () => {
-          setIsSpeakingCurrent(false);
-          resolve(session === undefined || playbackSessionRef.current === session);
-        };
-        utter.onerror = () => {
-          setIsSpeakingCurrent(false);
-          resolve(session === undefined || playbackSessionRef.current === session);
-        };
-        window.speechSynthesis.speak(utter);
+    (
+      text: string,
+      rate = readSpeed,
+      session?: number,
+      gender?: 'male' | 'female'
+    ): Promise<boolean> => {
+      if (session !== undefined && playbackSessionRef.current !== session) {
+        return Promise.resolve(false);
+      }
+      return universalSpeak({
+        text,
+        userRate: rate,
+        lang: 'en-GB',
+        gender,
+        onStart: () => setIsSpeakingCurrent(true),
+        onEnd: () => setIsSpeakingCurrent(false),
+        shouldCancel: () => session !== undefined && playbackSessionRef.current !== session,
       });
     },
-    [getBritishVoice, readSpeed]
+    [readSpeed]
   );
 
-  // 停止自动连读及发音：立即作废旧会话令牌，取消浏览器TTS，重置所有播放状态
+  // 停止自动连读及发音：立即作废旧会话令牌，停止所有底层语音及保底音频，重置所有播放状态
   const stopAutoWordSequence = useCallback(() => {
     playbackSessionRef.current += 1;
     autoPlayCancelRef.current = true;
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    }
+    stopAllSpeech();
     setIsPlayingAutoWords(false);
     setIsSpeakingCurrent(false);
     setRepeatPhase('idle');
@@ -424,9 +349,9 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
     setCurrentReadingParagraph(-1);
   }, []);
 
-  // 带会话检查的秒级细粒度安全休眠（每50ms检查一次令牌，切单元或点击暂停50ms内必退）
+  // 带会话检查的秒级细粒度安全休眠
   const safeSleep = useCallback(async (ms: number, session: number): Promise<boolean> => {
-    const step = 50;
+    const step = 30;
     let elapsed = 0;
     while (elapsed < ms) {
       if (playbackSessionRef.current !== session) return false;
@@ -437,27 +362,28 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
   }, []);
 
   // 核心发音流程：
-  // 1. 每个单词读完一次之后必须停止 3 秒
-  // 2. 如果是短语，也就是单词数超过两个及以上的就要停止 3.5 秒
-  // 3. 然后再读下一次重复这个单词的音频
-  // 4. 重复发音结束后，同样停止 3 秒（短语 3.5 秒）
+  // 读得快一点，停顿时间也随着加快（单词停顿缩短至约 1.1 秒，短语停顿约 1.4 秒，随语速同步加速）
   const speakWordTwice = useCallback(
     async (word: string, pos?: string, rate = readSpeed, session?: number): Promise<boolean> => {
       const currentSession = session ?? playbackSessionRef.current;
       if (playbackSessionRef.current !== currentSession) return false;
 
-      const isPhrase = isPhraseWord(word, pos);
-      const pauseDuration = isPhrase ? 3500 : 3000;
+      // 解锁音频上下文
+      unlockAudioContext();
 
-      // ====== 第 1 遍朗读 (英式发音) ======
+      const isPhrase = isPhraseWord(word, pos);
+      // 提速后的停顿时间：随朗读语速同步动态缩减（基础 1.0x 时单词 1100ms，短语 1400ms，绝不拖泥带水）
+      const pauseDuration = calculateWordPauseMs(isPhrase, rate);
+
+      // ====== 第 1 遍朗读 (英式男声，标准视频原声语速) ======
       setRepeatPhase('round1');
-      const ok1 = await speakEnglishOnly(word, rate, currentSession);
+      const ok1 = await speakEnglishOnly(word, rate, currentSession, 'male');
       if (!ok1 || playbackSessionRef.current !== currentSession) {
         setRepeatPhase('idle');
         return false;
       }
 
-      // 停止停顿：单词 3 秒，短语 3.5 秒
+      // 停顿
       setRepeatPhase('pause1');
       const waitOk1 = await safeSleep(pauseDuration, currentSession);
       if (!waitOk1 || playbackSessionRef.current !== currentSession) {
@@ -465,15 +391,15 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
         return false;
       }
 
-      // ====== 第 2 遍朗读 (英式发音) ======
+      // ====== 第 2 遍朗读 (英式女声，标准视频原声语速) ======
       setRepeatPhase('round2');
-      const ok2 = await speakEnglishOnly(word, rate, currentSession);
+      const ok2 = await speakEnglishOnly(word, rate, currentSession, 'female');
       if (!ok2 || playbackSessionRef.current !== currentSession) {
         setRepeatPhase('idle');
         return false;
       }
 
-      // 再次停止停顿：单词 3 秒，短语 3.5 秒
+      // 再次停止停顿
       setRepeatPhase('pause2');
       const waitOk2 = await safeSleep(pauseDuration, currentSession);
       if (!waitOk2 || playbackSessionRef.current !== currentSession) {
@@ -487,25 +413,26 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
     [readSpeed, speakEnglishOnly, isPhraseWord, safeSleep]
   );
 
-  // 启动严格顺序连读：严格从第一个到最后一个从先到后，两个单元绝不打架，无随机乱跳
+  // 启动严格顺序连读
   const startAutoWordSequence = async (fromStart = false) => {
     const words = unitWordsMap[selectedUnit] || [];
     if (!words.length) return;
-    if (!('speechSynthesis' in window)) {
-      alert('您的浏览器不支持语音朗读功能');
-      return;
-    }
+
+    // 核心修复：点击瞬间激活音频上下文
+    unlockAudioContext();
 
     // 终止所有前置与跨单元播放
     stopTextSequence();
     stopAutoWordSequence();
+
+    // 等待 60ms 确保旧音频和 SpeechSynthesis 完全静默清空，绝不发生首词连读竞争
+    await new Promise((r) => setTimeout(r, 60));
 
     // 生成全新唯一会话令牌
     const session = ++playbackSessionRef.current;
     autoPlayCancelRef.current = false;
     setIsPlayingAutoWords(true);
 
-    // 严格从第一个单词（若已到最后或指定从头）或当前指定下标（从先到后）顺序迭代至最后一个单词
     const startIdx = fromStart || currentWordIndex >= words.length - 1
       ? 0
       : Math.max(0, currentWordIndex);
@@ -515,8 +442,9 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
       setCurrentWordIndex(i);
 
       const item = words[i];
-      // 每个单词读两遍，英式标准发音(en-GB)，单词停顿3秒，短语停顿3.5秒
-      const ok = await speakWordTwice(item.word, item.pos, readSpeed, session);
+      // 允许中途调节语速：当前正在读的词保持原速播完，下一个词实时读取最新设定速度生效
+      const currentRate = readSpeedRef.current;
+      const ok = await speakWordTwice(item.word, item.pos, currentRate, session);
       if (!ok || playbackSessionRef.current !== session) break;
     }
 
@@ -526,9 +454,10 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
     }
   };
 
-  // 点击朗读当前超大卡片（严格读两遍英式发音，单词停顿3秒，短语停顿3.5秒）
+  // 点击朗读当前超大卡片
   const handleSpeakCurrentCard = () => {
     if (activeWordItem) {
+      unlockAudioContext();
       stopAutoWordSequence();
       const session = ++playbackSessionRef.current;
       speakWordTwice(activeWordItem.word, activeWordItem.pos, readSpeed, session);
@@ -547,7 +476,7 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
     setCurrentWordIndex((prev) => (prev < currentUnitWords.length - 1 ? prev + 1 : 0));
   };
 
-  // 键盘快捷键监听：左右键切词，空格键朗读
+  // 键盘快捷键监听
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (activeTab !== 'words' && activeTab !== 'word') return;
@@ -568,9 +497,7 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [activeTab, currentUnitWords.length, activeWordItem, readSpeed]);
 
-  // 【核心修复】：已坚决移除进入页面或切换单词时的自动播放副作用！进入页面绝对不自动朗读单词，只在用户主动点击播放时才按严格顺序播放。
-
-  // 批量导入处理：带平滑进度条视觉反馈
+  // 批量导入处理
   const processFilesWithProgress = async (files: FileList | File[]) => {
     if (!files || files.length === 0) return;
 
@@ -697,11 +624,11 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
     );
   }, [resources, selectedUnit, activeTab]);
 
-  // 播放课文文段朗读（严格带会话令牌隔离，英式标准发音，支持当前语速）
+  // 播放课文文段朗读
   const startTextSequence = async () => {
     if (!currentTextContent.paragraphs || currentTextContent.paragraphs.length === 0) return;
-    if (!('speechSynthesis' in window)) return;
 
+    unlockAudioContext();
     stopAutoWordSequence();
     stopTextSequence();
 
@@ -712,9 +639,10 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
       if (playbackSessionRef.current !== session) break;
       setCurrentReadingParagraph(i);
       const para = currentTextContent.paragraphs[i];
-      const ok = await speakEnglishOnly(para.en, readSpeed, session);
+      const currentRate = readSpeedRef.current;
+      const ok = await speakEnglishOnly(para.en, currentRate, session);
       if (!ok || playbackSessionRef.current !== session) break;
-      const waitOk = await safeSleep(800, session);
+      const waitOk = await safeSleep(Math.round(380 / Math.max(0.7, currentRate)), session);
       if (!waitOk || playbackSessionRef.current !== session) break;
     }
 
@@ -727,8 +655,8 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
   // 播放指定章节文段朗读（Reading / Focusing / Cross）
   const startChapterTextSequence = async (paragraphs: Array<{ en: string; cn?: string }>) => {
     if (!paragraphs || paragraphs.length === 0) return;
-    if (!('speechSynthesis' in window)) return;
 
+    unlockAudioContext();
     stopAutoWordSequence();
     stopTextSequence();
 
@@ -739,9 +667,10 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
       if (playbackSessionRef.current !== session) break;
       setCurrentReadingParagraph(i);
       const para = paragraphs[i];
-      const ok = await speakEnglishOnly(para.en, readSpeed, session);
+      const currentRate = readSpeedRef.current;
+      const ok = await speakEnglishOnly(para.en, currentRate, session);
       if (!ok || playbackSessionRef.current !== session) break;
-      const waitOk = await safeSleep(800, session);
+      const waitOk = await safeSleep(Math.round(380 / Math.max(0.7, currentRate)), session);
       if (!waitOk || playbackSessionRef.current !== session) break;
     }
 
@@ -754,8 +683,8 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
   // 播放口语全篇情景演练与对白朗读 (Speaking)
   const startSpeakingSequence = async () => {
     if (!currentChapterData.speaking || currentChapterData.speaking.situations.length === 0) return;
-    if (!('speechSynthesis' in window)) return;
 
+    unlockAudioContext();
     stopAutoWordSequence();
     stopTextSequence();
 
@@ -768,9 +697,10 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
         if (playbackSessionRef.current !== session) break;
         setCurrentSpeakingDialogueIndex(sIdx * 100 + dIdx);
         const d = sit.dialogue[dIdx];
-        const ok = await speakEnglishOnly(`${d.speaker}: ${d.en}`, readSpeed, session);
+        const currentRate = readSpeedRef.current;
+        const ok = await speakEnglishOnly(`${d.speaker}: ${d.en}`, currentRate, session);
         if (!ok || playbackSessionRef.current !== session) break;
-        const waitOk = await safeSleep(700, session);
+        const waitOk = await safeSleep(Math.round(280 / Math.max(0.7, currentRate)), session);
         if (!waitOk || playbackSessionRef.current !== session) break;
       }
     }
@@ -781,12 +711,10 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
     }
   };
 
-  // 停止课文与口语朗读：立即作废会话令牌，取消浏览器TTS，防止跨单元打架与乱跳
+  // 停止课文与口语朗读
   const stopTextSequence = useCallback(() => {
     playbackSessionRef.current += 1;
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    }
+    stopAllSpeech();
     setIsPlayingTextAudio(false);
     setCurrentReadingParagraph(-1);
     setIsPlayingSpeakingAudio(false);
@@ -818,230 +746,222 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
           });
         })
         .catch(() => {
-          alert('请在顶部点击“关联桌面文件夹”或“批量选本地文件”重新连接该文件。');
+          alert('请重新选择本地同步文件夹以授权读取多媒体文件。');
         });
     }
   };
 
-  const currentUnitInfo = UNIT_INFOS.find((u) => u.unit === selectedUnit) || {
-    unit: selectedUnit,
-    title: `Unit ${selectedUnit}`,
-    chineseTitle: '',
+  // 删除单项媒体
+  const handleDeleteResource = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setResources((prev) => prev.filter((r) => r.id !== id));
   };
 
   return (
     <div
       data-english-scope="true"
-      className="min-h-screen w-full bg-[#FAF7F0] text-[#241F1A] flex flex-col selection:bg-[#8C2E22]/15 selection:text-[#8C2E22]"
-      style={{
-        fontFamily:
-          "'Microsoft YaHei', '微软雅黑', 'PingFang SC', 'Hiragino Sans GB', -apple-system, sans-serif",
-      }}
+      className="min-h-screen w-full bg-[#FAF7F0] text-[#241F1A] flex flex-col font-serif selection:bg-[#8C2E22]/15 selection:text-[#8C2E22]"
     >
-      {/* 极简顶栏 */}
-      <header className={`w-full min-h-12 py-2 px-2 sm:px-8 border-b border-[#E8DFC9] bg-[#FAF6EC] flex items-center justify-between gap-1.5 shrink-0 overflow-x-auto scrollbar-none font-sans ${deviceMode === 'mobile' ? 'pl-11 sm:pl-8' : ''}`}>
-        {deviceMode !== 'mobile' && (
-          <button
-            type="button"
-            onClick={onBack}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-[#4D4236] bg-[#EFE7DA] hover:bg-[#E5DCCF] border border-[#DDD0BE] transition-colors cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <ArrowLeft className="w-3.5 h-3.5 stroke-[2.2]" />
-            <span>返回</span>
-          </button>
-        )}
+      {/* 隐藏的 input 用于选择文件和文件夹 */}
+      <input
+        type="file"
+        ref={multiFileInputRef}
+        onChange={(e) => {
+          if (e.target.files) processFilesWithProgress(e.target.files);
+          e.target.value = '';
+        }}
+        multiple
+        className="hidden"
+      />
+      <input
+        type="file"
+        ref={folderInputRef}
+        // @ts-ignore
+        webkitdirectory="true"
+        directory="true"
+        onChange={(e) => {
+          if (e.target.files) processFilesWithProgress(e.target.files);
+          e.target.value = '';
+        }}
+        className="hidden"
+      />
 
-        {/* 顶部工具按钮组 */}
-        <div className="flex items-center gap-1.5 shrink-0">
-          {/* 翻译入口按钮 */}
+      {/* 极简顶栏 */}
+      <header
+        className={`w-full h-14 px-3 sm:px-8 border-b border-[#E8DFC9] bg-[#FAF6EC] flex items-center justify-between shrink-0 ${
+          deviceMode === 'mobile' ? 'pl-11 sm:pl-8' : ''
+        }`}
+      >
+        <div className="flex items-center gap-2 sm:gap-3">
+          {deviceMode !== 'mobile' && (
+            <button
+              type="button"
+              onClick={onBack}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-[#4D4236] bg-[#EFE7DA] hover:bg-[#E5DCCF] border border-[#DDD0BE] transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4 stroke-[2.2]" />
+              <span>返回工具箱</span>
+            </button>
+          )}
+          <h1 className="text-base sm:text-lg font-bold font-classical text-[#231E18] flex items-center gap-1.5 truncate">
+            <BookOpen className="w-5 h-5 text-[#8C2E22] shrink-0" />
+            <span className="truncate">英语资料中心</span>
+          </h1>
+        </div>
+
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* 秒级中英双向翻译器按钮 */}
           <button
             type="button"
-            onClick={() => setShowTranslatorModal(true)}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-[#8C2E22] bg-[#FAF3F2] hover:bg-[#F5E6E4] border border-[#EED7D4] transition-colors cursor-pointer shadow-2xs whitespace-nowrap shrink-0"
-            title="打开翻译"
+            onClick={() => {
+              unlockAudioContext();
+              setShowTranslatorModal(true);
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-[#FAF1F0] hover:bg-[#F5E4E2] text-[#8C2E22] border border-[#ECCDC7] transition-all cursor-pointer shadow-2xs"
+            title="开启秒级中英双向翻译器"
           >
-            <Languages className="w-3.5 h-3.5" />
+            <Languages className="w-4 h-4 text-[#8C2E22]" />
             <span>翻译</span>
           </button>
 
-          {resources.length > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                if (window.confirm('确认清空所有已建立的本地文件索引吗？（不影响电脑原文件）')) {
-                  setResources([]);
-                  memoryIndexRef.current.clear();
-                  clearLastDirectoryHandle();
-                  localStorage.removeItem(STORAGE_KEY);
-                }
-              }}
-              className="text-xs text-[#9E8B79] hover:text-red-700 px-1.5 py-1 transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span>清空</span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => multiFileInputRef.current?.click()}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-[#55473A] bg-[#EFE7DA] hover:bg-[#E2D8C7] border border-[#DDD0BE] transition-colors cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <Upload className="w-3.5 h-3.5" />
-            <span>导入文件</span>
-          </button>
-
+          {/* 关联本地多媒体文件夹 */}
           <button
             type="button"
             onClick={handleConnectDirectory}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-white bg-[#8C2E22] hover:bg-[#732319] transition-colors cursor-pointer shadow-xs whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white hover:bg-[#F2ECE0] text-[#55473A] border border-[#D5C7B2] transition-colors cursor-pointer shadow-2xs"
+            title="选择保存有课文配套音频或视频的本地文件夹"
           >
-            <HardDrive className="w-3.5 h-3.5" />
-            <span>关联文件夹</span>
+            <HardDrive className="w-4 h-4 text-[#8C2E22]" />
+            <span className="hidden sm:inline">关联文件夹</span>
           </button>
-
-          {/* 隐藏原生输入框 */}
-          <input
-            ref={multiFileInputRef}
-            type="file"
-            multiple
-            accept="video/*,audio/*,.txt,.pdf,.doc,.docx"
-            onChange={(e) => {
-              if (e.target.files) processFilesWithProgress(e.target.files);
-              e.target.value = '';
-            }}
-            className="hidden"
-          />
-          <input
-            ref={folderInputRef}
-            type="file"
-            // @ts-ignore
-            webkitdirectory="true"
-            directory="true"
-            multiple
-            onChange={(e) => {
-              if (e.target.files) processFilesWithProgress(e.target.files);
-              e.target.value = '';
-            }}
-            className="hidden"
-          />
         </div>
       </header>
 
-      {/* 批量导入进度视觉反馈组件（提升操作透明度） */}
-      {importProgress.isOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 font-sans animate-fade-in">
-          <div className="w-full max-w-md bg-white rounded-2xl p-6 shadow-2xl border border-[#DFD3BF] space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div
-                  className={`p-2 rounded-xl ${
-                    importProgress.isCompleted
-                      ? 'bg-emerald-100 text-emerald-700'
-                      : 'bg-[#8C2E22]/10 text-[#8C2E22]'
-                  }`}
-                >
-                  {importProgress.isCompleted ? (
-                    <Check className="w-5 h-5" />
-                  ) : (
-                    <Sparkles className="w-5 h-5 animate-spin" />
-                  )}
-                </div>
-                <div>
-                  <h3 className="text-sm sm:text-base font-bold text-[#231E18]">
-                    {importProgress.isCompleted ? '批量导入完成' : '正在建立本地内存索引'}
-                  </h3>
-                  <p className="text-xs text-[#7B6E5F]">{importProgress.statusText}</p>
-                </div>
-              </div>
-              <span className="text-sm font-mono font-bold text-[#8C2E22]">
-                {importProgress.percent}%
-              </span>
-            </div>
-
-            {/* 进度条 */}
-            <div className="w-full h-2.5 bg-[#EFE7DA] rounded-full overflow-hidden">
-              <div
-                className="h-full bg-gradient-to-r from-[#8C2E22] to-[#B84232] transition-all duration-150 rounded-full"
-                style={{ width: `${importProgress.percent}%` }}
-              />
-            </div>
-
-            {/* 数量统计明细 */}
-            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#F0E8DC] text-center">
-              <div className="bg-[#FAF6EC] py-2 rounded-xl">
-                <div className="text-[11px] text-[#7C6D5D]">已载入总数</div>
-                <div className="text-sm font-bold text-[#231E18]">
-                  {importProgress.current} / {importProgress.total}
-                </div>
-              </div>
-              <div className="bg-[#FAF6EC] py-2 rounded-xl">
-                <div className="text-[11px] text-[#7C6D5D]">单词视频</div>
-                <div className="text-sm font-bold text-[#8C2E22]">{importProgress.wordCount}</div>
-              </div>
-              <div className="bg-[#FAF6EC] py-2 rounded-xl">
-                <div className="text-[11px] text-[#7C6D5D]">课文/学评</div>
-                <div className="text-sm font-bold text-[#55473A]">
-                  {importProgress.textCount + importProgress.sunshineCount}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 主体学习区 */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 flex flex-col font-sans">
-        {/* 分类选项卡：单词、课文精读、听力训练、口语表达、文化聚焦、跨学科拓展、阳光学评（自适应无右侧遮挡截断） */}
-        <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#EFE7DA] border border-[#DFD3C0] rounded-2xl mb-4 w-full">
-          {CHAPTER_METAS.map((item) => {
-            const isSelected =
-              activeTab === item.type ||
-              (activeTab === 'word' && item.type === 'words') ||
-              (activeTab === 'text' && item.type === 'reading');
-            return (
-              <button
-                key={item.type}
-                type="button"
-                onClick={() => {
-                  setActiveTab(item.type);
-                  stopAutoWordSequence();
-                  stopTextSequence();
-                }}
-                className={`flex items-center gap-1.5 py-2 px-3 sm:px-3.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                  isSelected
-                    ? 'bg-white text-[#8C2E22] shadow-xs ring-1 ring-[#8C2E22]/15'
-                    : 'text-[#5C5043] hover:text-[#231E18] hover:bg-white/40'
-                }`}
-              >
-                <span>{item.icon}</span>
-                <span>{item.title}</span>
-                <span className={`text-[10px] font-normal hidden lg:inline-block ${isSelected ? 'text-[#8C2E22]/70' : 'text-[#8C7B6B]'}`}>
-                  {item.enTitle}
-                </span>
-              </button>
-            );
-          })}
+      {/* 主工作区 */}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col">
+        {/* 顶部七大板块导航 */}
+        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-2 mb-4 scrollbar-none">
+          <button
+            type="button"
+            onClick={() => {
+              stopAutoWordSequence();
+              stopTextSequence();
+              setActiveTab('words');
+            }}
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold shrink-0 transition-all cursor-pointer ${
+              activeTab === 'words' || activeTab === 'word'
+                ? 'bg-[#8C2E22] text-white shadow-sm'
+                : 'bg-white hover:bg-[#F5EFE6] text-[#55473A] border border-[#DDD0BE]'
+            }`}
+          >
+            <Volume2 className="w-4 h-4" />
+            <span>单元词汇</span>
+          </button>
 
           <button
             type="button"
             onClick={() => {
-              setActiveTab('sunshine');
               stopAutoWordSequence();
               stopTextSequence();
+              setActiveTab('reading');
             }}
-            className={`flex items-center gap-1.5 py-2 px-3 sm:px-3.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-              activeTab === 'sunshine'
-                ? 'bg-white text-[#8C2E22] shadow-xs ring-1 ring-[#8C2E22]/15'
-                : 'text-[#5C5043] hover:text-[#231E18] hover:bg-white/40'
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold shrink-0 transition-all cursor-pointer ${
+              activeTab === 'reading' || activeTab === 'text'
+                ? 'bg-[#8C2E22] text-white shadow-sm'
+                : 'bg-white hover:bg-[#F5EFE6] text-[#55473A] border border-[#DDD0BE]'
             }`}
           >
-            <span>☀️</span>
+            <BookOpen className="w-4 h-4" />
+            <span>课文精读</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              stopAutoWordSequence();
+              stopTextSequence();
+              setActiveTab('listening');
+            }}
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold shrink-0 transition-all cursor-pointer ${
+              activeTab === 'listening'
+                ? 'bg-[#8C2E22] text-white shadow-sm'
+                : 'bg-white hover:bg-[#F5EFE6] text-[#55473A] border border-[#DDD0BE]'
+            }`}
+          >
+            <Headphones className="w-4 h-4" />
+            <span>听力训练</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              stopAutoWordSequence();
+              stopTextSequence();
+              setActiveTab('speaking');
+            }}
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold shrink-0 transition-all cursor-pointer ${
+              activeTab === 'speaking'
+                ? 'bg-[#8C2E22] text-white shadow-sm'
+                : 'bg-white hover:bg-[#F5EFE6] text-[#55473A] border border-[#DDD0BE]'
+            }`}
+          >
+            <Mic className="w-4 h-4" />
+            <span>口语表达</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              stopAutoWordSequence();
+              stopTextSequence();
+              setActiveTab('focusing');
+            }}
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold shrink-0 transition-all cursor-pointer ${
+              activeTab === 'focusing'
+                ? 'bg-[#8C2E22] text-white shadow-sm'
+                : 'bg-white hover:bg-[#F5EFE6] text-[#55473A] border border-[#DDD0BE]'
+            }`}
+          >
+            <Globe className="w-4 h-4" />
+            <span>文化聚焦</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              stopAutoWordSequence();
+              stopTextSequence();
+              setActiveTab('cross');
+            }}
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold shrink-0 transition-all cursor-pointer ${
+              activeTab === 'cross'
+                ? 'bg-[#8C2E22] text-white shadow-sm'
+                : 'bg-white hover:bg-[#F5EFE6] text-[#55473A] border border-[#DDD0BE]'
+            }`}
+          >
+            <Landmark className="w-4 h-4" />
+            <span>跨学科拓展</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              stopAutoWordSequence();
+              stopTextSequence();
+              setActiveTab('sunshine');
+            }}
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold shrink-0 transition-all cursor-pointer ${
+              activeTab === 'sunshine'
+                ? 'bg-[#8C2E22] text-white shadow-sm'
+                : 'bg-white hover:bg-[#F5EFE6] text-[#55473A] border border-[#DDD0BE]'
+            }`}
+          >
+            <Sparkles className="w-4 h-4" />
             <span>阳光学评</span>
           </button>
         </div>
 
-        {/* 单元选择横栏：点击单元直接弹出该单元第一个单词超大卡片 */}
+        {/* 单元选择横栏 */}
         <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-3 scrollbar-none">
           {UNIT_INFOS.map((u) => {
             const isSelected = selectedUnit === u.unit;
@@ -1124,11 +1044,12 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
               value={readSpeed}
               onChange={(e) => setReadSpeed(parseFloat(e.target.value))}
               className="px-3 py-1.5 rounded-xl text-xs bg-white border border-[#DCD0BE] text-[#44382B] cursor-pointer font-bold shadow-2xs"
-              title="朗读语速（0.75x慢速清晰逐词无连音 / 1.0x标准默认 / 1.1x快速）"
+              title="朗读语速（0.75x较缓逐词 / 1.0x标准加快 / 1.1x快速 / 1.25x极速）"
             >
-              <option value={0.75}>0.75x 慢速（清晰逐词·无连音）</option>
-              <option value={1.0}>1.0x 标准（默认）</option>
+              <option value={1.0}>1.0x 标准（已加速）</option>
+              <option value={0.75}>0.75x 稍缓（逐词清晰）</option>
               <option value={1.1}>1.1x 快速</option>
+              <option value={1.25}>1.25x 极速</option>
             </select>
           </div>
         </div>
@@ -1166,6 +1087,7 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
                 <button
                   type="button"
                   onClick={() => {
+                    unlockAudioContext();
                     if (isPlayingAutoWords) {
                       stopAutoWordSequence();
                     } else {
@@ -1194,7 +1116,10 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
 
                 <button
                   type="button"
-                  onClick={handleSpeakCurrentCard}
+                  onClick={() => {
+                    unlockAudioContext();
+                    handleSpeakCurrentCard();
+                  }}
                   className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer shrink-0 ${
                     isSpeakingCurrent || repeatPhase !== 'idle'
                       ? 'bg-[#8C2E22]/10 border-[#8C2E22] text-[#8C2E22]'
@@ -1206,16 +1131,17 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
                   <span>当前</span>
                 </button>
 
-                {/* 语速下拉选框：直接简洁展示 0.75x / 1.0x / 1.1x */}
+                {/* 语速下拉选框：1.0x 为视频原声教辅标准语速（支持连读播放中随时调节，下一词自动生效） */}
                 <select
                   value={readSpeed}
-                  onChange={(e) => setReadSpeed(parseFloat(e.target.value))}
+                  onChange={(e) => handleSpeedChange(parseFloat(e.target.value))}
                   className="px-2 py-2 rounded-xl text-xs bg-[#FAF6EC] border border-[#DDD0BE] text-[#44382B] cursor-pointer font-bold shrink-0"
-                  title="朗读语速（英式标准音）"
+                  title="朗读语速（支持连读中途调节，当前词播完后在下一词生效）"
                 >
-                  <option value={0.75}>0.75x</option>
-                  <option value={1.0}>1.0x</option>
-                  <option value={1.1}>1.1x</option>
+                  <option value={1.0}>1.0x 标准</option>
+                  <option value={0.75}>0.75x 稍缓</option>
+                  <option value={1.1}>1.1x 快速</option>
+                  <option value={1.25}>1.25x 极速</option>
                 </select>
               </div>
 
@@ -1254,36 +1180,28 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => handlePlayMedia(item)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white border border-[#DDD0BE] hover:border-[#8C2E22] text-xs font-bold text-[#231E18] transition-colors cursor-pointer shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#DDD0BE] text-xs font-bold hover:border-[#8C2E22] transition-colors cursor-pointer shadow-2xs"
                   >
-                    <Play className="w-3 h-3 fill-current text-[#8C2E22]" />
-                    <span>{item.title}</span>
+                    <Video className="w-3.5 h-3.5 text-[#8C2E22]" />
+                    <span className="truncate max-w-[140px]">{item.title}</span>
                   </button>
                 ))}
               </div>
             )}
 
-            {/* ====== 学堂清雅·大屏居中单词卡片 ====== */}
-            <div className="w-full max-w-2xl mx-auto bg-[#FDFBF7] border-2 border-[#DFD5C6] rounded-3xl p-8 sm:p-12 shadow-sm ring-1 ring-[#D8CBBA]/40 relative overflow-hidden transition-all animate-fade-in flex flex-col items-center justify-center text-center">
-              
-              {/* 顶部标识行：单元、序号与短语/单词归类标识与英音标志 */}
-              <div className="flex items-center justify-center gap-2 mb-6 flex-wrap">
-                <span className="text-xs font-bold text-[#8C2E22] tracking-widest px-3 py-1 rounded-full bg-[#8C2E22]/5 border border-[#8C2E22]/15">
-                  UNIT {selectedUnit} · 第 {String(currentWordIndex + 1).padStart(2, '0')} / {currentUnitWords.length} 词
-                </span>
-
-                {/* 短语/单词归类标识显示到这一行 */}
+            {/* 核心超大卡片主体 */}
+            <div className="w-full max-w-2xl mx-auto bg-white border-2 border-[#D8CABE] rounded-3xl p-6 sm:p-10 shadow-lg flex flex-col items-center justify-center text-center relative overflow-hidden transition-all duration-300">
+              {/* 卡片顶部类别标签与序号 */}
+              <div className="flex items-center justify-between w-full mb-4">
                 {isCurrentPhrase ? (
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-900 bg-amber-100 border border-amber-300 px-3 py-1 rounded-full shadow-2xs">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-600" />
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-indigo-800 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-full">
                     <span>【短语】</span>
-                    <span className="text-[10px] opacity-80">多词短语 · 停顿 3.5s</span>
+                    <span className="text-[10px] opacity-80">短语 · 停顿 3.5s</span>
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#55473A] bg-[#EFE9DD] border border-[#DDD0BE] px-3 py-1 rounded-full">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#7C6652]" />
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
                     <span>【单词】</span>
-                    <span className="text-[10px] opacity-80">单词 · 停顿 3.0s</span>
+                    <span className="text-[10px] opacity-80">单词 · 停顿 2.7s</span>
                   </span>
                 )}
 
@@ -1308,20 +1226,23 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
                 {/* 朗读扬声器按钮 */}
                 <button
                   type="button"
-                  onClick={handleSpeakCurrentCard}
+                  onClick={() => {
+                    unlockAudioContext();
+                    handleSpeakCurrentCard();
+                  }}
                   className={`p-2.5 sm:p-3 rounded-full transition-all cursor-pointer ${
                     isSpeakingCurrent || repeatPhase !== 'idle'
                       ? 'bg-[#8C2E22] text-white shadow-md scale-105 ring-2 ring-[#8C2E22]/30'
                       : 'bg-[#F2ECE1] hover:bg-[#E8DFD0] text-[#8C2E22] border border-[#DDD1C0]'
                   }`}
-                  title="朗读当前词（两遍英式英文，单词停顿3秒，短语停顿3.5秒）"
+                  title="朗读当前词（两遍英式英文，单词停顿2.7秒，短语停顿3.5秒）"
                 >
                   <Volume2 className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2]" />
                 </button>
               </div>
 
-              {/* ====== 英文和中文的中间添加英语的黑色字体的音标 ====== */}
-              {activeWordItem.phonetic && (
+              {/* 英文和中文的中间添加英语的黑色字体的音标（短语不显示音标） */}
+              {!isCurrentPhrase && activeWordItem.phonetic && (
                 <div className="my-2.5 select-text">
                   <span className="text-xl sm:text-2xl font-mono font-bold text-black tracking-widest px-3.5 py-1 rounded-lg bg-black/5 border border-black/10">
                     {activeWordItem.phonetic}
@@ -1349,33 +1270,33 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
                 </p>
               </div>
 
-              {/* 朗读与停顿状态反馈（单词停顿3秒，短语停顿3.5秒） */}
+              {/* 朗读与停顿状态反馈（单词停顿2.7秒，短语停顿3.5秒） */}
               <div className="h-7 flex items-center justify-center mb-1 font-sans">
                 {repeatPhase === 'round1' && (
                   <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold text-[#8C2E22] bg-[#8C2E22]/10 animate-pulse">
                     <Volume2 className="w-3.5 h-3.5" />
-                    正在朗读英文 (第 1 遍)
+                    正在朗读英文 (第 1 遍 · 男声)
                   </span>
                 )}
                 {repeatPhase === 'pause1' && (
                   <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold text-[#7C6652] bg-[#EFE8DC]">
-                    {isCurrentPhrase ? '停顿中（短语停止 3.5 秒）' : '停顿中（单词停止 3 秒）'}
+                    {isCurrentPhrase ? '停顿中（短语停顿 3.5 秒）' : '停顿中（单词停顿 2.7 秒）'}
                   </span>
                 )}
                 {repeatPhase === 'round2' && (
                   <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold text-[#8C2E22] bg-[#8C2E22]/10 animate-pulse">
                     <Volume2 className="w-3.5 h-3.5" />
-                    重复朗读英文 (第 2 遍)
+                    重复朗读英文 (第 2 遍 · 女声)
                   </span>
                 )}
                 {repeatPhase === 'pause2' && (
                   <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold text-[#7C6652] bg-[#EFE8DC]">
-                    {isCurrentPhrase ? '停顿中（短语停止 3.5 秒）' : '停顿中（单词停止 3 秒）'}
+                    {isCurrentPhrase ? '停顿中（短语停顿 3.5 秒）' : '停顿中（单词停顿 2.7 秒）'}
                   </span>
                 )}
               </div>
 
-              {/* 底部翻页控制（极简、协调、对称） */}
+              {/* 底部翻页控制 */}
               <div className="flex items-center justify-center gap-4 sm:gap-6 pt-6 mt-4 border-t border-[#EDE5D8] w-full max-w-md font-sans">
                 <button
                   type="button"
@@ -1397,18 +1318,17 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
               </div>
             </div>
 
-            {/* 单元所有单词的横向索引标签条：点击直接弹出对应的单词卡片 */}
+            {/* 单元所有单词的横向索引标签条 */}
             <div className="w-full max-w-2xl mx-auto bg-white/90 border border-[#E3D7C5] rounded-2xl p-4 shadow-2xs">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold text-[#55473A]">
                   Unit {selectedUnit} 词汇全览（点击可直接切换超大卡片）：
                 </span>
-                <span className="text-xs text-[#8C7A68]">
-                  共 {currentUnitWords.length} 个单词/短语
+                <span className="text-[11px] text-[#8C7A68]">
+                  共 {currentUnitWords.length} 词
                 </span>
               </div>
-
-              <div className="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto pr-1">
+              <div className="flex flex-wrap gap-1.5 max-h-[140px] overflow-y-auto pr-1">
                 {currentUnitWords.map((item, idx) => {
                   const isActive = idx === currentWordIndex;
                   return (
@@ -1449,7 +1369,7 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
                   </span>
                   <span className="text-[11px] font-medium text-amber-900 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-md flex items-center gap-1">
                     <FileAudio className="w-3 h-3 text-amber-700" />
-                    <span>官方标准文本 · 支持0.75x慢速无连音逐词朗读</span>
+                    <span>官方标准文本 · 标准语速逐词朗读</span>
                   </span>
                 </div>
                 <h3
@@ -1464,18 +1384,20 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
                 {/* 语速选择器 */}
                 <select
                   value={readSpeed}
-                  onChange={(e) => setReadSpeed(parseFloat(e.target.value))}
+                  onChange={(e) => handleSpeedChange(parseFloat(e.target.value))}
                   className="px-2.5 py-2 rounded-xl text-xs bg-[#FAF6EC] border border-[#DDD0BE] text-[#44382B] cursor-pointer font-bold"
-                  title="朗读语速（0.75x慢速清晰逐词 / 1.0x标准 / 1.1x快速）"
+                  title="朗读语速（播放中可随时调节，下一段生效）"
                 >
-                  <option value={0.75}>0.75x 慢速（清晰逐词·无连音）</option>
-                  <option value={1.0}>1.0x 标准（默认）</option>
+                  <option value={1.0}>1.0x 标准</option>
+                  <option value={0.75}>0.75x 稍缓</option>
                   <option value={1.1}>1.1x 快速</option>
+                  <option value={1.25}>1.25x 极速</option>
                 </select>
 
                 <button
                   type="button"
                   onClick={() => {
+                    unlockAudioContext();
                     if (isPlayingTextAudio) {
                       stopTextSequence();
                     } else {
@@ -1495,82 +1417,58 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
                     </>
                   ) : (
                     <>
-                      <Volume2 className="w-4 h-4" />
-                      <span>播放课文英文朗读 (清晰逐词)</span>
+                      <Play className="w-4 h-4 fill-current" />
+                      <span>播放全文朗读</span>
                     </>
                   )}
                 </button>
               </div>
             </div>
 
-            {/* 本地配套音频文件（如有） */}
-            {currentUnitMediaFiles.length > 0 && (
-              <div className="flex items-center gap-2 overflow-x-auto py-1">
-                <span className="text-xs text-[#7A6B5B] font-bold shrink-0">本地音频:</span>
-                {currentUnitMediaFiles.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => handlePlayMedia(item)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white border border-[#DDD0BE] hover:border-[#8C2E22] text-xs font-bold text-[#231E18] transition-colors cursor-pointer shrink-0"
-                  >
-                    <Play className="w-3 h-3 fill-current text-[#8C2E22]" />
-                    <span>{item.title}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {/* 课文双语文段直接展示列表（严格按照录入课文，每段中英文对照展示） */}
+            {/* 课文主体段落渲染 */}
             <div className="space-y-4">
               {currentChapterData.reading.paragraphs.map((para, idx) => {
                 const isCurrent = currentReadingParagraph === idx;
                 return (
                   <div
                     key={idx}
-                    className={`bg-white rounded-2xl p-5 sm:p-6 border transition-all ${
+                    className={`bg-white border rounded-2xl p-5 sm:p-6 transition-all shadow-2xs ${
                       isCurrent
-                        ? 'border-[#8C2E22] shadow-md bg-[#FFFDFB] ring-2 ring-[#8C2E22]/20'
-                        : 'border-[#E3D7C5]'
+                        ? 'border-[#8C2E22] ring-2 ring-[#8C2E22]/20 shadow-md bg-[#FAF5EE]'
+                        : 'border-[#E3D7C5] hover:border-[#D5C7B2]'
                     }`}
                   >
-                    <div className="flex items-start justify-between gap-3 mb-3">
-                      <span className="text-xs font-mono font-bold text-[#8C2E22] px-2.5 py-0.5 rounded-full bg-[#8C2E22]/10">
-                        Paragraph {(idx + 1).toString().padStart(2, '0')}
+                    <div className="flex items-start justify-between gap-3 mb-2">
+                      <span className="text-xs font-mono font-bold text-[#8C2E22] px-2 py-0.5 rounded bg-[#8C2E22]/10">
+                        § {idx + 1}
                       </span>
                       <button
                         type="button"
                         onClick={() => {
-                          window.speechSynthesis?.cancel();
+                          unlockAudioContext();
+                          stopTextSequence();
                           setCurrentReadingParagraph(idx);
                           speakEnglishOnly(para.en, readSpeed).then(() => {
                             setCurrentReadingParagraph(-1);
                           });
                         }}
-                        className="text-xs text-[#78695A] hover:text-[#8C2E22] flex items-center gap-1 cursor-pointer font-bold"
+                        className="p-1.5 rounded-lg bg-[#FAF5EE] hover:bg-[#EFE5D3] text-[#8C2E22] border border-[#DDD0BE] transition-colors cursor-pointer"
+                        title="单独朗读本段"
                       >
-                        <Volume2 className="w-3.5 h-3.5" />
-                        <span>单段英式朗读</span>
+                        <Volume2 className="w-4 h-4" />
                       </button>
                     </div>
 
                     <p
-                      className={`${getEnFontSizeClass('reading')} text-[#241F1A] font-bold tracking-normal mb-3`}
-                      style={{
-                        fontFamily:
-                          "'Microsoft YaHei', '微软雅黑', 'PingFang SC', -apple-system, sans-serif",
-                      }}
+                      className={`${getEnFontSizeClass('reading')} text-[#1F1B17] font-serif leading-relaxed mb-3 select-text`}
                     >
                       {para.en}
                     </p>
 
                     {para.cn && (
                       <p
-                        className={`${getCnFontSizeClass('text')} text-[#736353] pt-3 border-t border-[#F2ECE0] font-medium`}
-                        style={{
-                          fontFamily:
-                            "'Microsoft YaHei', '微软雅黑', 'PingFang SC', sans-serif",
-                        }}
+                        className={`${getCnFontSizeClass('text')} text-[#705F4F] leading-relaxed pt-2 border-t border-[#F2ECE0] select-text`}
+                        style={{ fontFamily: "'Microsoft YaHei', '微软雅黑', sans-serif" }}
                       >
                         {para.cn}
                       </p>
@@ -1584,165 +1482,145 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
 
         {/* 3. 听力训练分类面板 (Listening) */}
         {activeTab === 'listening' && (
-          <div className="space-y-4">
+          <div className="space-y-5">
             <div className="bg-white border border-[#E3D7C5] rounded-2xl p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   <span className="text-xs font-mono font-bold text-[#8C2E22] px-2.5 py-0.5 rounded-full bg-[#8C2E22]/10">
-                    Unit {selectedUnit} · Listening 听力训练
+                    Unit {selectedUnit} · Listening 听力理解与技能特训
                   </span>
-                  {selectedUnit === 1 ? (
-                    <span className="text-[11px] font-mono text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md flex items-center gap-1">
-                      <Headphones className="w-3 h-3 text-emerald-700" />
-                      <span>配套音频: Unit1 02 Listening2.mp3</span>
-                    </span>
-                  ) : (
-                    <span className="text-[11px] font-sans text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md flex items-center gap-1">
-                      <Headphones className="w-3 h-3 text-amber-700" />
-                      <span>音频待录入（训练材料已就绪）</span>
-                    </span>
-                  )}
                 </div>
-                <h3 className="text-base sm:text-lg font-bold text-[#231E18]">
+                <h3
+                  className="text-base sm:text-lg font-bold text-[#231E18]"
+                  style={{ fontFamily: "'Microsoft YaHei', '微软雅黑', sans-serif" }}
+                >
                   {currentChapterData.listening.title}
                 </h3>
               </div>
-
-              <div className="flex items-center gap-2">
-                {/* 语速选择器 */}
-                <select
-                  value={readSpeed}
-                  onChange={(e) => setReadSpeed(parseFloat(e.target.value))}
-                  className="px-2.5 py-2 rounded-xl text-xs bg-[#FAF6EC] border border-[#DDD0BE] text-[#44382B] cursor-pointer font-bold"
-                  title="朗读语速（0.75x慢速清晰逐词 / 1.0x标准 / 1.1x快速）"
-                >
-                  <option value={0.75}>0.75x 慢速（清晰逐词·无连音）</option>
-                  <option value={1.0}>1.0x 标准（默认）</option>
-                  <option value={1.1}>1.1x 快速</option>
-                </select>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    const fullText = currentChapterData.listening.dialogues
-                      .map((d) => `${d.speaker}: ${d.en}`)
-                      .join('. ');
-                    speakEnglishOnly(fullText, readSpeed);
-                  }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#8C2E22] hover:bg-[#732319] text-white transition-all shadow-xs cursor-pointer"
-                >
-                  <Volume2 className="w-4 h-4" />
-                  <span>在线试听对白朗读</span>
-                </button>
-              </div>
             </div>
 
-            {/* 听力情景对白 */}
-            <div className="bg-white border border-[#E3D7C5] rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
-              <h4 className="text-sm font-bold text-[#231E18] flex items-center gap-2 border-b border-[#F2ECE0] pb-2">
-                <Headphones className="w-4 h-4 text-[#8C2E22]" />
-                <span>听力对话录音剧本 (Transcript)</span>
-              </h4>
-
-              <div className="space-y-3">
-                {currentChapterData.listening.dialogues.map((dlg, idx) => (
-                  <div key={idx} className="p-3.5 rounded-xl bg-[#FAF7F0] border border-[#EDE4D5]">
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs font-bold text-[#8C2E22] px-2 py-0.5 rounded bg-[#8C2E22]/10">
-                        {dlg.speaker}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => speakEnglishOnly(dlg.en, readSpeed)}
-                        className="text-xs text-[#7A6B5B] hover:text-[#8C2E22] flex items-center gap-1 cursor-pointer font-bold"
-                      >
-                        <Volume2 className="w-3.5 h-3.5" />
-                        <span>单句试听</span>
-                      </button>
-                    </div>
-                    <p
-                      className={`${getEnFontSizeClass('dialogue')} text-[#241F1A] mb-1 font-bold`}
-                      style={{ fontFamily: "'Microsoft YaHei', '微软雅黑', sans-serif" }}
+            {/* 对话音频演练与题目 */}
+            <div className="space-y-4">
+              {currentChapterData.listening.conversations.map((conv, cIdx) => (
+                <div
+                  key={conv.id || cIdx}
+                  className="bg-white border border-[#E3D7C5] rounded-2xl p-5 sm:p-6 shadow-2xs space-y-4"
+                >
+                  <div className="flex items-center justify-between border-b border-[#F0E6D6] pb-2">
+                    <span className="font-bold text-sm text-[#8C2E22]">
+                      对话录音场景 {cIdx + 1}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        unlockAudioContext();
+                        stopTextSequence();
+                        speakEnglishOnly(conv.audioScript, readSpeed);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAF5EE] hover:bg-[#EFE5D3] text-[#8C2E22] border border-[#DDD0BE] text-xs font-bold transition-colors cursor-pointer"
                     >
-                      {dlg.en}
-                    </p>
-                    <p className={`${getCnFontSizeClass('text')} text-[#736353] font-sans pt-1 border-t border-[#F0E6D6]`}>
-                      {dlg.cn}
-                    </p>
+                      <Volume2 className="w-3.5 h-3.5" />
+                      <span>播放对话录音</span>
+                    </button>
                   </div>
-                ))}
-              </div>
-            </div>
 
-            {/* 听力理解练习题 */}
-            {currentChapterData.listening.questions.length > 0 && (
-              <div className="bg-white border border-[#E3D7C5] rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
-                <h4 className="text-sm font-bold text-[#231E18] flex items-center gap-2 border-b border-[#F2ECE0] pb-2">
-                  <HelpCircle className="w-4 h-4 text-[#8C2E22]" />
-                  <span>听力理解小测验 (Comprehension Check)</span>
-                </h4>
+                  {/* 题目 */}
+                  <div className="space-y-3">
+                    {conv.questions.map((q) => {
+                      const userAns = userAnswers[q.id];
+                      const isRevealed = revealedExplanations[q.id];
+                      const isCorrect = userAns === q.correctAnswer;
 
-                <div className="space-y-4">
-                  {currentChapterData.listening.questions.map((q, qIdx) => {
-                    const qKey = `q-${selectedUnit}-${qIdx}`;
-                    const selectedAns = userAnswers[qKey];
-                    const isExplanationOpen = revealedExplanations[qKey];
-
-                    return (
-                      <div key={qIdx} className="p-4 rounded-xl border border-[#E8DFC9] bg-[#FAF8F3]">
-                        <p
-                          className="text-sm sm:text-base font-bold text-[#231E18] mb-3"
-                          style={{ fontFamily: "'Microsoft YaHei', '微软雅黑', sans-serif" }}
+                      return (
+                        <div
+                          key={q.id}
+                          className="p-4 rounded-xl bg-[#FAF8F3] border border-[#EAE0D0] space-y-3"
                         >
-                          {qIdx + 1}. {q.question}
-                        </p>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3 font-sans">
-                          {q.options.map((opt) => {
-                            const optKey = opt.charAt(0);
-                            const isChosen = selectedAns === optKey;
-                            const isCorrect = optKey === q.answer;
-
-                            let btnStyle = 'bg-white text-[#4A3F33] border-[#DDD0BE] hover:bg-[#F2ECE0]';
-                            if (selectedAns) {
-                              if (isCorrect) {
-                                btnStyle = 'bg-emerald-100 border-emerald-400 text-emerald-900 font-bold';
-                              } else if (isChosen) {
-                                btnStyle = 'bg-red-100 border-red-400 text-red-900 font-bold';
-                              }
-                            }
-
-                            return (
-                              <button
-                                key={opt}
-                                type="button"
-                                onClick={() => {
-                                  setUserAnswers((prev) => ({ ...prev, [qKey]: optKey }));
-                                  setRevealedExplanations((prev) => ({ ...prev, [qKey]: true }));
-                                }}
-                                className={`text-left text-xs sm:text-sm p-2.5 rounded-lg border transition-all cursor-pointer ${btnStyle}`}
-                              >
-                                {opt}
-                              </button>
-                            );
-                          })}
-                        </div>
-
-                        {isExplanationOpen && (
-                          <div className="p-3 rounded-lg bg-[#EFE9DD] border border-[#DDD3C2] text-xs space-y-1 font-sans animate-fade-in">
-                            <div className="font-bold text-[#8C2E22] flex items-center gap-1">
-                              <span>参考正确答案：{q.answer}</span>
-                              {selectedAns === q.answer ? ' (回答正确！)' : ' (继续加油！)'}
-                            </div>
-                            <p className="text-[#55473A] leading-relaxed">{q.explanation}</p>
+                          <div className="font-bold text-sm text-[#231E18] leading-relaxed">
+                            {q.question}
                           </div>
-                        )}
-                      </div>
-                    );
-                  })}
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            {q.options.map((opt, oIdx) => {
+                              const optKey = ['A', 'B', 'C', 'D'][oIdx];
+                              const isSelected = userAns === optKey;
+
+                              return (
+                                <button
+                                  key={optKey}
+                                  type="button"
+                                  onClick={() =>
+                                    setUserAnswers((prev) => ({ ...prev, [q.id]: optKey }))
+                                  }
+                                  className={`p-2.5 rounded-xl text-xs sm:text-sm text-left font-medium transition-all border cursor-pointer flex items-center justify-between ${
+                                    isSelected
+                                      ? optKey === q.correctAnswer
+                                        ? 'bg-emerald-50 border-emerald-500 text-emerald-900 font-bold'
+                                        : 'bg-rose-50 border-rose-500 text-rose-900 font-bold'
+                                      : 'bg-white hover:bg-[#F2ECE0] border-[#DDD0BE] text-[#3D3328]'
+                                  }`}
+                                >
+                                  <span>{opt}</span>
+                                  {isSelected && (
+                                    <span>
+                                      {optKey === q.correctAnswer ? (
+                                        <Check className="w-4 h-4 text-emerald-600" />
+                                      ) : (
+                                        <span className="text-rose-600 font-bold">✕</span>
+                                      )}
+                                    </span>
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          {/* 答案与解析切换 */}
+                          <div className="pt-2 flex items-center justify-between text-xs">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setRevealedExplanations((prev) => ({
+                                  ...prev,
+                                  [q.id]: !prev[q.id],
+                                }))
+                              }
+                              className="text-[#8C2E22] hover:underline font-bold flex items-center gap-1 cursor-pointer"
+                            >
+                              <HelpCircle className="w-3.5 h-3.5" />
+                              <span>{isRevealed ? '收起解析' : '查看答案与听力原文解析'}</span>
+                            </button>
+                            {userAns && (
+                              <span
+                                className={`font-bold ${
+                                  isCorrect ? 'text-emerald-700' : 'text-rose-700'
+                                }`}
+                              >
+                                {isCorrect ? '回答正确！' : `正确答案为 ${q.correctAnswer}`}
+                              </span>
+                            )}
+                          </div>
+
+                          {isRevealed && (
+                            <div className="p-3 rounded-lg bg-white border border-[#E3D7C5] text-xs space-y-1.5 text-[#55473A] animate-fade-in">
+                              <div className="font-bold text-[#8C2E22]">
+                                【听力原文文本】: {conv.audioScript}
+                              </div>
+                              <div>
+                                <span className="font-bold text-neutral-800">
+                                  【考点解构】:
+                                </span>{' '}
+                                {q.explanation}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            )}
+              ))}
+            </div>
           </div>
         )}
 
@@ -1753,40 +1631,22 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   <span className="text-xs font-mono font-bold text-[#8C2E22] px-2.5 py-0.5 rounded-full bg-[#8C2E22]/10">
-                    Unit {selectedUnit} · Speaking 口语交际
+                    Unit {selectedUnit} · Speaking 口语对话与实际情景
                   </span>
-                  {selectedUnit === 1 ? (
-                    <span className="text-[11px] font-mono text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md flex items-center gap-1">
-                      <Mic className="w-3 h-3 text-emerald-700" />
-                      <span>配套音频: Unit1 03 Speaking3.mp3</span>
-                    </span>
-                  ) : (
-                    <span className="text-[11px] font-sans text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md flex items-center gap-1">
-                      <Mic className="w-3 h-3 text-amber-700" />
-                      <span>支持全篇连读与单句试听 · 发音已就绪</span>
-                    </span>
-                  )}
                 </div>
-                <h3 className="text-base sm:text-lg font-bold text-[#231E18]">
+                <h3
+                  className="text-base sm:text-lg font-bold text-[#231E18]"
+                  style={{ fontFamily: "'Microsoft YaHei', '微软雅黑', sans-serif" }}
+                >
                   {currentChapterData.speaking.title}
                 </h3>
               </div>
 
               <div className="flex items-center gap-2">
-                <select
-                  value={readSpeed}
-                  onChange={(e) => setReadSpeed(parseFloat(e.target.value))}
-                  className="px-2.5 py-2 rounded-xl text-xs bg-[#FAF6EC] border border-[#DDD0BE] text-[#44382B] cursor-pointer font-bold"
-                  title="朗读语速（0.75x慢速清晰逐词 / 1.0x标准 / 1.1x快速）"
-                >
-                  <option value={0.75}>0.75x 慢速（清晰逐词·无连音）</option>
-                  <option value={1.0}>1.0x 标准（默认）</option>
-                  <option value={1.1}>1.1x 快速</option>
-                </select>
-
                 <button
                   type="button"
                   onClick={() => {
+                    unlockAudioContext();
                     if (isPlayingSpeakingAudio) {
                       stopTextSequence();
                     } else {
@@ -1802,358 +1662,259 @@ export const EnglishResourcesViewer: React.FC<EnglishResourcesViewerProps> = ({
                   {isPlayingSpeakingAudio ? (
                     <>
                       <Pause className="w-4 h-4 fill-current" />
-                      <span>暂停口语朗读</span>
+                      <span>暂停演练</span>
                     </>
                   ) : (
                     <>
-                      <Volume2 className="w-4 h-4" />
-                      <span>播放口语全篇情景演练</span>
+                      <Play className="w-4 h-4 fill-current" />
+                      <span>顺序朗读全部对白</span>
                     </>
                   )}
                 </button>
               </div>
             </div>
 
-            {/* 情景对话演练 */}
-            {currentChapterData.speaking.situations.map((sit, sIdx) => (
-              <div key={sIdx} className="bg-white border border-[#E3D7C5] rounded-2xl p-5 sm:p-6 shadow-xs space-y-3">
-                <div className="flex items-center justify-between border-b border-[#F2ECE0] pb-2">
-                  <h4 className="text-sm font-bold text-[#8C2E22] flex items-center gap-2">
-                    <Mic className="w-4 h-4" />
-                    <span>情景演练：{sit.topic}</span>
-                  </h4>
-                </div>
-
-                <div className="space-y-3">
-                  {sit.dialogue.map((d, dIdx) => {
-                    const isCurrent = currentSpeakingDialogueIndex === (sIdx * 100 + dIdx);
-                    return (
-                      <div
-                        key={dIdx}
-                        className={`p-3.5 rounded-xl border transition-all flex flex-col gap-1 ${
-                          isCurrent
-                            ? 'bg-[#FFFDFB] border-[#8C2E22] shadow-md ring-2 ring-[#8C2E22]/20'
-                            : 'bg-[#FAF7F0] border-[#ECE2D2]'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-[#8C2E22] px-2 py-0.5 rounded bg-[#8C2E22]/10">
-                            {d.speaker}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              window.speechSynthesis?.cancel();
-                              speakEnglishOnly(`${d.speaker}: ${d.en}`, readSpeed);
-                            }}
-                            className="text-xs text-[#7A6B5B] hover:text-[#8C2E22] flex items-center gap-1 cursor-pointer font-bold"
-                          >
-                            <Volume2 className="w-3.5 h-3.5" />
-                            <span>示范发音</span>
-                          </button>
-                        </div>
-                        <p
-                          className={`${getEnFontSizeClass('dialogue')} text-[#241F1A] font-bold`}
-                          style={{ fontFamily: "'Microsoft YaHei', '微软雅黑', sans-serif" }}
-                        >
-                          {d.en}
-                        </p>
-                        <p className={`${getCnFontSizeClass('text')} text-[#736353] font-sans pt-1 border-t border-[#F0E6D6]`}>{d.cn}</p>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-
-            {/* 常用高频地道表达 */}
-            <div className="bg-white border border-[#E3D7C5] rounded-2xl p-5 sm:p-6 shadow-xs space-y-3">
-              <h4 className="text-sm font-bold text-[#231E18] flex items-center gap-2 border-b border-[#F2ECE0] pb-2">
-                <span>高频口语表达句型 (Useful Expressions)</span>
-              </h4>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 font-sans">
-                {currentChapterData.speaking.usefulExpressions.map((exp, idx) => (
-                  <div
-                    key={idx}
-                    onClick={() => speakEnglishOnly(exp.en, readSpeed)}
-                    className="p-3 rounded-xl bg-[#FAF7F0] border border-[#E5DAC8] hover:border-[#8C2E22] transition-colors cursor-pointer group"
-                  >
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs font-mono font-bold text-[#8C2E22]">Expression {(idx + 1).toString().padStart(2, '0')}</span>
-                      <Volume2 className="w-3.5 h-3.5 text-[#8C2E22] opacity-0 group-hover:opacity-100 transition-opacity" />
-                    </div>
-                    <p
-                      className={`${getEnFontSizeClass('dialogue')} font-bold text-[#241F1A] mb-0.5`}
-                      style={{ fontFamily: "'Microsoft YaHei', '微软雅黑', sans-serif" }}
-                    >
-                      {exp.en}
-                    </p>
-                    <p className={`${getCnFontSizeClass('text')} text-[#736353]`}>{exp.cn}</p>
+            {/* 对话卡片 */}
+            <div className="space-y-4">
+              {currentChapterData.speaking.situations.map((sit, sIdx) => (
+                <div
+                  key={sIdx}
+                  className="bg-white border border-[#E3D7C5] rounded-2xl p-5 sm:p-6 shadow-2xs space-y-4"
+                >
+                  <div className="border-b border-[#F0E6D6] pb-2">
+                    <span className="font-bold text-sm text-[#8C2E22]">
+                      情景主题 {sIdx + 1}: {sit.topic}
+                    </span>
                   </div>
-                ))}
-              </div>
+
+                  <div className="space-y-3">
+                    {sit.dialogue.map((d, dIdx) => {
+                      const isCurrent = currentSpeakingDialogueIndex === sIdx * 100 + dIdx;
+                      return (
+                        <div
+                          key={dIdx}
+                          className={`p-3.5 rounded-xl border transition-all ${
+                            isCurrent
+                              ? 'bg-[#FAF5EE] border-[#8C2E22] ring-2 ring-[#8C2E22]/20 shadow-xs'
+                              : 'bg-[#FAF8F3] border-[#E8DFC9]'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="font-bold text-xs text-[#8C2E22] font-mono">
+                              {d.speaker}:
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                unlockAudioContext();
+                                stopTextSequence();
+                                speakEnglishOnly(`${d.speaker}: ${d.en}`, readSpeed);
+                              }}
+                              className="p-1 rounded bg-white hover:bg-[#EFE5D3] text-[#8C2E22] border border-[#DDD0BE] cursor-pointer"
+                              title="单独朗读本句"
+                            >
+                              <Volume2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                          <p
+                            className={`${getEnFontSizeClass('dialogue')} text-[#1E1B18] font-serif`}
+                          >
+                            {d.en}
+                          </p>
+                          {d.cn && (
+                            <p
+                              className={`${getCnFontSizeClass('text')} text-[#705F4F] mt-1 pt-1 border-t border-[#EAE0D0]`}
+                            >
+                              {d.cn}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}
 
-        {/* 5. 文化聚焦分类面板 (Focusing on culture) */}
+        {/* 5. 文化聚焦分类面板 (Focusing) */}
         {activeTab === 'focusing' && (
           <div className="space-y-4">
             <div className="bg-white border border-[#E3D7C5] rounded-2xl p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   <span className="text-xs font-mono font-bold text-[#8C2E22] px-2.5 py-0.5 rounded-full bg-[#8C2E22]/10">
-                    Unit {selectedUnit} · Focusing on culture 文化聚焦
+                    Unit {selectedUnit} · Culture Focus 文化聚焦
                   </span>
-                  {selectedUnit === 1 ? (
-                    <span className="text-[11px] font-mono text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md flex items-center gap-1">
-                      <Landmark className="w-3 h-3 text-emerald-700" />
-                      <span>配套音频: Unit1 04 Focusing on culture4.mp3</span>
-                    </span>
-                  ) : (
-                    <span className="text-[11px] font-sans text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md flex items-center gap-1">
-                      <Landmark className="w-3 h-3 text-amber-700" />
-                      <span>音频待录入（文献已就绪）</span>
-                    </span>
-                  )}
                 </div>
-                <h3 className="text-base sm:text-lg font-bold text-[#231E18]">
+                <h3
+                  className="text-base sm:text-lg font-bold text-[#231E18]"
+                  style={{ fontFamily: "'Microsoft YaHei', '微软雅黑', sans-serif" }}
+                >
                   {currentChapterData.focusing.title}
                 </h3>
               </div>
 
-              <div className="flex items-center gap-2">
-                <select
-                  value={readSpeed}
-                  onChange={(e) => setReadSpeed(parseFloat(e.target.value))}
-                  className="px-2.5 py-2 rounded-xl text-xs bg-[#FAF6EC] border border-[#DDD0BE] text-[#44382B] cursor-pointer font-bold"
-                  title="朗读语速（0.75x慢速清晰逐词 / 1.0x标准 / 1.1x快速）"
-                >
-                  <option value={0.75}>0.75x 慢速（清晰逐词·无连音）</option>
-                  <option value={1.0}>1.0x 标准（默认）</option>
-                  <option value={1.1}>1.1x 快速</option>
-                </select>
-
-                <button
-                  type="button"
-                  onClick={() => startChapterTextSequence(currentChapterData.focusing.paragraphs)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#8C2E22] hover:bg-[#732319] text-white transition-all shadow-xs cursor-pointer"
-                >
-                  <Volume2 className="w-4 h-4" />
-                  <span>朗读文化专题全文</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  unlockAudioContext();
+                  if (isPlayingTextAudio) {
+                    stopTextSequence();
+                  } else {
+                    startChapterTextSequence(currentChapterData.focusing.paragraphs);
+                  }
+                }}
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-xs cursor-pointer ${
+                  isPlayingTextAudio
+                    ? 'bg-amber-600 hover:bg-amber-700 text-white animate-pulse'
+                    : 'bg-[#8C2E22] hover:bg-[#732319] text-white'
+                }`}
+              >
+                {isPlayingTextAudio ? (
+                  <>
+                    <Pause className="w-4 h-4 fill-current" />
+                    <span>暂停朗读</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="w-4 h-4 fill-current" />
+                    <span>朗读文化聚焦文段</span>
+                  </>
+                )}
+              </button>
             </div>
 
-            {/* 双语篇章 */}
             <div className="space-y-4">
               {currentChapterData.focusing.paragraphs.map((para, idx) => (
-                <div key={idx} className="bg-white rounded-2xl p-5 sm:p-6 border border-[#E3D7C5]">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-mono font-bold text-[#8C2E22] px-2.5 py-0.5 rounded-full bg-[#8C2E22]/10">
-                      Section {(idx + 1).toString().padStart(2, '0')}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => speakEnglishOnly(para.en, readSpeed)}
-                      className="text-xs text-[#78695A] hover:text-[#8C2E22] flex items-center gap-1 cursor-pointer font-bold"
-                    >
-                      <Volume2 className="w-3.5 h-3.5" />
-                      <span>单段朗读</span>
-                    </button>
-                  </div>
+                <div
+                  key={idx}
+                  className="bg-white border border-[#E3D7C5] rounded-2xl p-5 sm:p-6 shadow-2xs space-y-2"
+                >
                   <p
-                    className={`${getEnFontSizeClass('reading')} text-[#241F1A] mb-3 font-bold`}
-                    style={{ fontFamily: "'Microsoft YaHei', '微软雅黑', sans-serif" }}
+                    className={`${getEnFontSizeClass('reading')} text-[#1F1B17] font-serif leading-relaxed select-text`}
                   >
                     {para.en}
                   </p>
-                  <p className={`${getCnFontSizeClass('text')} text-[#736353] pt-3 border-t border-[#F2ECE0] font-sans`}>
-                    {para.cn}
-                  </p>
+                  {para.cn && (
+                    <p
+                      className={`${getCnFontSizeClass('text')} text-[#705F4F] leading-relaxed pt-2 border-t border-[#F2ECE0] select-text`}
+                    >
+                      {para.cn}
+                    </p>
+                  )}
                 </div>
               ))}
             </div>
-
-            {/* 文化深度启示 */}
-            {currentChapterData.focusing.culturalInsight && (
-              <div className="bg-[#FDFBF7] border-2 border-[#DFD4C2] rounded-2xl p-5 sm:p-6 shadow-xs font-sans">
-                <div className="flex items-center gap-2 mb-2 text-sm font-bold text-[#8C2E22]">
-                  <Landmark className="w-4 h-4" />
-                  <span>文化纵深与时代启示 (Cultural Insight)</span>
-                </div>
-                <p className={`${getCnFontSizeClass('text')} text-[#4E4134]`}>
-                  {currentChapterData.focusing.culturalInsight}
-                </p>
-              </div>
-            )}
           </div>
         )}
 
-        {/* 6. 跨学科拓展分类面板 (Cross-curricular connection) */}
+        {/* 6. 跨学科拓展分类面板 (Cross) */}
         {activeTab === 'cross' && (
           <div className="space-y-4">
             <div className="bg-white border border-[#E3D7C5] rounded-2xl p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="flex items-center gap-2 mb-1 flex-wrap">
+                <div className="flex items-center gap-2 mb-1">
                   <span className="text-xs font-mono font-bold text-[#8C2E22] px-2.5 py-0.5 rounded-full bg-[#8C2E22]/10">
-                    Unit {selectedUnit} · Cross-curricular 跨学科
+                    Unit {selectedUnit} · Cross-Curricular 跨学科拓展
                   </span>
-                  <span className="text-xs font-bold text-amber-900 bg-amber-100 border border-amber-300 px-2.5 py-0.5 rounded-full">
-                    {currentChapterData.cross.subject}
-                  </span>
-                  {selectedUnit === 1 ? (
-                    <span className="text-[11px] font-mono text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md flex items-center gap-1">
-                      <Globe className="w-3 h-3 text-emerald-700" />
-                      <span>配套音频: Unit1 05 Cross-curricular connection5.mp3</span>
-                    </span>
-                  ) : (
-                    <span className="text-[11px] font-sans text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md flex items-center gap-1">
-                      <Globe className="w-3 h-3 text-amber-700" />
-                      <span>音频待录入（文献已就绪）</span>
-                    </span>
-                  )}
                 </div>
-                <h3 className="text-base sm:text-lg font-bold text-[#231E18]">
+                <h3
+                  className="text-base sm:text-lg font-bold text-[#231E18]"
+                  style={{ fontFamily: "'Microsoft YaHei', '微软雅黑', sans-serif" }}
+                >
                   {currentChapterData.cross.title}
                 </h3>
               </div>
 
-              <div className="flex items-center gap-2">
-                <select
-                  value={readSpeed}
-                  onChange={(e) => setReadSpeed(parseFloat(e.target.value))}
-                  className="px-2.5 py-2 rounded-xl text-xs bg-[#FAF6EC] border border-[#DDD0BE] text-[#44382B] cursor-pointer font-bold"
-                  title="朗读语速（0.75x慢速清晰逐词 / 1.0x标准 / 1.1x快速）"
-                >
-                  <option value={0.75}>0.75x 慢速（清晰逐词·无连音）</option>
-                  <option value={1.0}>1.0x 标准（默认）</option>
-                  <option value={1.1}>1.1x 快速</option>
-                </select>
-
-                <button
-                  type="button"
-                  onClick={() => startChapterTextSequence(currentChapterData.cross.paragraphs)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#8C2E22] hover:bg-[#732319] text-white transition-all shadow-xs cursor-pointer"
-                >
-                  <Volume2 className="w-4 h-4" />
-                  <span>朗读跨学科全文</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  unlockAudioContext();
+                  if (isPlayingTextAudio) {
+                    stopTextSequence();
+                  } else {
+                    startChapterTextSequence(currentChapterData.cross.paragraphs);
+                  }
+                }}
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-xs cursor-pointer ${
+                  isPlayingTextAudio
+                    ? 'bg-amber-600 hover:bg-amber-700 text-white animate-pulse'
+                    : 'bg-[#8C2E22] hover:bg-[#732319] text-white'
+                }`}
+              >
+                {isPlayingTextAudio ? (
+                  <>
+                    <Pause className="w-4 h-4 fill-current" />
+                    <span>暂停朗读</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="w-4 h-4 fill-current" />
+                    <span>朗读跨学科文段</span>
+                  </>
+                )}
+              </button>
             </div>
 
-            {/* 双语篇章 */}
             <div className="space-y-4">
               {currentChapterData.cross.paragraphs.map((para, idx) => (
-                <div key={idx} className="bg-white rounded-2xl p-5 sm:p-6 border border-[#E3D7C5]">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-mono font-bold text-[#8C2E22] px-2.5 py-0.5 rounded-full bg-[#8C2E22]/10">
-                      Paragraph {(idx + 1).toString().padStart(2, '0')}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => speakEnglishOnly(para.en, readSpeed)}
-                      className="text-xs text-[#78695A] hover:text-[#8C2E22] flex items-center gap-1 cursor-pointer font-bold"
-                    >
-                      <Volume2 className="w-3.5 h-3.5" />
-                      <span>单段朗读</span>
-                    </button>
-                  </div>
+                <div
+                  key={idx}
+                  className="bg-white border border-[#E3D7C5] rounded-2xl p-5 sm:p-6 shadow-2xs space-y-2"
+                >
                   <p
-                    className={`${getEnFontSizeClass('reading')} text-[#241F1A] mb-3 font-bold`}
-                    style={{ fontFamily: "'Microsoft YaHei', '微软雅黑', sans-serif" }}
+                    className={`${getEnFontSizeClass('reading')} text-[#1F1B17] font-serif leading-relaxed select-text`}
                   >
                     {para.en}
                   </p>
-                  <p className={`${getCnFontSizeClass('text')} text-[#736353] pt-3 border-t border-[#F2ECE0] font-sans`}>
-                    {para.cn}
-                  </p>
+                  {para.cn && (
+                    <p
+                      className={`${getCnFontSizeClass('text')} text-[#705F4F] leading-relaxed pt-2 border-t border-[#F2ECE0] select-text`}
+                    >
+                      {para.cn}
+                    </p>
+                  )}
                 </div>
               ))}
             </div>
-
-            {/* 跨学科知识链接 */}
-            {currentChapterData.cross.knowledgeLink && (
-              <div className="bg-[#F8F5EE] border-2 border-[#DFD3BE] rounded-2xl p-5 sm:p-6 shadow-xs font-sans">
-                <div className="flex items-center gap-2 mb-2 text-sm font-bold text-[#8C2E22]">
-                  <Globe className="w-4 h-4" />
-                  <span>学科原理与知识串联 (Knowledge Link)</span>
-                </div>
-                <p className={`${getCnFontSizeClass('text')} text-[#4E4134]`}>
-                  {currentChapterData.cross.knowledgeLink}
-                </p>
-              </div>
-            )}
           </div>
         )}
 
-        {/* 7. 阳光学评分类面板 (Sunshine) */}
+        {/* 7. 阳光学评配套多媒体 */}
         {activeTab === 'sunshine' && (
-          <div className="space-y-4">
-            <div className="bg-white border border-[#E3D7C5] rounded-2xl p-4 sm:p-5 shadow-xs flex items-center justify-between">
-              <div>
-                <h3 className="text-base font-bold text-[#231E18]">
-                  Unit {selectedUnit} 阳光学评配套资料
-                </h3>
-                <p className="text-xs text-[#7A6B5B] mt-0.5">
-                  单元习题讲解、听力原文与训练音频
-                </p>
-              </div>
-            </div>
-
-            {currentUnitMediaFiles.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                {currentUnitMediaFiles.map((item) => (
-                  <div
-                    key={item.id}
-                    className="bg-white border border-[#E3D8C6] rounded-xl p-4 flex flex-col justify-between hover:border-[#8C2E22] transition-colors"
-                  >
-                    <div>
-                      <span className="px-2 py-0.5 rounded bg-[#8C2E22]/10 text-[#8C2E22] text-xs font-bold font-mono">
-                        Unit {item.unitNumber}
-                      </span>
-                      <h4 className="font-bold text-[#231E18] text-sm sm:text-base mt-2 mb-1">
-                        {item.title}
-                      </h4>
-                    </div>
-
-                    <div className="pt-3 border-t border-[#F0E8DC] flex items-center justify-between">
-                      <button
-                        type="button"
-                        onClick={() => handlePlayMedia(item)}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#8C2E22] hover:bg-[#732319] text-white text-xs font-bold transition-colors cursor-pointer"
-                      >
-                        <Play className="w-3.5 h-3.5 fill-current" />
-                        <span>播放音频</span>
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="py-12 bg-white border border-dashed border-[#D5C7B2] rounded-2xl flex flex-col items-center justify-center text-center p-4">
-                <BookOpen className="w-10 h-10 text-[#8C2E22] mb-2" />
-                <h4 className="text-sm font-bold text-[#231E18] mb-1">
-                  当前单元暂无阳光学评音频
-                </h4>
-                <p className="text-xs text-[#7A6B5B] max-w-sm mb-3">
-                  点击顶栏「批量选本地文件」或「关联桌面文件夹」，导入包含“阳光/学评”字样的音频文件即可在此播放。
-                </p>
-              </div>
-            )}
+          <div className="bg-white border border-[#E3D7C5] rounded-2xl p-6 shadow-xs space-y-4 text-center">
+            <Sparkles className="w-10 h-10 text-[#8C2E22] mx-auto" />
+            <h3 className="text-lg font-bold text-[#1E1B18]">
+              Unit {selectedUnit} 阳光学评配套音视频
+            </h3>
+            <p className="text-xs sm:text-sm text-[#7A6D5E] max-w-md mx-auto">
+              点击上方【关联文件夹】即可将您本地保存在电脑或手机中的《阳光学评》听力 MP3、课后强化巩固真题视频自动无感导入并在本页面即点即播。
+            </p>
           </div>
         )}
       </main>
 
-      {/* 秒级中英双向翻译器独立全屏/浮层交互 */}
+      {/* 底部版权 */}
+      <footer className="flex-none bg-[#FAF7F0] border-t border-[#E5DACB] py-2 px-6 flex flex-col items-center justify-center">
+        <div className="text-[11px] text-[#7A6E5E] font-serif tracking-wider">
+          Mr.Zheng制作
+        </div>
+      </footer>
+
+      {/* 翻译弹层 */}
       {showTranslatorModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 animate-fade-in">
-          <div className="w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-[#FAF7F0] rounded-3xl shadow-2xl border border-[#DFD3BF] relative">
-            <InstantTranslator onBack={() => setShowTranslatorModal(false)} />
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 animate-in fade-in duration-200">
+          <div className="bg-white rounded-3xl w-full max-w-4xl h-[90vh] max-h-[820px] shadow-2xl border border-[#D5C7B2] overflow-hidden flex flex-col">
+            <div className="flex-1 overflow-y-auto">
+              <InstantTranslator onBack={() => setShowTranslatorModal(false)} />
+            </div>
           </div>
         </div>
       )}
     </div>
   );
 };
+
+export default EnglishResourcesViewer;

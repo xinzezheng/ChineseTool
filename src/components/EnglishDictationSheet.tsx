@@ -696,13 +696,32 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
 
         {/* 快速编辑列表栏头 */}
         <div className="pt-2 border-t border-[#EFE8DD] flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <h2 className="text-base sm:text-lg font-bold text-[#1E1A16]">
+          <div className="flex items-center gap-3 flex-wrap">
+            <h2 className="text-lg sm:text-xl font-bold text-[#1E1A16]">
               快速编辑列表
             </h2>
-            <span className="text-xs text-[#7A6E5E] font-medium bg-[#F5F2EB] px-2.5 py-1 rounded-md">
-              已输入 {items.filter((i) => i.word.trim() || i.meaning.trim()).length} / {items.length} 条
-            </span>
+
+            {/* 每一页添加为按钮放在快速编辑列表这一行直接跳转（最多每页40词） */}
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {Array.from({ length: totalPages }).map((_, pIdx) => {
+                const pageNum = pIdx + 1;
+                const isCurrent = currentPage === pageNum;
+                return (
+                  <button
+                    key={pageNum}
+                    type="button"
+                    onClick={() => setCurrentPage(pageNum)}
+                    className={`px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                      isCurrent
+                        ? 'bg-black text-white shadow-xs'
+                        : 'bg-[#FAF5EE] text-[#554738] hover:bg-[#EFE5D5] border border-[#DDD0BC]'
+                    }`}
+                  >
+                    第 {pageNum} 页
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* 按钮组 */}
@@ -710,7 +729,7 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
             <button
               type="button"
               onClick={() => setShowBatchModal(true)}
-              className="px-3.5 py-2 rounded-xl bg-[#F0F5FA] hover:bg-[#E2EDF7] border border-[#C5D8EA] text-xs sm:text-sm font-bold text-[#1C4573] transition-all cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[#F0F5FA] hover:bg-[#E2EDF7] border border-[#C5D8EA] text-xs sm:text-sm font-bold text-[#1C4573] transition-all cursor-pointer"
             >
               批量粘贴/导入单词
             </button>
@@ -725,7 +744,7 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
             <button
               type="button"
               onClick={handleClearAll}
-              className="px-3 py-2 rounded-xl text-neutral-500 hover:text-rose-600 hover:bg-rose-50 border border-transparent transition-all text-xs font-medium cursor-pointer"
+              className="px-3 py-2 rounded-xl text-neutral-500 hover:text-rose-600 hover:bg-rose-50 border border-transparent transition-all text-xs font-bold cursor-pointer"
               title="清空全部"
             >
               清空
@@ -735,16 +754,16 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
 
         {/* 核心大表格录入区域 */}
         <div className="border-2 border-[#D8CEBE] rounded-2xl overflow-hidden bg-white shadow-2xs font-['Microsoft_YaHei','微软雅黑',sans-serif]">
-          <div className="overflow-x-auto max-h-[520px] overflow-y-auto">
+          <div className="overflow-x-auto max-h-[540px] overflow-y-auto">
             <table className="w-full text-left border-collapse">
-              <thead className="bg-[#FAF7F0] sticky top-0 z-10 border-b border-[#D8CEBE] text-[#3E3429] text-xs sm:text-sm font-bold">
+              <thead className="bg-[#FAF7F0] sticky top-0 z-10 border-b border-[#D8CEBE] text-[#3E3429] text-sm sm:text-base font-bold">
                 <tr>
-                  <th className="py-3 px-3.5 w-16 text-center">序号</th>
-                  <th className="py-3 px-4 min-w-[240px]">英文单词 / 短语</th>
+                  <th className="py-3 px-3.5 w-16 text-center font-bold">序号</th>
+                  <th className="py-3 px-4 min-w-[240px] font-bold">英文单词 / 短语</th>
                   {/* 词性表头：紧邻放置纯开关（无文字） */}
-                  <th className={`py-3 px-3 ${includePos ? 'w-32' : 'w-24'} text-center`}>
+                  <th className={`py-3 px-3 ${includePos ? 'w-32' : 'w-24'} text-center font-bold`}>
                     <div className="inline-flex items-center justify-center gap-1.5">
-                      <span>词性</span>
+                      <span className="font-bold">词性</span>
                       <button
                         type="button"
                         role="switch"
@@ -764,15 +783,15 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
                       </button>
                     </div>
                   </th>
-                  <th className="py-3 px-4 min-w-[240px]">中文释义</th>
-                  <th className="py-3 px-3 w-16 text-center">操作</th>
+                  <th className="py-3 px-4 min-w-[240px] font-bold">中文释义</th>
+                  <th className="py-3 px-3 w-16 text-center font-bold">操作</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EFE8DD]">
                 {items.map((item, idx) => (
                   <tr key={item.id || idx} className="hover:bg-[#FCFAF6] transition-colors">
                     {/* 序号 */}
-                    <td className="py-2.5 px-3.5 text-center font-bold text-sm text-[#736353]">
+                    <td className="py-2.5 px-3.5 text-center font-bold text-base text-[#433527]">
                       {idx + 1}
                     </td>
 
@@ -783,7 +802,7 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
                         value={item.word}
                         onChange={(e) => handleUpdateWordField(idx, e.target.value)}
                         placeholder=""
-                        className="w-full px-3.5 py-2 rounded-xl border border-[#DDD0BC] focus:outline-none focus:border-black font-semibold text-base sm:text-lg text-black bg-[#FFFEFC] focus:bg-white transition-all shadow-2xs font-['Microsoft_YaHei','微软雅黑',sans-serif]"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD0BC] focus:outline-none focus:border-black font-bold text-base sm:text-lg text-black bg-[#FFFEFC] focus:bg-white transition-all shadow-2xs font-['Microsoft_YaHei','微软雅黑',sans-serif]"
                       />
                     </td>
 
@@ -795,10 +814,10 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
                           value={item.pos}
                           onChange={(e) => handleUpdateItem(idx, 'pos', e.target.value)}
                           placeholder=""
-                          className="w-full px-2 py-2 rounded-xl border border-[#DDD0BC] focus:outline-none focus:border-black text-xs sm:text-sm text-center text-black bg-[#FFFEFC] focus:bg-white transition-all font-['Microsoft_YaHei','微软雅黑',sans-serif]"
+                          className="w-full px-2 py-2 rounded-xl border border-[#DDD0BC] focus:outline-none focus:border-black text-sm sm:text-base font-bold text-center text-black bg-[#FFFEFC] focus:bg-white transition-all font-['Microsoft_YaHei','微软雅黑',sans-serif]"
                         />
                       ) : (
-                        <span className="text-neutral-300 text-xs">—</span>
+                        <span className="text-neutral-300 font-bold text-sm">—</span>
                       )}
                     </td>
 
@@ -809,7 +828,7 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
                         value={item.meaning}
                         onChange={(e) => handleUpdateItem(idx, 'meaning', e.target.value)}
                         placeholder=""
-                        className="w-full px-3.5 py-2 rounded-xl border border-[#DDD0BC] focus:outline-none focus:border-black text-sm sm:text-base text-black bg-[#FFFEFC] focus:bg-white transition-all shadow-2xs font-['Microsoft_YaHei','微软雅黑',sans-serif]"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD0BC] focus:outline-none focus:border-black font-bold text-base sm:text-lg text-black bg-[#FFFEFC] focus:bg-white transition-all shadow-2xs font-['Microsoft_YaHei','微软雅黑',sans-serif]"
                       />
                     </td>
 

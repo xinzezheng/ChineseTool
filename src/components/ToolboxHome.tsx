@@ -8,6 +8,9 @@ import {
   Languages,
   FolderArchive,
   FileSpreadsheet,
+  Map,
+  Landmark,
+  Layers,
   Smartphone,
   Monitor,
 } from 'lucide-react';
@@ -15,11 +18,14 @@ import {
 export type ToolType =
   | 'wenyan'
   | 'timeline'
-  | 'decibel'
+  | 'history-territory'
+  | 'history-system'
+  | 'history-context'
   | 'quadratic'
   | 'english'
   | 'english-resources'
-  | 'dictation-sheet';
+  | 'dictation-sheet'
+  | 'decibel';
 
 export type SubjectCategory = 'all' | 'chinese' | 'history' | 'math' | 'english' | 'other';
 
@@ -61,7 +67,7 @@ const ALL_TOOLS: ToolDefinition[] = [
     },
   },
 
-  // 历史
+  // 历史：历史时间轴
   {
     id: 'timeline',
     title: '历史时间轴',
@@ -74,6 +80,54 @@ const ALL_TOOLS: ToolDefinition[] = [
       border: 'border-[#E8DFC9]',
       text: 'text-[#8A5A2B]',
       hoverBorder: 'hover:border-[#8A5A2B]',
+    },
+  },
+
+  // 历史：历史版图（从时间轴独立出来作为新工具）
+  {
+    id: 'history-territory',
+    title: '历史版图',
+    subject: 'history',
+    subjectName: '历史',
+    actionText: '查看版图',
+    icon: Map,
+    accentColor: {
+      bg: 'bg-[#FDF2ED]',
+      border: 'border-[#ECCDC7]',
+      text: 'text-[#8C2E22]',
+      hoverBorder: 'hover:border-[#8C2E22]',
+    },
+  },
+
+  // 历史：历史制度（从时间轴独立出来作为新工具）
+  {
+    id: 'history-system',
+    title: '历史制度',
+    subject: 'history',
+    subjectName: '历史',
+    actionText: '研析制度',
+    icon: Landmark,
+    accentColor: {
+      bg: 'bg-[#EFF5FC]',
+      border: 'border-[#BFDBFE]',
+      text: 'text-[#2B4C7E]',
+      hoverBorder: 'hover:border-[#2B4C7E]',
+    },
+  },
+
+  // 历史：历史脉络（新工具）
+  {
+    id: 'history-context',
+    title: '历史脉络',
+    subject: 'history',
+    subjectName: '历史',
+    actionText: '梳理脉络',
+    icon: Layers,
+    accentColor: {
+      bg: 'bg-[#FCF8EE]',
+      border: 'border-[#E5D7B7]',
+      text: 'text-[#B45309]',
+      hoverBorder: 'hover:border-[#B45309]',
     },
   },
 
@@ -125,12 +179,12 @@ const ALL_TOOLS: ToolDefinition[] = [
     },
   },
 
-  // 英语：默写表（白底黑字黑框图片生成）
+  // 其他工具：默写表（点进去再次分为英语默写表和语文默写表）
   {
     id: 'dictation-sheet',
     title: '默写表',
-    subject: 'english',
-    subjectName: '英语',
+    subject: 'other',
+    subjectName: '其他工具',
     actionText: '制作默写表',
     icon: FileSpreadsheet,
     accentColor: {
@@ -163,122 +217,125 @@ export const ToolboxHome: React.FC<ToolboxHomeProps> = ({
   deviceMode = 'desktop',
   onSelectDeviceMode,
 }) => {
-  const [selectedSubject, setSelectedSubject] = useState<SubjectCategory>('all');
+  const [activeCategory, setActiveCategory] = useState<SubjectCategory>('all');
 
-  const subjectTabs: { id: SubjectCategory; label: string; count: number }[] = [
-    { id: 'all', label: '全部科目', count: ALL_TOOLS.length },
-    { id: 'chinese', label: '语文', count: ALL_TOOLS.filter((t) => t.subject === 'chinese').length },
-    { id: 'history', label: '历史', count: ALL_TOOLS.filter((t) => t.subject === 'history').length },
-    { id: 'math', label: '数学', count: ALL_TOOLS.filter((t) => t.subject === 'math').length },
-    { id: 'english', label: '英语', count: ALL_TOOLS.filter((t) => t.subject === 'english').length },
-    { id: 'other', label: '其他工具', count: ALL_TOOLS.filter((t) => t.subject === 'other').length },
+  const categories: { key: SubjectCategory; label: string }[] = [
+    { key: 'all', label: '全部' },
+    { key: 'chinese', label: '语文' },
+    { key: 'history', label: '历史' },
+    { key: 'math', label: '数学' },
+    { key: 'english', label: '英语' },
+    { key: 'other', label: '其他工具' },
   ];
 
-  const filteredTools = selectedSubject === 'all'
-    ? ALL_TOOLS
-    : ALL_TOOLS.filter((t) => t.subject === selectedSubject);
+  const filteredTools = ALL_TOOLS.filter(
+    (tool) => activeCategory === 'all' || tool.subject === activeCategory
+  );
 
   return (
-    <div className="max-w-6xl w-full mx-auto py-8 sm:py-12 px-4 sm:px-6 flex flex-col items-start text-left">
-      {/* 标题区：学习工具箱 + 手机/电脑快捷切换 */}
-      <div className="w-full mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col space-y-6">
+      {/* 顶栏：欢迎标题与学科分类筛选栏 + 设备模式切换按钮 */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#E8DFC9] pb-4">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-bold font-sans text-[#1F1C18] tracking-tight antialiased">
-            学习工具箱
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#A33526] px-2 py-0.5 rounded-full bg-[#FAF1F0] border border-[#ECCDC7]">
+              古韵学堂 · 学科工具库
+            </span>
+            <span className="text-xs text-[#8C7A68]">
+              初中教学全场景辅助工具
+            </span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[#1E1B18] tracking-tight mt-1">
+            学科工具中心
           </h1>
-          <div className="mt-2.5 w-12 h-1 bg-[#8C2E22] rounded-full" />
         </div>
 
-        {/* 极简手机/电脑版本切换按钮 (红色手机，蓝色电脑) */}
-        <div className="flex items-center gap-2 font-sans shrink-0">
-          <button
-            type="button"
-            onClick={() => onSelectDeviceMode?.('mobile')}
-            className={`px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer border ${
-              deviceMode === 'mobile'
-                ? 'bg-[#8C2E22] text-white border-[#8C2E22] shadow-xs'
-                : 'bg-white text-[#8C2E22] border-[#8C2E22]/40 hover:bg-[#8C2E22]/10'
-            }`}
-          >
-            <Smartphone className="w-4 h-4 stroke-[2]" />
-            <span>手机版</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onSelectDeviceMode?.('desktop')}
-            className={`px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer border ${
-              deviceMode === 'desktop'
-                ? 'bg-[#2B4C7E] text-white border-[#2B4C7E] shadow-xs'
-                : 'bg-white text-[#2B4C7E] border-[#2B4C7E]/40 hover:bg-[#2B4C7E]/10'
-            }`}
-          >
-            <Monitor className="w-4 h-4 stroke-[2]" />
-            <span>电脑版</span>
-          </button>
-        </div>
-      </div>
-
-      {/* 科目分类快速筛选标签 */}
-      <div className="w-full mb-8 flex flex-wrap items-center gap-2 font-sans border-b border-[#E8DFC9] pb-4">
-        {subjectTabs.map((tab) => {
-          const isActive = selectedSubject === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setSelectedSubject(tab.id)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                isActive
-                  ? 'bg-[#8C2E22] text-white shadow-xs'
-                  : 'bg-[#F2ECE0] text-[#5A4F42] hover:bg-[#E8DFC9] hover:text-[#231E18]'
-              }`}
-            >
-              <span>{tab.label}</span>
-              <span
-                className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                  isActive ? 'bg-white/20 text-white' : 'bg-[#E2D6C3] text-[#695B4C]'
+        {/* 顶部右侧：设备模式切换按钮 + 分类过滤 */}
+        <div className="flex flex-wrap items-center gap-3">
+          {onSelectDeviceMode && (
+            <div className="flex items-center bg-[#EFE8DC] p-1 rounded-xl border border-[#DDD0BE]">
+              <button
+                type="button"
+                onClick={() => onSelectDeviceMode('desktop')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-sans font-bold transition-all cursor-pointer ${
+                  deviceMode === 'desktop'
+                    ? 'bg-white text-[#8C2E22] shadow-xs'
+                    : 'text-[#6A5A4A] hover:text-black'
                 }`}
+                title="切换为电脑版界面"
               >
-                {tab.count}
-              </span>
-            </button>
-          );
-        })}
+                <Monitor className="w-3.5 h-3.5" />
+                <span>电脑版</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onSelectDeviceMode('mobile')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-sans font-bold transition-all cursor-pointer ${
+                  deviceMode === 'mobile'
+                    ? 'bg-white text-[#8C2E22] shadow-xs'
+                    : 'text-[#6A5A4A] hover:text-black'
+                }`}
+                title="切换为手机版界面"
+              >
+                <Smartphone className="w-3.5 h-3.5" />
+                <span>手机版</span>
+              </button>
+            </div>
+          )}
+
+          {/* 学科分类 Tab */}
+          <div className="flex items-center gap-1 bg-[#EAE0CE] p-1 rounded-xl">
+            {categories.map((cat) => {
+              const isActive = activeCategory === cat.key;
+              return (
+                <button
+                  key={cat.key}
+                  type="button"
+                  onClick={() => setActiveCategory(cat.key)}
+                  className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-serif font-bold transition-all cursor-pointer ${
+                    isActive
+                      ? 'bg-white text-[#8C2E22] shadow-xs'
+                      : 'text-[#695C4C] hover:text-[#1F1B17]'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
 
-      {/* 工具卡片网格 */}
-      <div className="w-full grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+      {/* 工具列表网格卡片 */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {filteredTools.map((tool) => {
           const Icon = tool.icon;
           return (
             <div
               key={tool.id}
-              id={`tool-card-${tool.id}`}
               onClick={() => onSelectTool(tool.id)}
-              className={`group cursor-pointer bg-[#FDFCFA] hover:bg-white border border-[#E3D9CB] ${tool.accentColor.hoverBorder} rounded-xl sm:rounded-2xl p-3.5 sm:p-6 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between text-left min-h-[135px] sm:min-h-[170px]`}
+              className={`group relative bg-white rounded-2xl p-6 border-2 border-[#E2D8C8] ${tool.accentColor.hoverBorder} shadow-xs hover:shadow-xl transition-all duration-300 cursor-pointer flex flex-col justify-between space-y-4`}
             >
-              <div className="space-y-2.5 sm:space-y-4">
+              <div className="flex items-start justify-between">
                 <div
-                  className={`w-9 h-9 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl ${tool.accentColor.bg} border ${tool.accentColor.border} ${tool.accentColor.text} flex items-center justify-center shadow-2xs group-hover:scale-105 transition-transform duration-300`}
+                  className={`w-12 h-12 rounded-xl ${tool.accentColor.bg} ${tool.accentColor.border} border flex items-center justify-center ${tool.accentColor.text} shadow-xs group-hover:scale-105 transition-transform`}
                 >
-                  <Icon className="w-4 h-4 sm:w-6 sm:h-6 stroke-[2]" />
+                  <Icon className="w-6 h-6" />
                 </div>
-
-                <div>
-                  <h2
-                    className={`text-sm sm:text-2xl font-bold font-sans text-[#1F1C18] group-hover:${tool.accentColor.text} transition-colors tracking-tight leading-snug antialiased`}
-                  >
-                    {tool.title}
-                  </h2>
-                </div>
+                <span className="text-xs font-serif font-bold px-2.5 py-1 rounded-full bg-[#FAF5EE] text-[#736353] border border-[#DDD0BC]">
+                  {tool.subjectName}
+                </span>
               </div>
 
-              <div
-                className={`pt-2.5 sm:pt-4 mt-2 sm:mt-4 border-t border-[#F0E8DC] flex items-center justify-between text-xs sm:text-sm font-bold font-sans ${tool.accentColor.text}`}
-              >
+              <div>
+                <h3 className="text-lg font-serif font-bold text-[#1E1B18] tracking-tight group-hover:text-[#A33526] transition-colors">
+                  {tool.title}
+                </h3>
+              </div>
+
+              <div className="pt-2 border-t border-[#F2ECE1] flex items-center justify-between text-xs font-bold text-[#736353] group-hover:text-[#A33526] transition-colors">
                 <span>{tool.actionText}</span>
-                <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 transform group-hover:translate-x-1 transition-transform" />
+                <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
               </div>
             </div>
           );
@@ -287,3 +344,5 @@ export const ToolboxHome: React.FC<ToolboxHomeProps> = ({
     </div>
   );
 };
+
+export default ToolboxHome;
