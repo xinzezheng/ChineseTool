@@ -13,10 +13,12 @@ import {
   Layers,
   Smartphone,
   Monitor,
+  Feather,
 } from 'lucide-react';
 
 export type ToolType =
   | 'wenyan'
+  | 'gushi'
   | 'timeline'
   | 'history-territory'
   | 'history-system'
@@ -64,6 +66,21 @@ const ALL_TOOLS: ToolDefinition[] = [
       border: 'border-[#EED7D4]',
       text: 'text-[#A33526]',
       hoverBorder: 'hover:border-[#A33526]',
+    },
+  },
+
+  {
+    id: 'gushi',
+    title: '古诗研习',
+    subject: 'chinese',
+    subjectName: '语文',
+    actionText: '进入研习',
+    icon: Feather,
+    accentColor: {
+      bg: 'bg-[#FAF5ED]',
+      border: 'border-[#EBDCCF]',
+      text: 'text-[#963826]',
+      hoverBorder: 'hover:border-[#963826]',
     },
   },
 

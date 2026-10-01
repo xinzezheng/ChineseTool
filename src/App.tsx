@@ -16,6 +16,7 @@ import { QuadraticFunctionVisualizer } from './components/QuadraticFunctionVisua
 import { InstantTranslator } from './components/InstantTranslator';
 import { EnglishResourcesViewer } from './components/EnglishResourcesViewer';
 import { DictationCenter } from './components/DictationCenter';
+import { AncientPoetryTool } from './components/AncientPoetryTool';
 import { ToolType } from './components/ToolboxHome';
 import { Smartphone, Monitor, CheckCircle2, RotateCcw, ArrowLeft } from 'lucide-react';
 
@@ -267,7 +268,15 @@ export function App() {
           />
         )}
 
-        {/* 11. 文言文工具 */}
+        {/* 11. 古诗研习工具 */}
+        {currentTool === 'gushi' && (
+          <AncientPoetryTool
+            onBack={() => setCurrentTool('toolbox')}
+            deviceMode={deviceMode}
+          />
+        )}
+
+        {/* 12. 文言文工具 */}
         {currentTool === 'wenyan' && (
           <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 flex-1 flex flex-col">
             {selectedArticle ? (

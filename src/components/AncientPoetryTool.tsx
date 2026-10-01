@@ -1,0 +1,744 @@
+import React, { useState, useMemo } from 'react';
+import { AncientPoem, GradeType, VolumeType } from '../types';
+import { ANCIENT_POEMS } from '../data/ancientPoemsData';
+import {
+  ArrowLeft,
+  Search,
+  BookOpen,
+  LayoutGrid,
+  List as ListIcon,
+  Feather,
+  Type,
+  Copy,
+  Check,
+  BookmarkCheck,
+  Sparkles,
+} from 'lucide-react';
+
+interface AncientPoetryToolProps {
+  onBack: () => void;
+  deviceMode?: 'mobile' | 'desktop';
+}
+
+type PoemDisplayMode = 'parallel' | 'original' | 'translation' | 'keySentences';
+
+export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
+  onBack,
+  deviceMode = 'desktop',
+}) => {
+  // 选中的具体古诗篇目
+  const [selectedPoemId, setSelectedPoemId] = useState<string | null>(null);
+
+  // 筛选与视图状态
+  const [selectedGrade, setSelectedGrade] = useState<GradeType | 'all'>('all');
+  const [selectedVolume, setSelectedVolume] = useState<VolumeType | 'all'>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+
+  // 篇章字号小中大控制：'normal' | 'large' | 'huge'
+  const [fontSize, setFontSize] = useState<'normal' | 'large' | 'huge'>('large');
+
+  // 研读模式：原译对照 | 原文全览 | 译文全览 | 重点句与考点
+  const [displayMode, setDisplayMode] = useState<PoemDisplayMode>('parallel');
+
+  // 注音显隐开关
+  const [showPinyin, setShowPinyin] = useState<boolean>(true);
+
+  // 复制提示
+  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+
+  // 获取当前查看的诗歌
+  const selectedPoem = useMemo(() => {
+    return ANCIENT_POEMS.find((p) => p.id === selectedPoemId) || null;
+  }, [selectedPoemId]);
+
+  // 过滤诗篇列表
+  const filteredPoems = useMemo(() => {
+    return ANCIENT_POEMS.filter((poem) => {
+      if (selectedGrade !== 'all' && poem.grade !== selectedGrade) {
+        return false;
+      }
+      if (selectedVolume !== 'all' && poem.volume !== selectedVolume) {
+        return false;
+      }
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase().trim();
+        const inTitle = poem.title.toLowerCase().includes(q);
+        const inAuthor = poem.author.toLowerCase().includes(q);
+        const inDynasty = poem.dynasty.toLowerCase().includes(q);
+        const inLines = poem.lines.some((l) => l.toLowerCase().includes(q));
+        const inTrans = poem.translations.some((t) => t.toLowerCase().includes(q));
+        return inTitle || inAuthor || inDynasty || inLines || inTrans;
+      }
+      return true;
+    });
+  }, [selectedGrade, selectedVolume, searchQuery]);
+
+  const handleSelectPoem = (poem: AncientPoem) => {
+    setSelectedPoemId(poem.id);
+    setDisplayMode('parallel');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleCopyLine = (original: string, translation: string, index: number) => {
+    const text = `${original}\n译：${translation}`;
+    navigator.clipboard.writeText(text);
+    setCopiedIndex(index);
+    setTimeout(() => {
+      setCopiedIndex(null);
+    }, 2000);
+  };
+
+  const getGradeLabel = (g: GradeType) => {
+    switch (g) {
+      case 'grade7':
+        return '七年级';
+      case 'grade8':
+        return '八年级';
+      case 'grade9':
+        return '九年级';
+      default:
+        return g;
+    }
+  };
+
+  const getVolumeLabel = (v: VolumeType) => {
+    return v === 'vol1' ? '上册' : '下册';
+  };
+
+  // 字体大小类名映射
+  const originalFontClass = {
+    normal: 'text-base sm:text-lg leading-relaxed',
+    large: 'text-lg sm:text-xl md:text-2xl leading-relaxed',
+    huge: 'text-xl sm:text-2xl md:text-3xl leading-relaxed',
+  }[fontSize];
+
+  const translationFontClass = {
+    normal: 'text-xs sm:text-sm leading-relaxed',
+    large: 'text-sm sm:text-base leading-relaxed',
+    huge: 'text-base sm:text-lg leading-relaxed',
+  }[fontSize];
+
+  return (
+    <div className="max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-5 flex-1 flex flex-col font-serif">
+      {/* ========================================================
+          A. 诗篇详情研读界面（点进具体篇目后）
+      ======================================================== */}
+      {selectedPoem ? (
+        <div className="space-y-4 my-1 sm:my-2">
+          {/* 顶栏控制栏：返回、字号切换、注音开关 */}
+          <div className="bg-[#FCFAF6] border border-[#E5DCD0] rounded-xl p-3 sm:p-4 shadow-xs space-y-3">
+            {/* 第一行：左侧返回，右侧字号与注音控制 */}
+            <div className="flex items-center justify-between gap-2.5">
+              <button
+                type="button"
+                onClick={() => setSelectedPoemId(null)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-serif font-bold text-[#4D453B] bg-[#F2EDE2] hover:bg-[#E7DFC5] border border-[#DBD0C0] rounded-lg transition-colors shrink-0 cursor-pointer shadow-2xs"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>返回篇目列表</span>
+              </button>
+
+              <div className="flex items-center gap-2 shrink-0">
+                {/* 篇章字号小中大切换 */}
+                <div className="flex items-center bg-[#F1EBE0] px-1 py-0.5 rounded-lg border border-[#DDD4C5] text-xs shrink-0">
+                  <Type className="w-3 h-3 text-[#7A7165] mx-0.5 sm:mx-1" />
+                  <button
+                    type="button"
+                    onClick={() => setFontSize('normal')}
+                    className={`px-2 py-0.5 rounded cursor-pointer transition-colors ${
+                      fontSize === 'normal'
+                        ? 'bg-white font-bold text-[#963826] shadow-2xs'
+                        : 'text-[#6E6457]'
+                    }`}
+                    title="字号：小"
+                  >
+                    小
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFontSize('large')}
+                    className={`px-2 py-0.5 rounded cursor-pointer transition-colors ${
+                      fontSize === 'large'
+                        ? 'bg-white font-bold text-[#963826] shadow-2xs'
+                        : 'text-[#6E6457]'
+                    }`}
+                    title="字号：中"
+                  >
+                    中
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFontSize('huge')}
+                    className={`px-2 py-0.5 rounded cursor-pointer transition-colors ${
+                      fontSize === 'huge'
+                        ? 'bg-white font-bold text-[#963826] shadow-2xs'
+                        : 'text-[#6E6457]'
+                    }`}
+                    title="字号：大"
+                  >
+                    大
+                  </button>
+                </div>
+
+                {/* 右上角方形注音开关 */}
+                <button
+                  type="button"
+                  onClick={() => setShowPinyin((prev) => !prev)}
+                  className={`w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-white border ${
+                    showPinyin
+                      ? 'border-[#C5221F] ring-2 ring-[#C5221F]/15 shadow-sm'
+                      : 'border-[#DCD1C0] hover:border-[#963826] shadow-2xs'
+                  } flex flex-col items-center justify-center cursor-pointer transition-all shrink-0`}
+                  title={`点击切换生字注音（当前：${showPinyin ? '已开启' : '已关闭'}）`}
+                >
+                  <span
+                    className={`text-[10px] font-sans font-bold leading-none ${
+                      showPinyin ? 'text-[#C5221F]' : 'text-[#8A7E70]'
+                    }`}
+                  >
+                    pīn
+                  </span>
+                  <span
+                    className={`text-[9px] font-serif font-bold leading-tight ${
+                      showPinyin ? 'text-[#C5221F]' : 'text-[#685D50]'
+                    }`}
+                  >
+                    注音
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {/* 第二行：标题、作者、朝代与年级标签 */}
+            <div className="pt-2 border-t border-[#EFE7DA] flex items-baseline gap-2 flex-wrap">
+              <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#231F1B] leading-tight break-words">
+                《{selectedPoem.title}》
+              </h2>
+              <span className="text-xs px-2.5 py-0.5 rounded bg-[#FAF1F0] text-[#963826] border border-[#ECCDC7] font-serif font-bold whitespace-nowrap">
+                [{selectedPoem.dynasty}] {selectedPoem.author}
+              </span>
+              <span className="text-xs text-[#7A7063] font-serif whitespace-nowrap">
+                · {getGradeLabel(selectedPoem.grade)}
+                {getVolumeLabel(selectedPoem.volume)}
+              </span>
+            </div>
+          </div>
+
+          {/* 模式选择切换栏 */}
+          <div className="bg-[#FAF6F0] border border-[#E4DCCE] rounded-xl p-2 sm:p-2.5 flex items-center justify-between gap-2 overflow-x-auto">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                onClick={() => setDisplayMode('parallel')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-serif font-bold cursor-pointer transition-all whitespace-nowrap ${
+                  displayMode === 'parallel'
+                    ? 'bg-[#963826] text-white shadow-xs'
+                    : 'bg-[#EDE4D5] text-[#5A4E40] hover:bg-[#E2D6C3]'
+                }`}
+              >
+                原译对照
+              </button>
+              <button
+                type="button"
+                onClick={() => setDisplayMode('original')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-serif font-bold cursor-pointer transition-all whitespace-nowrap ${
+                  displayMode === 'original'
+                    ? 'bg-[#963826] text-white shadow-xs'
+                    : 'bg-[#EDE4D5] text-[#5A4E40] hover:bg-[#E2D6C3]'
+                }`}
+              >
+                原文全览
+              </button>
+              <button
+                type="button"
+                onClick={() => setDisplayMode('translation')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-serif font-bold cursor-pointer transition-all whitespace-nowrap ${
+                  displayMode === 'translation'
+                    ? 'bg-[#963826] text-white shadow-xs'
+                    : 'bg-[#EDE4D5] text-[#5A4E40] hover:bg-[#E2D6C3]'
+                }`}
+              >
+                译文全览
+              </button>
+              <button
+                type="button"
+                onClick={() => setDisplayMode('keySentences')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-serif font-bold cursor-pointer transition-all whitespace-nowrap flex items-center gap-1 ${
+                  displayMode === 'keySentences'
+                    ? 'bg-[#8A5A2B] text-white shadow-xs'
+                    : 'bg-[#EDE4D5] text-[#5A4E40] hover:bg-[#E2D6C3]'
+                }`}
+              >
+                <BookmarkCheck className="w-3.5 h-3.5" />
+                <span>重点句与考点</span>
+              </button>
+            </div>
+
+            <span className="text-[11px] text-[#8C7A68] hidden sm:inline whitespace-nowrap">
+              共 {selectedPoem.lines.length} 句诗
+            </span>
+          </div>
+
+          {/* 研读主体内容卡片 */}
+          <div className="bg-[#FDFCFA] border border-[#E4DCCE] rounded-xl p-4 sm:p-6 shadow-sm space-y-5">
+            {/* 1. 原译对照模式 */}
+            {displayMode === 'parallel' && (
+              <div className="space-y-3.5">
+                {selectedPoem.lines.map((line, idx) => (
+                  <div
+                    key={idx}
+                    className="p-3.5 sm:p-4 rounded-xl bg-[#FAF6EE] border border-[#E9DECF] hover:border-[#D9CABA] transition-all group/item space-y-1.5"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="space-y-1 flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="w-4 h-4 rounded-full bg-[#E5D7C2] text-[#695B4A] text-[10px] font-sans font-bold flex items-center justify-center shrink-0">
+                            {idx + 1}
+                          </span>
+                          <p
+                            className={`font-serif font-bold text-[#1F1C18] tracking-wide ${originalFontClass}`}
+                          >
+                            {line}
+                          </p>
+                        </div>
+
+                        {selectedPoem.translations[idx] && (
+                          <p
+                            className={`font-sans text-[#594B3C] font-medium pl-6 leading-relaxed ${translationFontClass}`}
+                          >
+                            <span className="text-[#963826] font-bold text-xs mr-1">
+                              [译]
+                            </span>
+                            {selectedPoem.translations[idx]}
+                          </p>
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleCopyLine(
+                            line,
+                            selectedPoem.translations[idx] || '',
+                            idx
+                          )
+                        }
+                        className="p-1.5 text-gray-400 hover:text-[#963826] hover:bg-[#EFE8DC] rounded-md transition-colors opacity-70 group-hover/item:opacity-100 shrink-0 cursor-pointer"
+                        title="复制此句及译文"
+                      >
+                        {copiedIndex === idx ? (
+                          <Check className="w-4 h-4 text-emerald-600" />
+                        ) : (
+                          <Copy className="w-4 h-4" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* 2. 原文全览模式 */}
+            {displayMode === 'original' && (
+              <div className="py-6 sm:py-10 px-4 sm:px-8 text-center max-w-2xl mx-auto space-y-4">
+                <div className="border-b border-[#EADFCF] pb-3 mb-6">
+                  <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#231F1B] mb-1">
+                    《{selectedPoem.title}》
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#7A6E5E] font-serif">
+                    [{selectedPoem.dynasty}] {selectedPoem.author}
+                  </p>
+                </div>
+
+                <div className="space-y-3">
+                  {selectedPoem.lines.map((line, idx) => (
+                    <p
+                      key={idx}
+                      className={`font-serif font-bold text-[#1F1C18] tracking-widest leading-loose ${originalFontClass}`}
+                    >
+                      {line}
+                    </p>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* 3. 译文全览模式 */}
+            {displayMode === 'translation' && (
+              <div className="py-4 sm:py-6 px-3 sm:px-6 max-w-3xl mx-auto space-y-4">
+                <div className="border-b border-[#EADFCF] pb-2 mb-4">
+                  <span className="text-xs px-2.5 py-0.5 rounded bg-[#FAF1F0] text-[#963826] font-bold">
+                    现代译文全篇解析
+                  </span>
+                </div>
+
+                <div className="space-y-3">
+                  {selectedPoem.translations.map((trans, idx) => (
+                    <div
+                      key={idx}
+                      className="p-3 rounded-lg bg-[#FAF5ED] border border-[#E9DFD0] flex items-start gap-2.5"
+                    >
+                      <span className="w-5 h-5 rounded-full bg-[#E4D5C0] text-[#554636] text-xs font-sans font-bold flex items-center justify-center shrink-0 mt-0.5">
+                        {idx + 1}
+                      </span>
+                      <div className="space-y-1">
+                        <p className="text-xs text-[#8C7A68] font-serif">
+                          {selectedPoem.lines[idx]}
+                        </p>
+                        <p
+                          className={`font-sans text-[#2B231C] font-medium leading-relaxed ${translationFontClass}`}
+                        >
+                          {trans}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* 4. 重点句与考点精析（根据用户要求完全预留位置） */}
+            {displayMode === 'keySentences' && (
+              <div className="space-y-4">
+                {/* 头部说明卡片 */}
+                <div className="bg-[#FAF5EB] border-2 border-[#E2D4BD] rounded-xl p-4 shadow-xs">
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <div className="flex items-center gap-2">
+                      <span className="w-6 h-6 rounded bg-[#8A5A2B] text-white flex items-center justify-center text-xs font-serif font-bold">
+                        考
+                      </span>
+                      <h4 className="font-serif font-bold text-base text-[#472D14]">
+                        【重点名句与中考考点精析】
+                      </h4>
+                    </div>
+                    <span className="text-xs px-2 py-0.5 rounded bg-[#EFE4D2] text-[#7A5524] font-bold">
+                      预留专区
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-[#665440] leading-relaxed">
+                    本板块已根据您的要求预留重点句展示、中考考点解析与字词注音区域。稍后待您提供重点句及考点数据后，将直接对应展示于此。
+                  </p>
+                </div>
+
+                {/* 重点句列表（如有数据展示数据，若尚在预留期则展示清晰优雅的槽位占位卡片） */}
+                {selectedPoem.keySentences && selectedPoem.keySentences.length > 0 ? (
+                  <div className="space-y-3">
+                    {selectedPoem.keySentences.map((ks, kIdx) => (
+                      <div
+                        key={ks.id || kIdx}
+                        className="p-4 rounded-xl bg-[#FFFDF9] border border-[#E5DACB] shadow-2xs space-y-2"
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="w-5 h-5 rounded-full bg-[#A33526] text-white text-xs font-bold flex items-center justify-center">
+                            {kIdx + 1}
+                          </span>
+                          <h5 className="font-serif font-bold text-lg text-[#1F1C18]">
+                            {ks.sentence}
+                          </h5>
+                        </div>
+                        {ks.translation && (
+                          <p className="text-sm text-[#6B5E4F] pl-7">
+                            [译] {ks.translation}
+                          </p>
+                        )}
+                        {ks.testPoint && (
+                          <div className="mt-2 pl-7 p-2.5 rounded bg-[#FAF5EB] border-l-3 border-[#8A5A2B] text-xs sm:text-sm text-[#472D14] leading-relaxed">
+                            <span className="font-bold text-[#8A5A2B] mr-1">
+                              【中考考点】
+                            </span>
+                            {ks.testPoint}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="p-6 sm:p-8 rounded-xl bg-[#FAF7F1] border border-dashed border-[#DBD0C0] text-center space-y-3">
+                    <div className="w-10 h-10 mx-auto rounded-full bg-[#EFE9DD] flex items-center justify-center text-[#8C8071]">
+                      <BookmarkCheck className="w-5 h-5 text-[#8A5A2B]" />
+                    </div>
+                    <h5 className="font-serif font-bold text-base text-[#4A433A]">
+                      重点句及考点预留位（待录入）
+                    </h5>
+                    <p className="text-xs text-[#8A7E70] max-w-md mx-auto leading-relaxed">
+                      已在此预留重点句、考点解析和字词注音的位置，您稍后提供重点句后即可无缝填充。
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      ) : (
+        /* ========================================================
+            B. 古诗篇目筛选与卡片列表（跟文言文布局完全一致）
+        ======================================================== */
+        <div className="space-y-4">
+          {/* 顶部标题与返回工具箱栏 */}
+          <div className="flex items-center justify-between gap-3 bg-[#FAF5EB] border border-[#E7DDCD] rounded-xl p-3 sm:p-4">
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={onBack}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-serif font-bold text-[#4D453B] bg-white hover:bg-[#F2ECE1] border border-[#DBD0C0] rounded-lg transition-colors cursor-pointer shadow-2xs"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>返回大厅</span>
+              </button>
+              <div>
+                <h1 className="text-lg sm:text-xl font-serif font-bold text-[#382618] flex items-center gap-2">
+                  <span>古诗研习</span>
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-[#963826]/10 text-[#963826] border border-[#963826]/20 font-bold">
+                    共 {ANCIENT_POEMS.length} 篇
+                  </span>
+                </h1>
+                <p className="text-xs text-[#7A6B5B] font-serif hidden sm:block">
+                  初中统编语文七·八·九年级全部古诗词汇编研读
+                </p>
+              </div>
+            </div>
+
+            {/* 搜索框 */}
+            <div className="relative w-44 sm:w-64">
+              <Search className="w-3.5 h-3.5 text-[#8C7E6F] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="搜索篇名、作者、诗句..."
+                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-white border border-[#DDD3C2] text-[#2C2825] focus:outline-none focus:border-[#963826] transition-colors"
+              />
+            </div>
+          </div>
+
+          {/* 筛选器（年级、分册、视图模式） */}
+          <div className="bg-[#FCFAF5] border border-[#E5DDD0] rounded-xl p-2.5 sm:p-3.5 shadow-xs space-y-2.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              {/* 年级选择 */}
+              <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5">
+                <span className="text-xs font-serif text-[#786E63] flex items-center gap-1 font-semibold px-0.5 shrink-0">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#963826]"></span>
+                  年级：
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedGrade('all')}
+                  className={`whitespace-nowrap px-2.5 py-1 text-xs font-serif rounded-lg transition-all cursor-pointer shrink-0 ${
+                    selectedGrade === 'all'
+                      ? 'bg-[#2B2824] text-[#F9F6F0] font-bold shadow-xs'
+                      : 'bg-[#F2ECE1] text-[#696156] hover:bg-[#E8E0D2] font-semibold'
+                  }`}
+                >
+                  全部
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedGrade('grade7')}
+                  className={`whitespace-nowrap px-2.5 py-1 text-xs font-serif rounded-lg transition-all border cursor-pointer shrink-0 ${
+                    selectedGrade === 'grade7'
+                      ? 'bg-[#963826] text-[#FAF6F0] border-[#802D1E] font-bold shadow-xs'
+                      : 'bg-[#F4EEE2] text-[#4A433A] border-[#DFD5C5] hover:bg-[#EBE2D2] font-semibold'
+                  }`}
+                >
+                  七年级 (26首)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedGrade('grade8')}
+                  className={`whitespace-nowrap px-2.5 py-1 text-xs font-serif rounded-lg transition-all border cursor-pointer shrink-0 ${
+                    selectedGrade === 'grade8'
+                      ? 'bg-[#963826] text-[#FAF6F0] border-[#802D1E] font-bold shadow-xs'
+                      : 'bg-[#F4EEE2] text-[#4A433A] border-[#DFD5C5] hover:bg-[#EBE2D2] font-semibold'
+                  }`}
+                >
+                  八年级 (31首)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedGrade('grade9')}
+                  className={`whitespace-nowrap px-2.5 py-1 text-xs font-serif rounded-lg transition-all border cursor-pointer shrink-0 ${
+                    selectedGrade === 'grade9'
+                      ? 'bg-[#963826] text-[#FAF6F0] border-[#802D1E] font-bold shadow-xs'
+                      : 'bg-[#F4EEE2] text-[#4A433A] border-[#DFD5C5] hover:bg-[#EBE2D2] font-semibold'
+                  }`}
+                >
+                  九年级 (28首)
+                </button>
+              </div>
+
+              {/* 分册选择 & 视图模式 */}
+              <div className="flex items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 pt-1.5 sm:pt-0 border-[#EFE7DA]">
+                {/* 册别 */}
+                <div className="flex items-center gap-1.5">
+                  <span className="text-xs font-serif text-[#786E63] flex items-center gap-1 font-bold px-0.5 whitespace-nowrap shrink-0">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#2B5E52]"></span>
+                    分册：
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedVolume('all')}
+                    className={`whitespace-nowrap px-2 py-0.5 text-xs font-serif rounded-md transition-all cursor-pointer shrink-0 ${
+                      selectedVolume === 'all'
+                        ? 'bg-[#2B2824] text-[#F9F6F0] font-bold shadow-xs'
+                        : 'bg-[#F2ECE1] text-[#696156] hover:bg-[#E8E0D2] font-semibold'
+                    }`}
+                  >
+                    全部
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedVolume('vol1')}
+                    className={`whitespace-nowrap px-2 py-0.5 text-xs font-serif rounded-md transition-all border cursor-pointer shrink-0 ${
+                      selectedVolume === 'vol1'
+                        ? 'bg-[#2B5E52] text-[#F9F6F0] border-[#1F453B] font-bold shadow-xs'
+                        : 'bg-[#F4EEE2] text-[#4A433A] border-[#DFD5C5] hover:bg-[#EBE2D2] font-semibold'
+                    }`}
+                  >
+                    上册
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedVolume('vol2')}
+                    className={`whitespace-nowrap px-2 py-0.5 text-xs font-serif rounded-md transition-all border cursor-pointer shrink-0 ${
+                      selectedVolume === 'vol2'
+                        ? 'bg-[#2B5E52] text-[#F9F6F0] border-[#1F453B] font-bold shadow-xs'
+                        : 'bg-[#F4EEE2] text-[#4A433A] border-[#DFD5C5] hover:bg-[#EBE2D2] font-semibold'
+                    }`}
+                  >
+                    下册
+                  </button>
+                </div>
+
+                {/* 视图切换 (网格 / 列表) */}
+                <div className="flex items-center bg-[#EDE4D5] p-0.5 rounded-lg border border-[#DDD0BE]">
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('grid')}
+                    className={`p-1 rounded cursor-pointer transition-colors ${
+                      viewMode === 'grid'
+                        ? 'bg-white text-[#963826] shadow-2xs'
+                        : 'text-[#6B5F50] hover:text-[#2C2825]'
+                    }`}
+                    title="网格视图"
+                  >
+                    <LayoutGrid className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('list')}
+                    className={`p-1 rounded cursor-pointer transition-colors ${
+                      viewMode === 'list'
+                        ? 'bg-white text-[#963826] shadow-2xs'
+                        : 'text-[#6B5F50] hover:text-[#2C2825]'
+                    }`}
+                    title="列表视图"
+                  >
+                    <ListIcon className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 诗篇列表 */}
+          {filteredPoems.length === 0 ? (
+            <div className="text-center py-16 px-4 bg-[#FAF7F1] border border-dashed border-[#DBD0C0] rounded-xl my-6">
+              <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-[#EFE9DD] flex items-center justify-center text-[#8C8071]">
+                <Feather className="w-6 h-6" />
+              </div>
+              <h3 className="text-lg font-serif font-semibold text-[#4A433A] mb-1">
+                未检索到相应诗篇
+              </h3>
+              <p className="text-xs text-[#8A7E70] max-w-md mx-auto">
+                您可以切换上方年级、分册筛选，或者清空搜索关键词。
+              </p>
+            </div>
+          ) : viewMode === 'grid' ? (
+            /* 网格视图 */
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+              {filteredPoems.map((poem) => (
+                <div
+                  key={poem.id}
+                  onClick={() => handleSelectPoem(poem)}
+                  className="bg-[#FCFAF6] hover:bg-[#FFFDF9] border border-[#E3D8C8] hover:border-[#963826] rounded-xl p-4 transition-all duration-200 shadow-2xs hover:shadow-md cursor-pointer flex flex-col justify-between group"
+                >
+                  <div className="space-y-2">
+                    {/* 头部信息 */}
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h3 className="font-serif font-bold text-base sm:text-lg text-[#231F1B] group-hover:text-[#963826] transition-colors">
+                          《{poem.title}》
+                        </h3>
+                        <p className="text-xs text-[#7A6E5E] font-serif mt-0.5">
+                          [{poem.dynasty}] {poem.author}
+                        </p>
+                      </div>
+                      <span className="text-[11px] px-2 py-0.5 rounded bg-[#F4EEE2] text-[#695B4A] border border-[#DFD5C5] font-serif shrink-0">
+                        {getGradeLabel(poem.grade)}
+                        {getVolumeLabel(poem.volume)}
+                      </span>
+                    </div>
+
+                    {/* 诗句预览 */}
+                    <div className="pt-2 border-t border-[#EFE7DA] space-y-1">
+                      <p className="text-xs sm:text-sm font-serif text-[#4A4035] line-clamp-2 leading-relaxed">
+                        {poem.lines.slice(0, 2).join(' ')}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* 底部进入研读指引 */}
+                  <div className="mt-3 pt-2 border-t border-[#F2ECE1] flex items-center justify-between text-xs text-[#8C7A68]">
+                    <span>共 {poem.lines.length} 句诗</span>
+                    <span className="text-[#963826] font-bold group-hover:underline">
+                      研习本篇 →
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            /* 列表视图 */
+            <div className="space-y-2.5">
+              {filteredPoems.map((poem, pIdx) => (
+                <div
+                  key={poem.id}
+                  onClick={() => handleSelectPoem(poem)}
+                  className="bg-[#FCFAF6] hover:bg-[#FFFDF9] border border-[#E3D8C8] hover:border-[#963826] rounded-xl p-3 sm:p-4 transition-all shadow-2xs hover:shadow-md cursor-pointer flex items-center justify-between gap-3 group"
+                >
+                  <div className="flex items-center gap-3 flex-1 min-w-0">
+                    <span className="w-6 h-6 rounded-full bg-[#EFE7DA] text-[#6E5E4C] text-xs font-serif font-bold flex items-center justify-center shrink-0">
+                      {pIdx + 1}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="font-serif font-bold text-sm sm:text-base text-[#231F1B] group-hover:text-[#963826] transition-colors">
+                          《{poem.title}》
+                        </h3>
+                        <span className="text-xs text-[#7A6E5E] font-serif">
+                          [{poem.dynasty}] {poem.author}
+                        </span>
+                        <span className="text-[10px] px-2 py-0.5 rounded bg-[#F4EEE2] text-[#695B4A] border border-[#DFD5C5] font-serif">
+                          {getGradeLabel(poem.grade)}
+                          {getVolumeLabel(poem.volume)}
+                        </span>
+                      </div>
+                      <p className="text-xs text-[#6B5E4F] font-serif truncate mt-0.5">
+                        {poem.lines.slice(0, 2).join(' ')}
+                      </p>
+                    </div>
+                  </div>
+
+                  <span className="text-xs font-serif font-bold text-[#963826] shrink-0 group-hover:underline">
+                    研习 →
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};

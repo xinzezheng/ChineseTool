@@ -155,3 +155,25 @@ export interface VolumeConfig {
   label: string;
 }
 
+// 古诗研习数据结构
+export interface AncientPoemKeySentence {
+  id: string;
+  sentence: string; // 重点句
+  translation?: string; // 译文
+  testPoint?: string; // 考点阐述（预留位置）
+  zhuyin?: { word: string; pinyin: string; note?: string }[]; // 重点字词注音（预留位置）
+}
+
+export interface AncientPoem {
+  id: string;
+  title: string;
+  author: string;
+  dynasty: string;
+  grade: GradeType;
+  volume: VolumeType;
+  lines: string[]; // 原文诗句
+  translations: string[]; // 对应译文
+  keySentences?: AncientPoemKeySentence[]; // 重点句及考点预留槽位
+  zhuyinList?: { word: string; pinyin: string; note?: string }[]; // 注音预留槽位
+}
+
