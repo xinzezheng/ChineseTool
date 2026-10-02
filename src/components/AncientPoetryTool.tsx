@@ -1,6 +1,9 @@
 import React, { useState, useMemo } from 'react';
 import { AncientPoem, GradeType, VolumeType } from '../types';
 import { ANCIENT_POEMS } from '../data/ancientPoemsData';
+import { POEM_ZHUYIN_MAP } from '../data/poemZhuyinData';
+import { POEM_KEY_SENTENCES_MAP } from '../data/poemKeySentencesData';
+import { renderParagraphWithRuby, RubyPhraseRule } from '../utils/rubyRenderer';
 import {
   ArrowLeft,
   Search,
@@ -12,7 +15,6 @@ import {
   Copy,
   Check,
   BookmarkCheck,
-  Sparkles,
 } from 'lucide-react';
 
 interface AncientPoetryToolProps {
@@ -51,6 +53,36 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
   const selectedPoem = useMemo(() => {
     return ANCIENT_POEMS.find((p) => p.id === selectedPoemId) || null;
   }, [selectedPoemId]);
+
+  // 获取当前古诗的重点字词注音列表
+  const currentPoemZhuyin = useMemo(() => {
+    if (!selectedPoem) return [];
+    return POEM_ZHUYIN_MAP[selectedPoem.id] || [];
+  }, [selectedPoem]);
+
+  // 获取当前古诗的重点句及考点数据
+  const currentKeySentences = useMemo(() => {
+    if (!selectedPoem) return [];
+    return (
+      POEM_KEY_SENTENCES_MAP[selectedPoem.id] ||
+      selectedPoem.keySentences ||
+      []
+    );
+  }, [selectedPoem]);
+
+  // 构建针对本首诗的 Ruby 拼音规则
+  const rubyRules = useMemo<RubyPhraseRule[]>(() => {
+    if (!currentPoemZhuyin.length) return [];
+    return currentPoemZhuyin.map((item) => ({
+      phrase: item.word,
+      charPinyins: { 0: item.pinyin },
+    }));
+  }, [currentPoemZhuyin]);
+
+  // 渲染带有生字注音的诗句
+  const renderPoemLine = (line: string) => {
+    return renderParagraphWithRuby(line, rubyRules, showPinyin);
+  };
 
   // 过滤诗篇列表
   const filteredPoems = useMemo(() => {
@@ -106,17 +138,17 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
     return v === 'vol1' ? '上册' : '下册';
   };
 
-  // 字体大小类名映射
+  // 字体大小类名映射（增大字号基准，原文与译文字号协调放大，移动端与桌面端自适应平滑适配）
   const originalFontClass = {
-    normal: 'text-base sm:text-lg leading-relaxed',
-    large: 'text-lg sm:text-xl md:text-2xl leading-relaxed',
-    huge: 'text-xl sm:text-2xl md:text-3xl leading-relaxed',
+    normal: 'text-lg sm:text-xl md:text-2xl leading-relaxed',
+    large: 'text-xl sm:text-2xl md:text-3xl leading-relaxed',
+    huge: 'text-2xl sm:text-3xl md:text-4xl leading-relaxed',
   }[fontSize];
 
   const translationFontClass = {
-    normal: 'text-xs sm:text-sm leading-relaxed',
-    large: 'text-sm sm:text-base leading-relaxed',
-    huge: 'text-base sm:text-lg leading-relaxed',
+    normal: 'text-base sm:text-lg md:text-xl leading-relaxed',
+    large: 'text-lg sm:text-xl md:text-2xl leading-relaxed',
+    huge: 'text-xl sm:text-2xl md:text-3xl leading-relaxed',
   }[fontSize];
 
   return (
@@ -299,15 +331,15 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
                           <p
                             className={`font-serif font-bold text-[#1F1C18] tracking-wide ${originalFontClass}`}
                           >
-                            {line}
+                            {renderPoemLine(line)}
                           </p>
                         </div>
 
                         {selectedPoem.translations[idx] && (
                           <p
-                            className={`font-sans text-[#594B3C] font-medium pl-6 leading-relaxed ${translationFontClass}`}
+                            className={`font-sans text-[#2C2219] font-medium pl-6 sm:pl-7 leading-relaxed mt-1 ${translationFontClass}`}
                           >
-                            <span className="text-[#963826] font-bold text-xs mr-1">
+                            <span className="text-[#963826] font-bold text-sm sm:text-base mr-1.5 inline-block">
                               [译]
                             </span>
                             {selectedPoem.translations[idx]}
@@ -357,7 +389,7 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
                       key={idx}
                       className={`font-serif font-bold text-[#1F1C18] tracking-widest leading-loose ${originalFontClass}`}
                     >
-                      {line}
+                      {renderPoemLine(line)}
                     </p>
                   ))}
                 </div>
@@ -366,28 +398,33 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
 
             {/* 3. 译文全览模式 */}
             {displayMode === 'translation' && (
-              <div className="py-4 sm:py-6 px-3 sm:px-6 max-w-3xl mx-auto space-y-4">
-                <div className="border-b border-[#EADFCF] pb-2 mb-4">
-                  <span className="text-xs px-2.5 py-0.5 rounded bg-[#FAF1F0] text-[#963826] font-bold">
+              <div className="py-2 sm:py-4 px-1 sm:px-4 max-w-4xl mx-auto space-y-4">
+                <div className="border-b border-[#EADFCF] pb-2.5 mb-4 flex items-center justify-between">
+                  <span className="text-xs sm:text-sm px-3 py-1 rounded bg-[#FAF1F0] text-[#963826] font-bold">
                     现代译文全篇解析
+                  </span>
+                  <span className="text-xs text-[#8C7A68]">
+                    共 {selectedPoem.lines.length} 句
                   </span>
                 </div>
 
-                <div className="space-y-3">
+                <div className="space-y-3.5 sm:space-y-4">
                   {selectedPoem.translations.map((trans, idx) => (
                     <div
                       key={idx}
-                      className="p-3 rounded-lg bg-[#FAF5ED] border border-[#E9DFD0] flex items-start gap-2.5"
+                      className="p-4 sm:p-5 rounded-xl bg-[#FAF5ED] border border-[#E9DFD0] flex items-start gap-3 sm:gap-4 shadow-2xs"
                     >
-                      <span className="w-5 h-5 rounded-full bg-[#E4D5C0] text-[#554636] text-xs font-sans font-bold flex items-center justify-center shrink-0 mt-0.5">
+                      <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#E4D5C0] text-[#554636] text-xs sm:text-sm font-sans font-bold flex items-center justify-center shrink-0 mt-1">
                         {idx + 1}
                       </span>
-                      <div className="space-y-1">
-                        <p className="text-xs text-[#8C7A68] font-serif">
-                          {selectedPoem.lines[idx]}
+                      <div className="space-y-1.5 flex-1 min-w-0">
+                        <p
+                          className={`font-serif font-bold text-[#3B2F23] tracking-wide ${originalFontClass}`}
+                        >
+                          {renderPoemLine(selectedPoem.lines[idx])}
                         </p>
                         <p
-                          className={`font-sans text-[#2B231C] font-medium leading-relaxed ${translationFontClass}`}
+                          className={`font-sans text-[#1F1C18] font-medium leading-relaxed ${translationFontClass}`}
                         >
                           {trans}
                         </p>
@@ -398,56 +435,35 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
               </div>
             )}
 
-            {/* 4. 重点句与考点精析（根据用户要求完全预留位置） */}
+            {/* 4. 重点句与考点精析 */}
             {displayMode === 'keySentences' && (
               <div className="space-y-4">
-                {/* 头部说明卡片 */}
-                <div className="bg-[#FAF5EB] border-2 border-[#E2D4BD] rounded-xl p-4 shadow-xs">
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <div className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded bg-[#8A5A2B] text-white flex items-center justify-center text-xs font-serif font-bold">
-                        考
-                      </span>
-                      <h4 className="font-serif font-bold text-base text-[#472D14]">
-                        【重点名句与中考考点精析】
-                      </h4>
-                    </div>
-                    <span className="text-xs px-2 py-0.5 rounded bg-[#EFE4D2] text-[#7A5524] font-bold">
-                      预留专区
-                    </span>
-                  </div>
-                  <p className="text-xs sm:text-sm text-[#665440] leading-relaxed">
-                    本板块已根据您的要求预留重点句展示、中考考点解析与字词注音区域。稍后待您提供重点句及考点数据后，将直接对应展示于此。
-                  </p>
-                </div>
-
-                {/* 重点句列表（如有数据展示数据，若尚在预留期则展示清晰优雅的槽位占位卡片） */}
-                {selectedPoem.keySentences && selectedPoem.keySentences.length > 0 ? (
-                  <div className="space-y-3">
-                    {selectedPoem.keySentences.map((ks, kIdx) => (
+                {/* 重点句列表 */}
+                {currentKeySentences && currentKeySentences.length > 0 ? (
+                  <div className="space-y-3.5 sm:space-y-4">
+                    {currentKeySentences.map((ks, kIdx) => (
                       <div
                         key={ks.id || kIdx}
-                        className="p-4 rounded-xl bg-[#FFFDF9] border border-[#E5DACB] shadow-2xs space-y-2"
+                        className="p-4 sm:p-5 rounded-xl bg-[#FFFDF9] border border-[#E5DACB] shadow-2xs space-y-3"
                       >
-                        <div className="flex items-center gap-2">
-                          <span className="w-5 h-5 rounded-full bg-[#A33526] text-white text-xs font-bold flex items-center justify-center">
+                        <div className="flex items-start gap-2.5 sm:gap-3">
+                          <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#963826] text-white text-xs sm:text-sm font-bold flex items-center justify-center shrink-0 mt-0.5">
                             {kIdx + 1}
                           </span>
-                          <h5 className="font-serif font-bold text-lg text-[#1F1C18]">
-                            {ks.sentence}
-                          </h5>
+                          <div className="flex-1 min-w-0">
+                            <h5
+                              className={`font-serif font-bold text-[#1F1C18] tracking-wide ${originalFontClass}`}
+                            >
+                              {renderPoemLine(ks.sentence)}
+                            </h5>
+                          </div>
                         </div>
-                        {ks.translation && (
-                          <p className="text-sm text-[#6B5E4F] pl-7">
-                            [译] {ks.translation}
-                          </p>
-                        )}
+
                         {ks.testPoint && (
-                          <div className="mt-2 pl-7 p-2.5 rounded bg-[#FAF5EB] border-l-3 border-[#8A5A2B] text-xs sm:text-sm text-[#472D14] leading-relaxed">
-                            <span className="font-bold text-[#8A5A2B] mr-1">
-                              【中考考点】
-                            </span>
-                            {ks.testPoint}
+                          <div className="mt-2 pl-3 sm:pl-4 p-3.5 rounded-xl bg-[#FAF5EB] border-l-4 border-[#8A5A2B] text-[#472D14] shadow-2xs">
+                            <p className="text-sm sm:text-base md:text-lg leading-relaxed font-sans font-medium text-[#2C241B]">
+                              {ks.testPoint}
+                            </p>
                           </div>
                         )}
                       </div>
@@ -459,10 +475,10 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
                       <BookmarkCheck className="w-5 h-5 text-[#8A5A2B]" />
                     </div>
                     <h5 className="font-serif font-bold text-base text-[#4A433A]">
-                      重点句及考点预留位（待录入）
+                      重点句及考点预留位
                     </h5>
                     <p className="text-xs text-[#8A7E70] max-w-md mx-auto leading-relaxed">
-                      已在此预留重点句、考点解析和字词注音的位置，您稍后提供重点句后即可无缝填充。
+                      已在此预留重点句与考点展示区。
                     </p>
                   </div>
                 )}
