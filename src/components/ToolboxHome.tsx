@@ -15,6 +15,8 @@ import {
   Monitor,
   Feather,
   BookmarkCheck,
+  Scale,
+  Atom
 } from 'lucide-react';
 
 export type ToolType =
@@ -29,9 +31,11 @@ export type ToolType =
   | 'english'
   | 'english-resources'
   | 'dictation-sheet'
-  | 'decibel';
+  | 'decibel'
+  | 'chemistry-mass'
+  | 'periodic-table';
 
-export type SubjectCategory = 'all' | 'chinese' | 'history' | 'math' | 'english' | 'other';
+export type SubjectCategory = 'all' | 'chinese' | 'history' | 'math' | 'english' | 'chemistry' | 'other';
 
 interface ToolboxHomeProps {
   onSelectTool: (tool: ToolType) => void;
@@ -42,7 +46,7 @@ interface ToolboxHomeProps {
 interface ToolDefinition {
   id: ToolType;
   title: string;
-  subject: 'chinese' | 'history' | 'math' | 'english' | 'other';
+  subject: 'chinese' | 'history' | 'math' | 'english' | 'chemistry' | 'other';
   subjectName: string;
   actionText: string;
   icon: React.ComponentType<{ className?: string }>;
@@ -102,7 +106,7 @@ const ALL_TOOLS: ToolDefinition[] = [
     },
   },
 
-  // 历史：历史版图（从时间轴独立出来作为新工具）
+  // 历史：历史版图
   {
     id: 'history-territory',
     title: '历史版图',
@@ -118,7 +122,7 @@ const ALL_TOOLS: ToolDefinition[] = [
     },
   },
 
-  // 历史：历史制度（从时间轴独立出来作为新工具）
+  // 历史：历史制度
   {
     id: 'history-system',
     title: '历史制度',
@@ -134,7 +138,7 @@ const ALL_TOOLS: ToolDefinition[] = [
     },
   },
 
-  // 历史：历史脉络（新工具）
+  // 历史：历史脉络
   {
     id: 'history-context',
     title: '历史脉络',
@@ -150,7 +154,7 @@ const ALL_TOOLS: ToolDefinition[] = [
     },
   },
 
-  // 历史：历史知识点汇总（新工具）
+  // 历史：历史知识点汇总
   {
     id: 'history-summary',
     title: '历史知识点汇总',
@@ -214,7 +218,39 @@ const ALL_TOOLS: ToolDefinition[] = [
     },
   },
 
-  // 其他工具：默写表（点进去再次分为英语默写表和语文默写表）
+  // 化学：化学质量 (新科目与新工具)
+  {
+    id: 'chemistry-mass',
+    title: '化学质量',
+    subject: 'chemistry',
+    subjectName: '化学',
+    actionText: '质量运算',
+    icon: Scale,
+    accentColor: {
+      bg: 'bg-[#FFF7ED]',
+      border: 'border-[#FED7AA]',
+      text: 'text-[#C2410C]',
+      hoverBorder: 'hover:border-[#C2410C]',
+    },
+  },
+
+  // 化学：元素周期表 (新工具：全屏铺满交互平台与实验卡片)
+  {
+    id: 'periodic-table',
+    title: '元素周期表',
+    subject: 'chemistry',
+    subjectName: '化学',
+    actionText: '全景操作',
+    icon: Atom,
+    accentColor: {
+      bg: 'bg-[#FAF1F0]',
+      border: 'border-[#ECCDC7]',
+      text: 'text-[#8C2E22]',
+      hoverBorder: 'hover:border-[#8C2E22]',
+    },
+  },
+
+  // 其他工具：默写表
   {
     id: 'dictation-sheet',
     title: '默写表',
@@ -260,6 +296,7 @@ export const ToolboxHome: React.FC<ToolboxHomeProps> = ({
     { key: 'history', label: '历史' },
     { key: 'math', label: '数学' },
     { key: 'english', label: '英语' },
+    { key: 'chemistry', label: '化学' },
     { key: 'other', label: '其他工具' },
   ];
 
@@ -317,60 +354,59 @@ export const ToolboxHome: React.FC<ToolboxHomeProps> = ({
               </button>
             </div>
           )}
-
-          {/* 学科分类 Tab */}
-          <div className="flex items-center gap-1 bg-[#EAE0CE] p-1 rounded-xl">
-            {categories.map((cat) => {
-              const isActive = activeCategory === cat.key;
-              return (
-                <button
-                  key={cat.key}
-                  type="button"
-                  onClick={() => setActiveCategory(cat.key)}
-                  className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-serif font-bold transition-all cursor-pointer ${
-                    isActive
-                      ? 'bg-white text-[#8C2E22] shadow-xs'
-                      : 'text-[#695C4C] hover:text-[#1F1B17]'
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              );
-            })}
-          </div>
         </div>
       </div>
 
-      {/* 工具列表网格卡片 */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      {/* 学科分类选项卡 */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+        {categories.map((cat) => (
+          <button
+            key={cat.key}
+            type="button"
+            onClick={() => setActiveCategory(cat.key)}
+            className={`px-4 py-2 rounded-xl text-sm font-sans font-bold transition-all whitespace-nowrap cursor-pointer ${
+              activeCategory === cat.key
+                ? 'bg-[#8C2E22] text-white shadow-xs'
+                : 'bg-white text-[#6A5A4A] border border-[#DDD0BE] hover:border-[#8C2E22] hover:text-[#8C2E22]'
+            }`}
+          >
+            {cat.label}
+          </button>
+        ))}
+      </div>
+
+      {/* 工具卡片列表网格 */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
         {filteredTools.map((tool) => {
           const Icon = tool.icon;
           return (
             <div
               key={tool.id}
               onClick={() => onSelectTool(tool.id)}
-              className={`group relative bg-white rounded-2xl p-6 border-2 border-[#E2D8C8] ${tool.accentColor.hoverBorder} shadow-xs hover:shadow-xl transition-all duration-300 cursor-pointer flex flex-col justify-between space-y-4`}
+              className={`group bg-white rounded-2xl border-2 ${tool.accentColor.border} ${tool.accentColor.hoverBorder} p-5 flex flex-col justify-between hover:shadow-lg transition-all duration-300 cursor-pointer space-y-4`}
             >
-              <div className="flex items-start justify-between">
-                <div
-                  className={`w-12 h-12 rounded-xl ${tool.accentColor.bg} ${tool.accentColor.border} border flex items-center justify-center ${tool.accentColor.text} shadow-xs group-hover:scale-105 transition-transform`}
-                >
-                  <Icon className="w-6 h-6" />
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <div
+                    className={`p-3 rounded-xl ${tool.accentColor.bg} ${tool.accentColor.text} group-hover:scale-105 transition-transform`}
+                  >
+                    <Icon className="w-6 h-6" />
+                  </div>
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-[#FAF5EE] text-[#7A6B5C] border border-[#E8DEC9]">
+                    {tool.subjectName}
+                  </span>
                 </div>
-                <span className="text-xs font-serif font-bold px-2.5 py-1 rounded-full bg-[#FAF5EE] text-[#736353] border border-[#DDD0BC]">
-                  {tool.subjectName}
-                </span>
+
+                <div>
+                  <h3 className="text-lg font-serif font-bold text-[#1E1B18] group-hover:text-[#8C2E22] transition-colors">
+                    {tool.title}
+                  </h3>
+                </div>
               </div>
 
-              <div>
-                <h3 className="text-lg font-serif font-bold text-[#1E1B18] tracking-tight group-hover:text-[#A33526] transition-colors">
-                  {tool.title}
-                </h3>
-              </div>
-
-              <div className="pt-2 border-t border-[#F2ECE1] flex items-center justify-between text-xs font-bold text-[#736353] group-hover:text-[#A33526] transition-colors">
+              <div className="pt-2 border-t border-[#F2ECE1] flex items-center justify-between text-xs font-bold text-[#8C2E22] group-hover:translate-x-1 transition-transform">
                 <span>{tool.actionText}</span>
-                <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
+                <ArrowRight className="w-4 h-4" />
               </div>
             </div>
           );
@@ -379,5 +415,3 @@ export const ToolboxHome: React.FC<ToolboxHomeProps> = ({
     </div>
   );
 };
-
-export default ToolboxHome;

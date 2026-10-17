@@ -18,6 +18,8 @@ import { InstantTranslator } from './components/InstantTranslator';
 import { EnglishResourcesViewer } from './components/EnglishResourcesViewer';
 import { DictationCenter } from './components/DictationCenter';
 import { AncientPoetryTool } from './components/AncientPoetryTool';
+import { ChemicalMassCalculator } from './components/ChemicalMassCalculator';
+import { PeriodicTableTool } from './components/PeriodicTableTool';
 import { ToolType } from './components/ToolboxHome';
 import { Smartphone, Monitor, CheckCircle2, RotateCcw, ArrowLeft } from 'lucide-react';
 
@@ -285,7 +287,23 @@ export function App() {
           />
         )}
 
-        {/* 12. 文言文工具 */}
+        {/* 12. 化学质量运算工具 */}
+        {currentTool === 'chemistry-mass' && (
+          <ChemicalMassCalculator
+            onBack={() => setCurrentTool('toolbox')}
+            deviceMode={deviceMode}
+          />
+        )}
+
+        {/* 13. 元素周期表工具 */}
+        {currentTool === 'periodic-table' && (
+          <PeriodicTableTool
+            onBack={() => setCurrentTool('toolbox')}
+            deviceMode={deviceMode}
+          />
+        )}
+
+        {/* 14. 文言文工具 */}
         {currentTool === 'wenyan' && (
           <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 flex-1 flex flex-col">
             {selectedArticle ? (
@@ -324,7 +342,7 @@ export function App() {
         )}
       </main>
 
-      {currentTool !== 'timeline' && currentTool !== 'history-context' && currentTool !== 'history-summary' && currentTool !== 'history-territory' && currentTool !== 'history-system' && currentTool !== 'decibel' && currentTool !== 'quadratic' && currentTool !== 'english' && currentTool !== 'dictation-sheet' && (
+      {currentTool !== 'timeline' && currentTool !== 'history-context' && currentTool !== 'history-summary' && currentTool !== 'history-territory' && currentTool !== 'history-system' && currentTool !== 'decibel' && currentTool !== 'quadratic' && currentTool !== 'english' && currentTool !== 'dictation-sheet' && currentTool !== 'chemistry-mass' && currentTool !== 'periodic-table' && (
         <footer className="w-full mt-auto py-2.5 px-4 flex flex-col items-center justify-center border-t border-[#E5DACB] bg-[#FAF7F0]/80 shrink-0">
           <div className="text-[11px] text-[#7A6E5E] font-serif tracking-wider">
             Mr.Zheng制作

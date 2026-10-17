@@ -1,4 +1,4 @@
-export type KnowledgeCategoryType = 'text' | 'table' | 'formula';
+export type KnowledgeCategoryType = 'text' | 'table' | 'formula' | 'major';
 
 export interface HistoryLesson {
   id: number; // 1 to 22
@@ -71,7 +71,7 @@ export const INITIAL_KNOWLEDGE_SUMMARY_DATA: HistoryKnowledgeItem[] = [
     id: 'lesson-1-civilization-table',
     lessonId: 1,
     title: '人类早期大河文明代表性成就对比表',
-    type: 'table',
+    type: 'major',
     colorTheme: 'blue',
     tableData: {
       headers: ['文明名称', '诞生时间', '地理环境', '代表性成就'],
@@ -100,6 +100,33 @@ export const INITIAL_KNOWLEDGE_SUMMARY_DATA: HistoryKnowledgeItem[] = [
           '长江、黄河',
           '① 青铜器 ② 甲骨文'
         ]
+      ]
+    }
+  },
+
+  // =================== 第2课 古代两河流域（含法典类大分类表格） ===================
+  {
+    id: 'major-laws-and-codes-table',
+    lessonId: 2,
+    title: '世界历史重要法律与法典大分类汇总表',
+    type: 'major',
+    colorTheme: 'purple',
+    tableData: {
+      headers: ['法律/法典', '国家/政权', '时间', '作用或原因'],
+      highlightColumns: [0],
+      rows: [
+        ['《汉谟拉比法典》', '古巴比伦王国', '约公元前18世纪', '维护奴隶主利益，是已知最早较完整成文法典'],
+        ['《十二铜表法》', '罗马共和国', '约公元前450年', '使定罪量刑有文字依据，遏制贵族曲解法律'],
+        ['《罗马民法大全》', '拜占庭帝国', '6世纪', '奠定欧洲民法基础，仍承认奴隶制'],
+        ['《大宪章》', '英国', '1215年', '确立“王权有限”“王在法下”原则'],
+        ['《权利请愿书》', '英国', '1628年', '限制国王随意征税和随意逮捕人'],
+        ['《权利法案》', '英国', '1689年', '限制王权，确立议会高于王权，形成君主立宪制'],
+        ['《王位继承法》', '英国', '1701年', '规定王位继承，进一步限制王权'],
+        ['《独立宣言》', '美国', '1776年', '宣告美国诞生，体现资产阶级政治要求'],
+        ['1787年美国宪法', '美国', '1787年', '确立三权分立联邦共和制，是第一部资产阶级成文宪法'],
+        ['《人权宣言》', '法国', '1789年', '否定封建专制和等级制度，保护私有财产'],
+        ['《拿破仑法典》', '法国', '1804年', '巩固资产阶级统治，确立资本主义立法规范'],
+        ['《共产党宣言》', '德国/国际', '1848年', '标志马克思主义诞生，指导工人运动']
       ]
     }
   },
@@ -180,7 +207,7 @@ export const INITIAL_KNOWLEDGE_SUMMARY_DATA: HistoryKnowledgeItem[] = [
     id: 'lesson-7-manor-table',
     lessonId: 7,
     title: '西欧庄园、西欧城市与日本庄园对比表',
-    type: 'table',
+    type: 'major',
     colorTheme: 'emerald',
     tableData: {
       headers: ['类型', '赋税特点', '经济行业', '政治制度', '关系纽带', '经济特点'],
@@ -396,7 +423,7 @@ export const INITIAL_KNOWLEDGE_SUMMARY_DATA: HistoryKnowledgeItem[] = [
     id: 'lesson-16-revolution-table',
     lessonId: 16,
     title: '早期三大资产阶级革命对比表',
-    type: 'table',
+    type: 'major',
     colorTheme: 'red',
     tableData: {
       headers: ['资产阶级革命', '革命开始的时间', '颁布的文件', '建立的政治制度'],
