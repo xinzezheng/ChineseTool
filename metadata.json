@@ -1,6 +1,6 @@
 {
   "name": "学习工具箱",
-  "description": "集文言文研习、历史时间轴（含历史版图与统治制度）、英语单词查询、二次函数模拟图像与课堂分贝检测于一体的综合学习工具箱。",
+  "description": "集文言文研习、历史时间轴（含历史版图、统治制度与知识点汇总）、英语单词查询、二次函数模拟图像与课堂分贝检测于一体的综合学习工具箱。",
   "requestFramePermissions": ["microphone"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

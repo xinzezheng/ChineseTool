@@ -11,6 +11,7 @@ import { HistoryTimeline } from './components/HistoryTimeline';
 import { HistoricalTerritoryTool } from './components/HistoricalTerritoryTool';
 import { HistoricalSystemTool } from './components/HistoricalSystemTool';
 import { HistoryContextTimeline } from './components/HistoryContextTimeline';
+import { HistoryKnowledgeSummary } from './components/HistoryKnowledgeSummary';
 import { DecibelDetector } from './components/DecibelDetector';
 import { QuadraticFunctionVisualizer } from './components/QuadraticFunctionVisualizer';
 import { InstantTranslator } from './components/InstantTranslator';
@@ -228,6 +229,14 @@ export function App() {
           />
         )}
 
+        {/* 5.1 历史知识点汇总（新工具：表格/文字原汁原味整理、色彩区分、生动考点） */}
+        {currentTool === 'history-summary' && (
+          <HistoryKnowledgeSummary
+            onBack={() => setCurrentTool('toolbox')}
+            deviceMode={deviceMode}
+          />
+        )}
+
         {/* 6. 分贝检测工具 */}
         {currentTool === 'decibel' && (
           <DecibelDetector
@@ -315,7 +324,7 @@ export function App() {
         )}
       </main>
 
-      {currentTool !== 'timeline' && currentTool !== 'history-context' && currentTool !== 'history-territory' && currentTool !== 'history-system' && currentTool !== 'decibel' && currentTool !== 'quadratic' && currentTool !== 'english' && currentTool !== 'dictation-sheet' && (
+      {currentTool !== 'timeline' && currentTool !== 'history-context' && currentTool !== 'history-summary' && currentTool !== 'history-territory' && currentTool !== 'history-system' && currentTool !== 'decibel' && currentTool !== 'quadratic' && currentTool !== 'english' && currentTool !== 'dictation-sheet' && (
         <footer className="w-full mt-auto py-2.5 px-4 flex flex-col items-center justify-center border-t border-[#E5DACB] bg-[#FAF7F0]/80 shrink-0">
           <div className="text-[11px] text-[#7A6E5E] font-serif tracking-wider">
             Mr.Zheng制作

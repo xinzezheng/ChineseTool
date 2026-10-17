@@ -14,6 +14,7 @@ import {
   Smartphone,
   Monitor,
   Feather,
+  BookmarkCheck,
 } from 'lucide-react';
 
 export type ToolType =
@@ -23,6 +24,7 @@ export type ToolType =
   | 'history-territory'
   | 'history-system'
   | 'history-context'
+  | 'history-summary'
   | 'quadratic'
   | 'english'
   | 'english-resources'
@@ -145,6 +147,22 @@ const ALL_TOOLS: ToolDefinition[] = [
       border: 'border-[#E5D7B7]',
       text: 'text-[#B45309]',
       hoverBorder: 'hover:border-[#B45309]',
+    },
+  },
+
+  // 历史：历史知识点汇总（新工具）
+  {
+    id: 'history-summary',
+    title: '历史知识点汇总',
+    subject: 'history',
+    subjectName: '历史',
+    actionText: '查阅汇总',
+    icon: BookmarkCheck,
+    accentColor: {
+      bg: 'bg-[#FDF4E7]',
+      border: 'border-[#F8D5A3]',
+      text: 'text-[#C25E00]',
+      hoverBorder: 'hover:border-[#C25E00]',
     },
   },
 
