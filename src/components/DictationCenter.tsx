@@ -12,14 +12,18 @@ import { ChineseDictationSheet } from './ChineseDictationSheet';
 interface DictationCenterProps {
   onBack: () => void;
   deviceMode?: 'mobile' | 'desktop';
+  initialDictationData?: any;
 }
 
 export const DictationCenter: React.FC<DictationCenterProps> = ({
   onBack,
   deviceMode,
+  initialDictationData,
 }) => {
   // 'home' (默写表主选择页) | 'english' (英语默写表) | 'chinese' (语文默写表)
-  const [activeSheet, setActiveSheet] = useState<'home' | 'english' | 'chinese'>('home');
+  const [activeSheet, setActiveSheet] = useState<'home' | 'english' | 'chinese'>(
+    initialDictationData ? 'chinese' : 'home'
+  );
 
   if (activeSheet === 'english') {
     return (
@@ -35,6 +39,7 @@ export const DictationCenter: React.FC<DictationCenterProps> = ({
       <ChineseDictationSheet
         onBack={() => setActiveSheet('home')}
         deviceMode={deviceMode}
+        initialItem={initialDictationData}
       />
     );
   }

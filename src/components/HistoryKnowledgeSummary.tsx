@@ -10,7 +10,8 @@ import {
   FileText,
   Table as TableIcon,
   Sparkles,
-  Layers
+  Layers,
+  FileDown
 } from 'lucide-react';
 import {
   HistoryKnowledgeItem,
@@ -19,6 +20,7 @@ import {
   KnowledgeCategoryType
 } from '../data/historyKnowledgeSummaryData';
 import { VisualChartRenderer } from './VisualChartRenderer';
+import { HistoryKnowledgeA4Export } from './HistoryKnowledgeA4Export';
 
 interface HistoryKnowledgeSummaryProps {
   onBack: () => void;
@@ -190,6 +192,38 @@ export const HistoryKnowledgeSummary: React.FC<HistoryKnowledgeSummaryProps> = (
   // 目录弹窗状态 (1~22竖向表格目录，只需课时和名称)
   const [isDirectoryOpen, setIsDirectoryOpen] = useState<boolean>(false);
 
+  // 知识点导出模式状态 (开启后方框整体缩小，左上角显示勾选框，右下角显示绿色打勾悬浮按钮)
+  const [isExportSelectMode, setIsExportSelectMode] = useState<boolean>(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [isA4PageOpen, setIsA4PageOpen] = useState<boolean>(false);
+
+  // 勾选/取消勾选单个知识点
+  const toggleSelectItem = (id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  };
+
+  // 全选当前可见知识点
+  const handleSelectAllVisible = () => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      filteredItems.forEach((it) => next.add(it.id));
+      return next;
+    });
+  };
+
+  // 清空已勾选知识点
+  const handleClearSelected = () => {
+    setSelectedIds(new Set());
+  };
+
   // 切换折叠
   const toggleCollapse = (id: string) => {
     setCollapsedMap((prev) => ({
@@ -248,6 +282,17 @@ export const HistoryKnowledgeSummary: React.FC<HistoryKnowledgeSummaryProps> = (
       return true;
     });
   }, [items, selectedLessonId, selectedCategory]);
+
+  // 若已进入 A4 黑白打印页面，全屏切换展示
+  if (isA4PageOpen) {
+    const exportList = items.filter((it) => selectedIds.has(it.id));
+    return (
+      <HistoryKnowledgeA4Export
+        selectedItems={exportList.length > 0 ? exportList : filteredItems}
+        onBack={() => setIsA4PageOpen(false)}
+      />
+    );
+  }
 
   return (
     <div className="w-full min-h-screen bg-[#FDFBF7] flex flex-col font-sans select-none pb-12">
@@ -316,9 +361,71 @@ export const HistoryKnowledgeSummary: React.FC<HistoryKnowledgeSummaryProps> = (
               <ListOrdered className="w-3.5 h-3.5 md:w-4 md:h-4 text-[#8C2E22]" />
               <span>目录</span>
             </button>
+
+            {/* 右上角导出按钮 */}
+            <button
+              type="button"
+              onClick={() => {
+                setIsExportSelectMode((prev) => {
+                  const next = !prev;
+                  if (next && selectedIds.size === 0) {
+                    setSelectedIds(new Set(filteredItems.map((it) => it.id)));
+                  }
+                  return next;
+                });
+              }}
+              className={`flex items-center gap-1 px-2 py-1 md:px-3.5 md:py-1.5 rounded-lg md:rounded-xl text-xs md:text-sm font-bold shadow-xs transition-all cursor-pointer active:scale-95 whitespace-nowrap ${
+                isExportSelectMode
+                  ? 'bg-emerald-700 text-white border border-emerald-700 shadow-md ring-2 ring-emerald-300'
+                  : 'bg-white hover:bg-[#F5EDE1] text-[#8C2E22] border border-[#DDD0BC]'
+              }`}
+              title="勾选知识点并导出为A4黑白打印页"
+            >
+              <FileDown className="w-3.5 h-3.5 md:w-4 md:h-4" />
+              <span>{isExportSelectMode ? '退出选择' : '导出'}</span>
+            </button>
           </div>
         </div>
       </header>
+
+      {/* 导出勾选模式提示与快捷工具栏 */}
+      {isExportSelectMode && (
+        <div className="bg-emerald-50 border-b border-emerald-200 py-1.5 md:py-2 px-2.5 sm:px-6 md:px-8 flex flex-wrap items-center justify-between gap-2 text-xs md:text-sm font-sans text-emerald-900 animate-in fade-in duration-200 sticky top-[49px] md:top-[65px] z-25 shadow-xs">
+          <div className="flex items-center gap-2">
+            <span className="font-bold flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse" />
+              <span>导出勾选模式：</span>
+            </span>
+            <span className="text-emerald-800">
+              已选中 <strong className="font-mono text-emerald-950 font-black">{selectedIds.size}</strong> 项知识点
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1.5 text-xs">
+            <button
+              type="button"
+              onClick={handleSelectAllVisible}
+              className="px-2 py-0.5 rounded bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold cursor-pointer transition-colors"
+            >
+              全选当前显示 ({filteredItems.length})
+            </button>
+            <button
+              type="button"
+              onClick={handleClearSelected}
+              className="px-2 py-0.5 rounded bg-white hover:bg-red-50 text-stone-700 hover:text-red-700 border border-stone-300 font-bold cursor-pointer transition-colors"
+            >
+              清空勾选
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsExportSelectMode(false)}
+              className="px-2 py-0.5 rounded bg-stone-200 hover:bg-stone-300 text-stone-700 font-bold cursor-pointer transition-colors"
+            >
+              取消
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* 22课时横向滚动导航条（手机端小而紧凑，电脑端大而舒适） */}
       <div className="bg-[#FAF3E8] border-b border-[#E8DEC9] py-1.5 md:py-3 px-2.5 sm:px-6 md:px-8">
@@ -404,14 +511,45 @@ export const HistoryKnowledgeSummary: React.FC<HistoryKnowledgeSummaryProps> = (
               const isCollapsed = !!collapsedMap[item.id];
               const lesson = WORLD_HISTORY_LESSONS.find((l) => l.id === item.lessonId);
               const catInfo = CATEGORY_LABELS[item.type] || CATEGORY_LABELS.text;
+              const isChecked = selectedIds.has(item.id);
 
               return (
                 <article
                   key={item.id}
-                  className={`bg-white rounded-xl md:rounded-2xl border md:border-2 ${themeStyle.border} shadow-xs hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col`}
+                  onClick={() => {
+                    if (isExportSelectMode) {
+                      toggleSelectItem(item.id);
+                    }
+                  }}
+                  className={`bg-white rounded-xl md:rounded-2xl border md:border-2 ${themeStyle.border} shadow-xs hover:shadow-md transition-all duration-300 overflow-hidden flex flex-col relative ${
+                    isExportSelectMode
+                      ? 'scale-[0.96] ring-2 ring-emerald-500/50 shadow-md cursor-pointer'
+                      : ''
+                  }`}
                 >
+                  {/* 导出模式时在左侧每个方框左上角添加一个方框用来勾选 */}
+                  {isExportSelectMode && (
+                    <div
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleSelectItem(item.id);
+                      }}
+                      className="absolute top-2.5 left-2.5 md:top-3.5 md:left-3.5 z-20 cursor-pointer"
+                    >
+                      <div
+                        className={`w-5 h-5 md:w-6 md:h-6 rounded border-2 flex items-center justify-center transition-all shadow-xs ${
+                          isChecked
+                            ? 'bg-emerald-600 border-white text-white scale-105'
+                            : 'bg-white/95 border-stone-400 hover:border-emerald-600'
+                        }`}
+                      >
+                        {isChecked && <Check className="w-3.5 h-3.5 md:w-4 md:h-4 stroke-[3]" />}
+                      </div>
+                    </div>
+                  )}
+
                   {/* 卡片头部（课时 + 分类标签 + 标题） */}
-                  <div className={`p-3 md:p-5 md:px-6 ${themeStyle.headerBg} flex flex-wrap items-center justify-between gap-2 md:gap-3`}>
+                  <div className={`p-3 md:p-5 md:px-6 ${themeStyle.headerBg} flex flex-wrap items-center justify-between gap-2 md:gap-3 ${isExportSelectMode ? 'pl-9 md:pl-12' : ''}`}>
                     <div className="flex items-center gap-2 md:gap-3 min-w-0">
                       <div>
                         <div className="flex items-center gap-1.5 md:gap-2 mb-1">
@@ -663,6 +801,31 @@ export const HistoryKnowledgeSummary: React.FC<HistoryKnowledgeSummaryProps> = (
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* 悬浮绿色打勾按钮 (用户勾选完之后，点击直接进入黑白A4打印导出新页面) */}
+      {isExportSelectMode && (
+        <div className="fixed bottom-6 right-6 md:bottom-10 md:right-10 z-40 animate-in fade-in slide-in-from-bottom-3 duration-200">
+          <button
+            type="button"
+            onClick={() => {
+              if (selectedIds.size === 0) {
+                alert('请先在知识点左上角勾选需要导出的内容！');
+                return;
+              }
+              setIsA4PageOpen(true);
+            }}
+            className="w-14 h-14 md:w-16 md:h-16 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-90 text-white shadow-2xl flex items-center justify-center cursor-pointer transition-all border-3 border-white ring-4 ring-emerald-500/40 relative group"
+            title="确认勾选并进入A4黑白打印导出页面"
+          >
+            <Check className="w-7 h-7 md:w-8 md:h-8 stroke-[3] text-white" />
+            {selectedIds.size > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 min-w-[22px] h-[22px] px-1.5 rounded-full bg-red-600 text-white font-mono font-bold text-xs flex items-center justify-center shadow-md border-2 border-white">
+                {selectedIds.size}
+              </span>
+            )}
+          </button>
         </div>
       )}
     </div>

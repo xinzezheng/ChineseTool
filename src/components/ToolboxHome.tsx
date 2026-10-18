@@ -22,20 +22,20 @@ import {
 export type ToolType =
   | 'wenyan'
   | 'gushi'
+  | 'quadratic'
+  | 'english'
+  | 'english-resources'
   | 'timeline'
   | 'history-territory'
   | 'history-system'
   | 'history-context'
   | 'history-summary'
-  | 'quadratic'
-  | 'english'
-  | 'english-resources'
-  | 'dictation-sheet'
-  | 'decibel'
   | 'chemistry-mass'
-  | 'periodic-table';
+  | 'periodic-table'
+  | 'dictation-sheet'
+  | 'decibel';
 
-export type SubjectCategory = 'all' | 'chinese' | 'history' | 'math' | 'english' | 'chemistry' | 'other';
+export type SubjectCategory = 'all' | 'chinese' | 'math' | 'english' | 'history' | 'chemistry' | 'other';
 
 interface ToolboxHomeProps {
   onSelectTool: (tool: ToolType) => void;
@@ -46,7 +46,7 @@ interface ToolboxHomeProps {
 interface ToolDefinition {
   id: ToolType;
   title: string;
-  subject: 'chinese' | 'history' | 'math' | 'english' | 'chemistry' | 'other';
+  subject: 'chinese' | 'math' | 'english' | 'history' | 'chemistry' | 'other';
   subjectName: string;
   actionText: string;
   icon: React.ComponentType<{ className?: string }>;
@@ -55,11 +55,15 @@ interface ToolDefinition {
     border: string;
     text: string;
     hoverBorder: string;
+    badge: string;
+    actionText: string;
   };
 }
 
+// 严格按照科目顺序排列：语 -> 数 -> 英 -> 历史 -> 化学 -> 其他工具
+// 颜色规范：语文红色、数学蓝色、英语粉色、历史黄色、化学紫色、其他工具黑色
 const ALL_TOOLS: ToolDefinition[] = [
-  // 语文
+  // ================= 1. 语文（红色） =================
   {
     id: 'wenyan',
     title: '文言文研习',
@@ -68,13 +72,14 @@ const ALL_TOOLS: ToolDefinition[] = [
     actionText: '进入研习',
     icon: BookOpen,
     accentColor: {
-      bg: 'bg-[#FAF3F2]',
-      border: 'border-[#EED7D4]',
-      text: 'text-[#A33526]',
-      hoverBorder: 'hover:border-[#A33526]',
+      bg: 'bg-red-50',
+      border: 'border-red-200',
+      text: 'text-red-700',
+      hoverBorder: 'hover:border-red-600',
+      badge: 'bg-red-50 text-red-700 border-red-200',
+      actionText: 'text-red-700 group-hover:text-red-800',
     },
   },
-
   {
     id: 'gushi',
     title: '古诗研习',
@@ -83,94 +88,16 @@ const ALL_TOOLS: ToolDefinition[] = [
     actionText: '进入研习',
     icon: Feather,
     accentColor: {
-      bg: 'bg-[#FAF5ED]',
-      border: 'border-[#EBDCCF]',
-      text: 'text-[#963826]',
-      hoverBorder: 'hover:border-[#963826]',
+      bg: 'bg-red-50',
+      border: 'border-red-200',
+      text: 'text-red-700',
+      hoverBorder: 'hover:border-red-600',
+      badge: 'bg-red-50 text-red-700 border-red-200',
+      actionText: 'text-red-700 group-hover:text-red-800',
     },
   },
 
-  // 历史：历史时间轴
-  {
-    id: 'timeline',
-    title: '历史时间轴',
-    subject: 'history',
-    subjectName: '历史',
-    actionText: '浏览画卷',
-    icon: Clock,
-    accentColor: {
-      bg: 'bg-[#FAF5EC]',
-      border: 'border-[#E8DFC9]',
-      text: 'text-[#8A5A2B]',
-      hoverBorder: 'hover:border-[#8A5A2B]',
-    },
-  },
-
-  // 历史：历史版图
-  {
-    id: 'history-territory',
-    title: '历史版图',
-    subject: 'history',
-    subjectName: '历史',
-    actionText: '查看版图',
-    icon: Map,
-    accentColor: {
-      bg: 'bg-[#FDF2ED]',
-      border: 'border-[#ECCDC7]',
-      text: 'text-[#8C2E22]',
-      hoverBorder: 'hover:border-[#8C2E22]',
-    },
-  },
-
-  // 历史：历史制度
-  {
-    id: 'history-system',
-    title: '历史制度',
-    subject: 'history',
-    subjectName: '历史',
-    actionText: '研析制度',
-    icon: Landmark,
-    accentColor: {
-      bg: 'bg-[#EFF5FC]',
-      border: 'border-[#BFDBFE]',
-      text: 'text-[#2B4C7E]',
-      hoverBorder: 'hover:border-[#2B4C7E]',
-    },
-  },
-
-  // 历史：历史脉络
-  {
-    id: 'history-context',
-    title: '历史脉络',
-    subject: 'history',
-    subjectName: '历史',
-    actionText: '梳理脉络',
-    icon: Layers,
-    accentColor: {
-      bg: 'bg-[#FCF8EE]',
-      border: 'border-[#E5D7B7]',
-      text: 'text-[#B45309]',
-      hoverBorder: 'hover:border-[#B45309]',
-    },
-  },
-
-  // 历史：历史知识点汇总
-  {
-    id: 'history-summary',
-    title: '历史知识点汇总',
-    subject: 'history',
-    subjectName: '历史',
-    actionText: '查阅汇总',
-    icon: BookmarkCheck,
-    accentColor: {
-      bg: 'bg-[#FDF4E7]',
-      border: 'border-[#F8D5A3]',
-      text: 'text-[#C25E00]',
-      hoverBorder: 'hover:border-[#C25E00]',
-    },
-  },
-
-  // 数学
+  // ================= 2. 数学（蓝色） =================
   {
     id: 'quadratic',
     title: '二次函数模拟图像',
@@ -179,14 +106,16 @@ const ALL_TOOLS: ToolDefinition[] = [
     actionText: '开始模拟',
     icon: TrendingUp,
     accentColor: {
-      bg: 'bg-[#EFF5FC]',
-      border: 'border-[#D0E2F7]',
-      text: 'text-[#2B4C7E]',
-      hoverBorder: 'hover:border-[#2B4C7E]',
+      bg: 'bg-blue-50',
+      border: 'border-blue-200',
+      text: 'text-blue-700',
+      hoverBorder: 'hover:border-blue-600',
+      badge: 'bg-blue-50 text-blue-700 border-blue-200',
+      actionText: 'text-blue-700 group-hover:text-blue-800',
     },
   },
 
-  // 英语：翻译
+  // ================= 3. 英语（粉色） =================
   {
     id: 'english',
     title: '翻译',
@@ -195,14 +124,14 @@ const ALL_TOOLS: ToolDefinition[] = [
     actionText: '开始翻译',
     icon: Languages,
     accentColor: {
-      bg: 'bg-[#FAF3F2]',
-      border: 'border-[#EED7D4]',
-      text: 'text-[#8C2E22]',
-      hoverBorder: 'hover:border-[#8C2E22]',
+      bg: 'bg-pink-50',
+      border: 'border-pink-200',
+      text: 'text-pink-600',
+      hoverBorder: 'hover:border-pink-500',
+      badge: 'bg-pink-50 text-pink-600 border-pink-200',
+      actionText: 'text-pink-600 group-hover:text-pink-700',
     },
   },
-
-  // 英语：英语资料
   {
     id: 'english-resources',
     title: '英语资料',
@@ -211,14 +140,98 @@ const ALL_TOOLS: ToolDefinition[] = [
     actionText: '查看资料',
     icon: FolderArchive,
     accentColor: {
-      bg: 'bg-[#F0FDF4]',
-      border: 'border-[#BBF7D0]',
-      text: 'text-[#16A34A]',
-      hoverBorder: 'hover:border-[#16A34A]',
+      bg: 'bg-pink-50',
+      border: 'border-pink-200',
+      text: 'text-pink-600',
+      hoverBorder: 'hover:border-pink-500',
+      badge: 'bg-pink-50 text-pink-600 border-pink-200',
+      actionText: 'text-pink-600 group-hover:text-pink-700',
     },
   },
 
-  // 化学：化学质量 (新科目与新工具)
+  // ================= 4. 历史（黄色 / 琥珀黄） =================
+  {
+    id: 'timeline',
+    title: '历史时间轴',
+    subject: 'history',
+    subjectName: '历史',
+    actionText: '浏览画卷',
+    icon: Clock,
+    accentColor: {
+      bg: 'bg-amber-50',
+      border: 'border-amber-200',
+      text: 'text-amber-700',
+      hoverBorder: 'hover:border-amber-500',
+      badge: 'bg-amber-50 text-amber-700 border-amber-200',
+      actionText: 'text-amber-700 group-hover:text-amber-800',
+    },
+  },
+  {
+    id: 'history-territory',
+    title: '历史版图',
+    subject: 'history',
+    subjectName: '历史',
+    actionText: '查看版图',
+    icon: Map,
+    accentColor: {
+      bg: 'bg-amber-50',
+      border: 'border-amber-200',
+      text: 'text-amber-700',
+      hoverBorder: 'hover:border-amber-500',
+      badge: 'bg-amber-50 text-amber-700 border-amber-200',
+      actionText: 'text-amber-700 group-hover:text-amber-800',
+    },
+  },
+  {
+    id: 'history-system',
+    title: '历史制度',
+    subject: 'history',
+    subjectName: '历史',
+    actionText: '研析制度',
+    icon: Landmark,
+    accentColor: {
+      bg: 'bg-amber-50',
+      border: 'border-amber-200',
+      text: 'text-amber-700',
+      hoverBorder: 'hover:border-amber-500',
+      badge: 'bg-amber-50 text-amber-700 border-amber-200',
+      actionText: 'text-amber-700 group-hover:text-amber-800',
+    },
+  },
+  {
+    id: 'history-context',
+    title: '历史脉络',
+    subject: 'history',
+    subjectName: '历史',
+    actionText: '梳理脉络',
+    icon: Layers,
+    accentColor: {
+      bg: 'bg-amber-50',
+      border: 'border-amber-200',
+      text: 'text-amber-700',
+      hoverBorder: 'hover:border-amber-500',
+      badge: 'bg-amber-50 text-amber-700 border-amber-200',
+      actionText: 'text-amber-700 group-hover:text-amber-800',
+    },
+  },
+  {
+    id: 'history-summary',
+    title: '历史知识点汇总',
+    subject: 'history',
+    subjectName: '历史',
+    actionText: '查阅汇总',
+    icon: BookmarkCheck,
+    accentColor: {
+      bg: 'bg-amber-50',
+      border: 'border-amber-200',
+      text: 'text-amber-700',
+      hoverBorder: 'hover:border-amber-500',
+      badge: 'bg-amber-50 text-amber-700 border-amber-200',
+      actionText: 'text-amber-700 group-hover:text-amber-800',
+    },
+  },
+
+  // ================= 5. 化学（紫色） =================
   {
     id: 'chemistry-mass',
     title: '化学质量',
@@ -227,14 +240,14 @@ const ALL_TOOLS: ToolDefinition[] = [
     actionText: '质量运算',
     icon: Scale,
     accentColor: {
-      bg: 'bg-[#FFF7ED]',
-      border: 'border-[#FED7AA]',
-      text: 'text-[#C2410C]',
-      hoverBorder: 'hover:border-[#C2410C]',
+      bg: 'bg-purple-50',
+      border: 'border-purple-200',
+      text: 'text-purple-700',
+      hoverBorder: 'hover:border-purple-600',
+      badge: 'bg-purple-50 text-purple-700 border-purple-200',
+      actionText: 'text-purple-700 group-hover:text-purple-800',
     },
   },
-
-  // 化学：元素周期表 (新工具：全屏铺满交互平台与实验卡片)
   {
     id: 'periodic-table',
     title: '元素周期表',
@@ -243,14 +256,16 @@ const ALL_TOOLS: ToolDefinition[] = [
     actionText: '全景操作',
     icon: Atom,
     accentColor: {
-      bg: 'bg-[#FAF1F0]',
-      border: 'border-[#ECCDC7]',
-      text: 'text-[#8C2E22]',
-      hoverBorder: 'hover:border-[#8C2E22]',
+      bg: 'bg-purple-50',
+      border: 'border-purple-200',
+      text: 'text-purple-700',
+      hoverBorder: 'hover:border-purple-600',
+      badge: 'bg-purple-50 text-purple-700 border-purple-200',
+      actionText: 'text-purple-700 group-hover:text-purple-800',
     },
   },
 
-  // 其他工具：默写表
+  // ================= 6. 其他工具（黑色） =================
   {
     id: 'dictation-sheet',
     title: '默写表',
@@ -259,14 +274,14 @@ const ALL_TOOLS: ToolDefinition[] = [
     actionText: '制作默写表',
     icon: FileSpreadsheet,
     accentColor: {
-      bg: 'bg-[#F8F9FA]',
-      border: 'border-[#000000]/25',
-      text: 'text-[#1E1B18]',
+      bg: 'bg-stone-100',
+      border: 'border-stone-300',
+      text: 'text-stone-900',
       hoverBorder: 'hover:border-black',
+      badge: 'bg-stone-100 text-stone-900 border-stone-300',
+      actionText: 'text-stone-900 group-hover:text-black',
     },
   },
-
-  // 其他工具：分贝检测仪
   {
     id: 'decibel',
     title: '分贝检测仪',
@@ -275,11 +290,64 @@ const ALL_TOOLS: ToolDefinition[] = [
     actionText: '开启检测',
     icon: Mic2,
     accentColor: {
-      bg: 'bg-[#EDF7F2]',
-      border: 'border-[#CDE5D8]',
-      text: 'text-[#0D9488]',
-      hoverBorder: 'hover:border-[#0D9488]',
+      bg: 'bg-stone-100',
+      border: 'border-stone-300',
+      text: 'text-stone-900',
+      hoverBorder: 'hover:border-black',
+      badge: 'bg-stone-100 text-stone-900 border-stone-300',
+      actionText: 'text-stone-900 group-hover:text-black',
     },
+  },
+];
+
+// 分类及其定制专属配色
+const CATEGORY_CONFIG: {
+  key: SubjectCategory;
+  label: string;
+  activeClass: string;
+  inactiveClass: string;
+}[] = [
+  {
+    key: 'all',
+    label: '全部',
+    activeClass: 'bg-black text-white border-black shadow-xs',
+    inactiveClass: 'bg-white text-stone-700 border-stone-300 hover:border-black hover:text-black',
+  },
+  {
+    key: 'chinese',
+    label: '语文',
+    activeClass: 'bg-red-600 text-white border-red-600 shadow-xs',
+    inactiveClass: 'bg-white text-red-700 border-red-200 hover:border-red-600 hover:text-red-700 hover:bg-red-50/50',
+  },
+  {
+    key: 'math',
+    label: '数学',
+    activeClass: 'bg-blue-600 text-white border-blue-600 shadow-xs',
+    inactiveClass: 'bg-white text-blue-700 border-blue-200 hover:border-blue-600 hover:text-blue-700 hover:bg-blue-50/50',
+  },
+  {
+    key: 'english',
+    label: '英语',
+    activeClass: 'bg-pink-500 text-white border-pink-500 shadow-xs',
+    inactiveClass: 'bg-white text-pink-600 border-pink-200 hover:border-pink-500 hover:text-pink-600 hover:bg-pink-50/50',
+  },
+  {
+    key: 'history',
+    label: '历史',
+    activeClass: 'bg-amber-500 text-white border-amber-500 shadow-xs',
+    inactiveClass: 'bg-white text-amber-700 border-amber-200 hover:border-amber-500 hover:text-amber-700 hover:bg-amber-50/50',
+  },
+  {
+    key: 'chemistry',
+    label: '化学',
+    activeClass: 'bg-purple-600 text-white border-purple-600 shadow-xs',
+    inactiveClass: 'bg-white text-purple-700 border-purple-200 hover:border-purple-600 hover:text-purple-700 hover:bg-purple-50/50',
+  },
+  {
+    key: 'other',
+    label: '其他工具',
+    activeClass: 'bg-black text-white border-black shadow-xs',
+    inactiveClass: 'bg-white text-stone-800 border-stone-300 hover:border-black hover:text-black hover:bg-stone-50',
   },
 ];
 
@@ -289,16 +357,6 @@ export const ToolboxHome: React.FC<ToolboxHomeProps> = ({
   onSelectDeviceMode,
 }) => {
   const [activeCategory, setActiveCategory] = useState<SubjectCategory>('all');
-
-  const categories: { key: SubjectCategory; label: string }[] = [
-    { key: 'all', label: '全部' },
-    { key: 'chinese', label: '语文' },
-    { key: 'history', label: '历史' },
-    { key: 'math', label: '数学' },
-    { key: 'english', label: '英语' },
-    { key: 'chemistry', label: '化学' },
-    { key: 'other', label: '其他工具' },
-  ];
 
   const filteredTools = ALL_TOOLS.filter(
     (tool) => activeCategory === 'all' || tool.subject === activeCategory
@@ -322,7 +380,7 @@ export const ToolboxHome: React.FC<ToolboxHomeProps> = ({
           </h1>
         </div>
 
-        {/* 顶部右侧：设备模式切换按钮 + 分类过滤 */}
+        {/* 顶部右侧：设备模式切换按钮 */}
         <div className="flex flex-wrap items-center gap-3">
           {onSelectDeviceMode && (
             <div className="flex items-center bg-[#EFE8DC] p-1 rounded-xl border border-[#DDD0BE]">
@@ -357,22 +415,23 @@ export const ToolboxHome: React.FC<ToolboxHomeProps> = ({
         </div>
       </div>
 
-      {/* 学科分类选项卡 */}
+      {/* 学科分类选项卡：语数英、历史、化学、其他工具，分类按钮色彩严格对应 */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-        {categories.map((cat) => (
-          <button
-            key={cat.key}
-            type="button"
-            onClick={() => setActiveCategory(cat.key)}
-            className={`px-4 py-2 rounded-xl text-sm font-sans font-bold transition-all whitespace-nowrap cursor-pointer ${
-              activeCategory === cat.key
-                ? 'bg-[#8C2E22] text-white shadow-xs'
-                : 'bg-white text-[#6A5A4A] border border-[#DDD0BE] hover:border-[#8C2E22] hover:text-[#8C2E22]'
-            }`}
-          >
-            {cat.label}
-          </button>
-        ))}
+        {CATEGORY_CONFIG.map((cat) => {
+          const isActive = activeCategory === cat.key;
+          return (
+            <button
+              key={cat.key}
+              type="button"
+              onClick={() => setActiveCategory(cat.key)}
+              className={`px-4 py-2 rounded-xl text-sm font-sans font-bold transition-all whitespace-nowrap cursor-pointer border ${
+                isActive ? cat.activeClass : cat.inactiveClass
+              }`}
+            >
+              {cat.label}
+            </button>
+          );
+        })}
       </div>
 
       {/* 工具卡片列表网格 */}
@@ -392,19 +451,19 @@ export const ToolboxHome: React.FC<ToolboxHomeProps> = ({
                   >
                     <Icon className="w-6 h-6" />
                   </div>
-                  <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-[#FAF5EE] text-[#7A6B5C] border border-[#E8DEC9]">
+                  <span className={`text-xs font-bold px-2 py-0.5 rounded-md border ${tool.accentColor.badge}`}>
                     {tool.subjectName}
                   </span>
                 </div>
 
                 <div>
-                  <h3 className="text-lg font-serif font-bold text-[#1E1B18] group-hover:text-[#8C2E22] transition-colors">
+                  <h3 className="text-lg font-serif font-bold text-[#1E1B18] group-hover:text-black transition-colors">
                     {tool.title}
                   </h3>
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-[#F2ECE1] flex items-center justify-between text-xs font-bold text-[#8C2E22] group-hover:translate-x-1 transition-transform">
+              <div className={`pt-2 border-t border-stone-100 flex items-center justify-between text-xs font-bold ${tool.accentColor.actionText} group-hover:translate-x-1 transition-transform`}>
                 <span>{tool.actionText}</span>
                 <ArrowRight className="w-4 h-4" />
               </div>

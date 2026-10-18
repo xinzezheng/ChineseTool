@@ -46,6 +46,17 @@ export function App() {
   // 当前处于哪一个子工具：'toolbox' | 'wenyan' | 'timeline' | 'history-territory' | 'history-system' | 'history-context' | 'decibel' | 'quadratic' | 'english' | 'english-resources' | 'dictation-sheet'
   const [currentTool, setCurrentTool] = useState<ToolType | 'toolbox'>('toolbox');
 
+  // 从古诗或文言文页面点击“打印默写表”直达默写表的数据传递
+  const [initialDictationData, setInitialDictationData] = useState<{
+    type: 'poem' | 'wenyan';
+    data: any;
+  } | null>(null);
+
+  const handleNavigateToDictation = (item: { type: 'poem' | 'wenyan'; data: any }) => {
+    setInitialDictationData(item);
+    setCurrentTool('dictation-sheet');
+  };
+
   // 文章列表数据管理
   const [articles] = useState<Article[]>(DEFAULT_ARTICLES);
   const [selectedArticleId, setSelectedArticleId] = useState<string | null>(null);
@@ -153,8 +164,8 @@ export function App() {
         deviceMode === 'mobile' ? 'mobile-mode-active' : 'desktop-mode-active'
       }`}
     >
-      {/* 仅在手机模式下的子工具页面显示极简白色圆形图标返回按钮 */}
-      {deviceMode === 'mobile' && currentTool !== 'toolbox' && (
+      {/* 仅在手机模式下的子工具页面显示极简白色圆形图标返回按钮 (元素周期表有自己的横屏专属返回按钮) */}
+      {deviceMode === 'mobile' && currentTool !== 'toolbox' && currentTool !== 'periodic-table' && (
         <button
           type="button"
           onClick={() => {
@@ -274,8 +285,12 @@ export function App() {
         {/* 10. 默写表（点进去再次分为英语默写表和语文默写表两大工具框架） */}
         {currentTool === 'dictation-sheet' && (
           <DictationCenter
-            onBack={() => setCurrentTool('toolbox')}
+            onBack={() => {
+              setInitialDictationData(null);
+              setCurrentTool('toolbox');
+            }}
             deviceMode={deviceMode}
+            initialDictationData={initialDictationData}
           />
         )}
 
@@ -284,6 +299,7 @@ export function App() {
           <AncientPoetryTool
             onBack={() => setCurrentTool('toolbox')}
             deviceMode={deviceMode}
+            onNavigateToDictation={handleNavigateToDictation}
           />
         )}
 
@@ -315,6 +331,7 @@ export function App() {
                 }}
                 onOpenRecitation={() => {}}
                 targetSentenceIndex={targetSentenceIndex}
+                onNavigateToDictation={handleNavigateToDictation}
               />
             ) : (
               <div className="space-y-4">

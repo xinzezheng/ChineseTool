@@ -15,11 +15,13 @@ import {
   Copy,
   Check,
   BookmarkCheck,
+  Printer,
 } from 'lucide-react';
 
 interface AncientPoetryToolProps {
   onBack: () => void;
   deviceMode?: 'mobile' | 'desktop';
+  onNavigateToDictation?: (item: any) => void;
 }
 
 type PoemDisplayMode = 'parallel' | 'original' | 'translation' | 'keySentences';
@@ -27,6 +29,7 @@ type PoemDisplayMode = 'parallel' | 'original' | 'translation' | 'keySentences';
 export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
   onBack,
   deviceMode = 'desktop',
+  onNavigateToDictation,
 }) => {
   // 选中的具体古诗篇目
   const [selectedPoemId, setSelectedPoemId] = useState<string | null>(null);
@@ -242,18 +245,38 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
               </div>
             </div>
 
-            {/* 第二行：标题、作者、朝代与年级标签 */}
-            <div className="pt-2 border-t border-[#EFE7DA] flex items-baseline gap-2 flex-wrap">
-              <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#231F1B] leading-tight break-words">
-                《{selectedPoem.title}》
-              </h2>
-              <span className="text-xs px-2.5 py-0.5 rounded bg-[#FAF1F0] text-[#963826] border border-[#ECCDC7] font-serif font-bold whitespace-nowrap">
-                [{selectedPoem.dynasty}] {selectedPoem.author}
-              </span>
-              <span className="text-xs text-[#7A7063] font-serif whitespace-nowrap">
-                · {getGradeLabel(selectedPoem.grade)}
-                {getVolumeLabel(selectedPoem.volume)}
-              </span>
+            {/* 第二行：标题、作者、朝代与年级标签 + 打印默写表按钮 */}
+            <div className="pt-2 border-t border-[#EFE7DA] flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-baseline gap-2 flex-wrap">
+                <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#231F1B] leading-tight break-words">
+                  《{selectedPoem.title}》
+                </h2>
+                <span className="text-xs px-2.5 py-0.5 rounded bg-[#FAF1F0] text-[#963826] border border-[#ECCDC7] font-serif font-bold whitespace-nowrap">
+                  [{selectedPoem.dynasty}] {selectedPoem.author}
+                </span>
+                <span className="text-xs text-[#7A7063] font-serif whitespace-nowrap">
+                  · {getGradeLabel(selectedPoem.grade)}
+                  {getVolumeLabel(selectedPoem.volume)}
+                </span>
+              </div>
+
+              {/* 标题右侧添加打印按钮，点进去直接跳转至默写表页面 */}
+              {onNavigateToDictation && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onNavigateToDictation({
+                      type: 'poem',
+                      data: selectedPoem,
+                    })
+                  }
+                  className="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer transition-all shrink-0"
+                  title="直接制作并打印该诗的默写表"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>打印默写表</span>
+                </button>
+              )}
             </div>
           </div>
 

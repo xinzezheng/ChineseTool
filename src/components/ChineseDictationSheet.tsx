@@ -1,1169 +1,862 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef, useMemo, useEffect } from 'react';
 import {
   ArrowLeft,
-  BookOpen,
   Printer,
-  Plus,
   Trash2,
-  ScrollText,
-  FileText,
-  Underline,
+  Plus,
   Search,
-  Sparkles,
-  Sliders,
-  ChevronRight,
-  Eye,
+  BookOpen,
+  Feather,
+  FileText,
+  RotateCcw,
   Check,
+  Underline
 } from 'lucide-react';
-import {
-  PoemEntry,
-  PoemLinePair,
-  WenyanPassage,
-  WenyanSentenceItem,
-  POETRY_DATABASE,
-  WENYAN_DATABASE,
-} from '../data/chineseClassicData';
+import { ANCIENT_POEMS } from '../data/ancientPoemsData';
+import { DEFAULT_ARTICLES } from '../data/defaultArticles';
+import { matchesPinyinOrText, getPinyinInitials } from '../utils/pinyinUtils';
+
+export interface DictationLinePair {
+  id: string;
+  frontText: string;
+  backText: string;
+  punctuation: string;
+}
+
+export interface DictationEntry {
+  id: string;
+  sourceId: string;
+  type: 'poem' | 'wenyan';
+  orderNumber: number;
+  title: string;
+  dynasty: string;
+  author: string;
+  pairs: DictationLinePair[];
+}
 
 interface ChineseDictationSheetProps {
   onBack: () => void;
   deviceMode?: 'mobile' | 'desktop';
+  initialItem?: {
+    type: 'poem' | 'wenyan';
+    data: any;
+  } | null;
 }
 
-export type ChineseClassicTab = 'poem' | 'wenyan';
+// 统一标准：将古诗单行分割为前后半句
+function splitPoemLineToPair(line: string, index: number): DictationLinePair {
+  const cleanLine = line.trim();
+  // 按照逗号、分号、问号或感叹号分割
+  const match = cleanLine.match(/^(.*?)[，,；;](.*?)[。？！?!]?$/);
+  let front = '';
+  let back = '';
+  let punct = '。';
+
+  if (match) {
+    front = match[1].trim();
+    back = match[2].trim();
+    if (cleanLine.endsWith('？') || cleanLine.endsWith('?')) punct = '？';
+    else if (cleanLine.endsWith('！') || cleanLine.endsWith('!')) punct = '！';
+    else if (cleanLine.endsWith('；') || cleanLine.endsWith(';')) punct = '；';
+    else punct = '。';
+  } else {
+    // 若没有逗号，按中间截断或整句
+    if (cleanLine.length >= 6) {
+      const half = Math.floor(cleanLine.length / 2);
+      front = cleanLine.slice(0, half);
+      back = cleanLine.slice(half).replace(/[。？！?!]/g, '');
+    } else {
+      front = cleanLine.replace(/[。？！?!]/g, '');
+      back = '';
+    }
+  }
+
+  // 经典算法：奇数题留前句默写后句，偶数题留后句默写前句
+  return {
+    id: `pair_${Date.now()}_${index}_${Math.random().toString(36).slice(2, 6)}`,
+    frontText: index % 2 === 0 ? front : '',
+    backText: index % 2 === 0 ? '' : back,
+    punctuation: punct,
+  };
+}
+
+// 统一标准：将文言文句子对或整句拆解为默写对
+function splitWenyanSentenceToPair(original: string, index: number): DictationLinePair {
+  const clean = original.trim();
+  const match = clean.match(/^(.*?)[，,](.*?)[。？！?!；;]?$/);
+  let front = '';
+  let back = '';
+  let punct = '。';
+
+  if (match) {
+    front = match[1].trim();
+    back = match[2].trim();
+    if (clean.endsWith('？') || clean.endsWith('?')) punct = '？';
+    else if (clean.endsWith('！') || clean.endsWith('!')) punct = '！';
+    else if (clean.endsWith('；') || clean.endsWith(';')) punct = '；';
+  } else {
+    if (clean.length > 8) {
+      const half = Math.floor(clean.length / 2);
+      front = clean.slice(0, half);
+      back = clean.slice(half).replace(/[。？！?!；;]/g, '');
+    } else {
+      front = clean.replace(/[。？！?!；;]/g, '');
+      back = '';
+    }
+  }
+
+  return {
+    id: `pair_${Date.now()}_${index}_${Math.random().toString(36).slice(2, 6)}`,
+    frontText: index % 2 === 0 ? front : '',
+    backText: index % 2 === 0 ? '' : back,
+    punctuation: punct,
+  };
+}
 
 export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
   onBack,
+  initialItem
 }) => {
-  // 右上角切换：古诗 vs 文言文（简洁无废话）
-  const [activeTab, setActiveTab] = useState<ChineseClassicTab>('poem');
+  // 试卷大标题
+  const [sheetTitle, setSheetTitle] = useState('中考语文 古诗文必背名句默写过关测试');
 
-  // ================= 1. 古诗状态管理（初始完全空白） =================
-  const [poemTitle, setPoemTitle] = useState('中考语文 古诗名句默写');
-  const [poems, setPoems] = useState<PoemEntry[]>([]);
-  // 当前正在独立小窗口中编辑的古诗索引（避免堆叠在微小方框中）
-  const [activePoemIndex, setActivePoemIndex] = useState<number>(0);
+  // 统一的已选默写篇目列表（古诗与文言文合并一体生成）
+  const [entries, setEntries] = useState<DictationEntry[]>([]);
+  // 当前处于编辑状态的篇目索引
+  const [activeEntryIndex, setActiveEntryIndex] = useState<number>(0);
 
-  // 古诗库搜索关键词与搜索下拉
-  const [poemSearchQuery, setPoemSearchQuery] = useState('');
-  const [showPoemSearchResults, setShowPoemSearchResults] = useState(false);
+  // 全文搜索关键词
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showSearchResults, setShowSearchResults] = useState(false);
 
-  // 过滤古诗库
-  const filteredPoemDb = useMemo(() => {
-    const q = poemSearchQuery.trim().toLowerCase();
-    if (!q) return POETRY_DATABASE.slice(0, 10);
-    return POETRY_DATABASE.filter(
-      (p) =>
-        p.title.toLowerCase().includes(q) ||
-        p.author.toLowerCase().includes(q) ||
-        (p.dynasty && p.dynasty.toLowerCase().includes(q)) ||
-        p.pairs.some(
-          (pair) =>
-            (pair.frontText && pair.frontText.toLowerCase().includes(q)) ||
-            (pair.backText && pair.backText.toLowerCase().includes(q))
-        )
-    );
-  }, [poemSearchQuery]);
+  // 综合古诗与文言文完整资料库（保证所有古诗、文言文都能搜得到）
+  const unifiedDatabase = useMemo(() => {
+    const list: {
+      id: string;
+      sourceId: string;
+      type: 'poem' | 'wenyan';
+      title: string;
+      dynasty: string;
+      author: string;
+      gradeLabel: string;
+      pinyinInitials: string;
+      authorInitials: string;
+      rawLines?: string[];
+      rawSentencePairs?: { original: string; translation?: string }[];
+    }[] = [];
 
-  // 从古诗库一键选中导入古诗（自动添加朝代、名字、标题与所有句对）
-  const handleSelectPoemFromDb = (dbPoem: PoemEntry) => {
-    const newPoem: PoemEntry = {
-      id: `poem_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
-      orderNumber: poems.length + 1,
-      title: dbPoem.title,
-      dynasty: dbPoem.dynasty || '',
-      author: dbPoem.author,
-      // 默认提供默写填空：前句留字，后句默写挖空（或者对称留空）
-      pairs: dbPoem.pairs.map((p, idx) => ({
-        id: `pair_${Date.now()}_${idx}`,
-        // 奇数题留前句默写后句，偶数题留后句默写前句（形成经典训练格式）
-        frontText: idx % 2 === 0 ? p.frontText : '',
-        backText: idx % 2 === 0 ? '' : p.backText,
-        punctuation: p.punctuation || '。',
-      })),
-    };
+    // 1. 全部初中古诗
+    ANCIENT_POEMS.forEach((poem) => {
+      const gradeMap: Record<string, string> = {
+        grade7: '七年级',
+        grade8: '八年级',
+        grade9: '九年级',
+      };
+      const volMap: Record<string, string> = {
+        vol1: '上册',
+        vol2: '下册',
+      };
+      const gradeLabel = `${gradeMap[poem.grade] || ''}${volMap[poem.volume] || ''}`;
 
-    setPoems((prev) => [...prev, newPoem]);
-    setActivePoemIndex(poems.length); // 聚焦到新建的古诗
-    setPoemSearchQuery('');
-    setShowPoemSearchResults(false);
-  };
-
-  // 手动添加一首全新空白古诗
-  const handleAddBlankPoem = () => {
-    const newPoem: PoemEntry = {
-      id: `poem_${Date.now()}`,
-      orderNumber: poems.length + 1,
-      title: '',
-      dynasty: '',
-      author: '',
-      pairs: [
-        { id: `pair_${Date.now()}_1`, frontText: '', backText: '', punctuation: '。' },
-        { id: `pair_${Date.now()}_2`, frontText: '', backText: '', punctuation: '。' },
-      ],
-    };
-    setPoems((prev) => [...prev, newPoem]);
-    setActivePoemIndex(poems.length);
-  };
-
-  // 删除某首诗
-  const handleDeletePoem = (index: number) => {
-    setPoems((prev) => {
-      const next = prev.filter((_, i) => i !== index);
-      return next.map((p, idx) => ({ ...p, orderNumber: idx + 1 }));
-    });
-    if (activePoemIndex >= index && activePoemIndex > 0) {
-      setActivePoemIndex((prev) => prev - 1);
-    }
-  };
-
-  // 给当前诗增加一行句对
-  const handleAddPairToActivePoem = () => {
-    if (poems.length === 0 || !poems[activePoemIndex]) return;
-    setPoems((prev) => {
-      const next = [...prev];
-      const target = next[activePoemIndex];
-      target.pairs.push({
-        id: `pair_${Date.now()}_${target.pairs.length}`,
-        frontText: '',
-        backText: '',
-        punctuation: '。',
+      list.push({
+        id: `db_poem_${poem.id}`,
+        sourceId: poem.id,
+        type: 'poem',
+        title: poem.title,
+        dynasty: poem.dynasty || '古代',
+        author: poem.author,
+        gradeLabel,
+        pinyinInitials: getPinyinInitials(poem.title),
+        authorInitials: getPinyinInitials(poem.author),
+        rawLines: poem.lines,
       });
-      return next;
     });
+
+    // 2. 全部初中文言文
+    DEFAULT_ARTICLES.forEach((art) => {
+      const gradeMap: Record<string, string> = {
+        grade7: '七年级',
+        grade8: '八年级',
+        grade9: '九年级',
+      };
+      const volMap: Record<string, string> = {
+        vol1: '上册',
+        vol2: '下册',
+      };
+      const gradeLabel = `${gradeMap[art.grade] || ''}${volMap[art.volume] || ''}`;
+
+      list.push({
+        id: `db_wenyan_${art.id}`,
+        sourceId: art.id,
+        type: 'wenyan',
+        title: art.title,
+        dynasty: art.dynasty || '古代',
+        author: art.author,
+        gradeLabel,
+        pinyinInitials: getPinyinInitials(art.title),
+        authorInitials: getPinyinInitials(art.author),
+        rawSentencePairs: art.sentencePairs,
+      });
+    });
+
+    return list;
+  }, []);
+
+  // 搜索过滤（支持篇名汉字、作者、正文句式，以及拼音首字母模糊匹配）
+  const searchResults = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) {
+      // 默认推荐经典常考篇目
+      return unifiedDatabase.slice(0, 12);
+    }
+
+    return unifiedDatabase.filter((item) => {
+      // 1. 标题中文或拼音首字母匹配
+      if (matchesPinyinOrText(item.title, q)) return true;
+      // 2. 作者中文或拼音首字母匹配
+      if (matchesPinyinOrText(item.author, q)) return true;
+      // 3. 朝代匹配
+      if (item.dynasty && item.dynasty.toLowerCase().includes(q)) return true;
+      // 4. 古诗诗句包含匹配
+      if (item.rawLines && item.rawLines.some((l) => l.toLowerCase().includes(q))) return true;
+      // 5. 文言文句子包含匹配
+      if (item.rawSentencePairs && item.rawSentencePairs.some((s) => s.original.toLowerCase().includes(q))) return true;
+
+      return false;
+    });
+  }, [searchQuery, unifiedDatabase]);
+
+  // 从数据库一键导入篇目（沿用之前的经典默写挖空算法直接导入）
+  const handleImportItem = (dbItem: (typeof unifiedDatabase)[0]) => {
+    let pairs: DictationLinePair[] = [];
+
+    if (dbItem.type === 'poem' && dbItem.rawLines) {
+      pairs = dbItem.rawLines.map((line, idx) => splitPoemLineToPair(line, idx));
+    } else if (dbItem.type === 'wenyan' && dbItem.rawSentencePairs) {
+      pairs = dbItem.rawSentencePairs.map((s, idx) => splitWenyanSentenceToPair(s.original, idx));
+    }
+
+    const newEntry: DictationEntry = {
+      id: `entry_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      sourceId: dbItem.sourceId,
+      type: dbItem.type,
+      orderNumber: entries.length + 1,
+      title: dbItem.title,
+      dynasty: dbItem.dynasty,
+      author: dbItem.author,
+      pairs,
+    };
+
+    setEntries((prev) => [...prev, newEntry]);
+    setActiveEntryIndex(entries.length);
+    setSearchQuery('');
+    setShowSearchResults(false);
   };
 
-  // 删除当前诗的某一行句对
-  const handleDeletePairFromActivePoem = (pairIndex: number) => {
-    if (poems.length === 0 || !poems[activePoemIndex]) return;
-    setPoems((prev) => {
+  // 响应来自古诗研习或文言文阅读页面的直接跳转导入请求
+  useEffect(() => {
+    if (!initialItem) return;
+
+    if (initialItem.type === 'poem' && initialItem.data) {
+      const p = initialItem.data;
+      const pairs = (p.lines || []).map((line: string, idx: number) => splitPoemLineToPair(line, idx));
+      const newEntry: DictationEntry = {
+        id: `entry_init_${Date.now()}`,
+        sourceId: p.id || 'p-init',
+        type: 'poem',
+        orderNumber: entries.length + 1,
+        title: p.title || '',
+        dynasty: p.dynasty || '',
+        author: p.author || '',
+        pairs,
+      };
+      setEntries([newEntry]);
+      setActiveEntryIndex(0);
+    } else if (initialItem.type === 'wenyan' && initialItem.data) {
+      const art = initialItem.data;
+      const sentencePairs = art.sentencePairs || [];
+      const pairs = sentencePairs.map((s: any, idx: number) =>
+        splitWenyanSentenceToPair(s.original || '', idx)
+      );
+      const newEntry: DictationEntry = {
+        id: `entry_init_${Date.now()}`,
+        sourceId: art.id || 'w-init',
+        type: 'wenyan',
+        orderNumber: entries.length + 1,
+        title: art.title || '',
+        dynasty: art.dynasty || '',
+        author: art.author || '',
+        pairs,
+      };
+      setEntries([newEntry]);
+      setActiveEntryIndex(0);
+    }
+  }, [initialItem]);
+
+  // 当前正在微调的篇目
+  const currentEntry = entries[activeEntryIndex] || null;
+
+  // 更新当前篇目属性
+  const handleUpdateCurrentEntry = (field: 'title' | 'dynasty' | 'author', val: string) => {
+    if (!currentEntry) return;
+    setEntries((prev) => {
       const next = [...prev];
-      next[activePoemIndex].pairs = next[activePoemIndex].pairs.filter((_, i) => i !== pairIndex);
+      next[activeEntryIndex] = { ...next[activeEntryIndex], [field]: val };
       return next;
     });
   };
 
-  // 修改当前诗基础属性
-  const handleUpdateActivePoem = (field: keyof PoemEntry, val: any) => {
-    if (poems.length === 0 || !poems[activePoemIndex]) return;
-    setPoems((prev) => {
-      const next = [...prev];
-      next[activePoemIndex] = { ...next[activePoemIndex], [field]: val };
-      return next;
-    });
-  };
-
-  // 修改当前诗句子对属性
-  const handleUpdateActivePair = (
+  // 更新某题句对的文本
+  const handleUpdatePairText = (
     pairIndex: number,
-    field: keyof PoemLinePair,
+    field: 'frontText' | 'backText' | 'punctuation',
     val: string
   ) => {
-    if (poems.length === 0 || !poems[activePoemIndex]) return;
-    setPoems((prev) => {
+    if (!currentEntry) return;
+    setEntries((prev) => {
       const next = [...prev];
-      const targetPair = next[activePoemIndex].pairs[pairIndex];
-      next[activePoemIndex].pairs[pairIndex] = { ...targetPair, [field]: val };
+      const entry = { ...next[activeEntryIndex] };
+      const pairs = [...entry.pairs];
+      pairs[pairIndex] = { ...pairs[pairIndex], [field]: val };
+      entry.pairs = pairs;
+      next[activeEntryIndex] = entry;
       return next;
     });
   };
 
-  // ================= 2. 文言文状态管理（初始完全空白） =================
-  const [wenyanPassages, setWenyanPassages] = useState<WenyanPassage[]>([]);
-  const [activeWenyanIndex, setActiveWenyanIndex] = useState<number>(0);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-
-  // 文言文库搜索
-  const [wenyanSearchQuery, setWenyanSearchQuery] = useState('');
-  const [showWenyanSearchResults, setShowWenyanSearchResults] = useState(false);
-
-  // 过滤文言文库
-  const filteredWenyanDb = useMemo(() => {
-    const q = wenyanSearchQuery.trim().toLowerCase();
-    if (!q) return WENYAN_DATABASE.slice(0, 10);
-    return WENYAN_DATABASE.filter(
-      (w) =>
-        w.title.toLowerCase().includes(q) ||
-        (w.author && w.author.toLowerCase().includes(q)) ||
-        (w.dynasty && w.dynasty.toLowerCase().includes(q)) ||
-        w.content.toLowerCase().includes(q)
-    );
-  }, [wenyanSearchQuery]);
-
-  // 从文言文库导入（自动填充朝代、作者、标题、全文及分句）
-  const handleSelectWenyanFromDb = (dbWenyan: WenyanPassage) => {
-    // 制作挖空文本：将部分句子自动替换为下划线，或者使用原有全文
-    const newPassage: WenyanPassage = {
-      id: `wenyan_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
-      title: dbWenyan.title,
-      dynasty: dbWenyan.dynasty || '',
-      author: dbWenyan.author || '',
-      content: dbWenyan.content,
-      customLineHeight: 3.2,
-      sentenceList: dbWenyan.sentenceList ? JSON.parse(JSON.stringify(dbWenyan.sentenceList)) : [],
-    };
-
-    setWenyanPassages((prev) => [...prev, newPassage]);
-    setActiveWenyanIndex(wenyanPassages.length);
-    setWenyanSearchQuery('');
-    setShowWenyanSearchResults(false);
-  };
-
-  // 手动添加一篇空白文言文
-  const handleAddBlankWenyan = () => {
-    const newPassage: WenyanPassage = {
-      id: `wenyan_${Date.now()}`,
-      title: '',
-      dynasty: '',
-      author: '',
-      content: '',
-      customLineHeight: 3.2,
-      sentenceList: [],
-    };
-    setWenyanPassages((prev) => [...prev, newPassage]);
-    setActiveWenyanIndex(wenyanPassages.length);
-  };
-
-  // 当前激活的文言文
-  const currentWenyan = wenyanPassages[activeWenyanIndex] || null;
-
-  // 更新当前文言文字段
-  const handleUpdateCurrentWenyan = (field: keyof WenyanPassage, val: any) => {
-    if (!currentWenyan) return;
-    setWenyanPassages((prev) => {
+  // 添加一行题句对
+  const handleAddPair = () => {
+    if (!currentEntry) return;
+    setEntries((prev) => {
       const next = [...prev];
-      next[activeWenyanIndex] = { ...next[activeWenyanIndex], [field]: val };
+      const entry = { ...next[activeEntryIndex] };
+      entry.pairs = [
+        ...entry.pairs,
+        {
+          id: `pair_${Date.now()}`,
+          frontText: '',
+          backText: '',
+          punctuation: '。',
+        },
+      ];
+      next[activeEntryIndex] = entry;
       return next;
     });
   };
 
-  // 删除当前文言文篇目
-  const handleDeleteCurrentWenyan = () => {
-    setWenyanPassages((prev) => prev.filter((_, i) => i !== activeWenyanIndex));
-    if (activeWenyanIndex > 0) {
-      setActiveWenyanIndex((prev) => prev - 1);
+  // 删除某行题句对
+  const handleDeletePair = (pairIndex: number) => {
+    if (!currentEntry) return;
+    setEntries((prev) => {
+      const next = [...prev];
+      const entry = { ...next[activeEntryIndex] };
+      entry.pairs = entry.pairs.filter((_, idx) => idx !== pairIndex);
+      next[activeEntryIndex] = entry;
+      return next;
+    });
+  };
+
+  // 挖空策略快速切换：交替挖空 / 全部挖空后句 / 全部挖空前句
+  const handleApplyBlankMode = (mode: 'alternate' | 'allBack' | 'allFront') => {
+    if (!currentEntry) return;
+
+    // 先还原原始完整句子
+    const restored = currentEntry.pairs.map((p) => {
+      const full = (p.frontText + p.backText).trim();
+      return { full, punct: p.punctuation };
+    });
+
+    setEntries((prev) => {
+      const next = [...prev];
+      const entry = { ...next[activeEntryIndex] };
+      entry.pairs = entry.pairs.map((p, idx) => {
+        const item = restored[idx];
+        const half = Math.floor(item.full.length / 2);
+        const f = item.full.slice(0, half);
+        const b = item.full.slice(half);
+
+        if (mode === 'alternate') {
+          return {
+            ...p,
+            frontText: idx % 2 === 0 ? f : '',
+            backText: idx % 2 === 0 ? '' : b,
+          };
+        } else if (mode === 'allBack') {
+          return {
+            ...p,
+            frontText: f,
+            backText: '',
+          };
+        } else {
+          return {
+            ...p,
+            frontText: '',
+            backText: b,
+          };
+        }
+      });
+      next[activeEntryIndex] = entry;
+      return next;
+    });
+  };
+
+  // 移除整篇篇目
+  const handleDeleteEntry = (index: number) => {
+    setEntries((prev) => {
+      const next = prev.filter((_, i) => i !== index);
+      return next.map((e, idx) => ({ ...e, orderNumber: idx + 1 }));
+    });
+    if (activeEntryIndex >= index && activeEntryIndex > 0) {
+      setActiveEntryIndex((prev) => prev - 1);
     }
   };
 
-  // 单独删除文言文的某一分句（前句或后句）
-  const handleDeleteWenyanSentencePart = (
-    sentenceIndex: number,
-    part: 'front' | 'back' | 'all'
-  ) => {
-    if (!currentWenyan || !currentWenyan.sentenceList) return;
-    setWenyanPassages((prev) => {
-      const next = [...prev];
-      const target = next[activeWenyanIndex];
-      if (!target.sentenceList) return next;
-
-      if (part === 'all') {
-        target.sentenceList = target.sentenceList.filter((_, i) => i !== sentenceIndex);
-      } else if (part === 'front') {
-        target.sentenceList[sentenceIndex].frontText = '';
-        target.sentenceList[sentenceIndex].isBlankFront = true;
-      } else if (part === 'back') {
-        target.sentenceList[sentenceIndex].backText = '';
-        target.sentenceList[sentenceIndex].isBlankBack = true;
-      }
-
-      // 同步刷新 content 预览文本
-      target.content = target.sentenceList
-        .map((s) => {
-          const f = s.isBlankFront || !s.frontText ? '________' : s.frontText;
-          const b = s.isBlankBack || !s.backText ? '________' : s.backText;
-          return `${f}，${b}${s.punctuation || '。'}`;
-        })
-        .join('');
-
-      return next;
-    });
-  };
-
-  // 快捷插入下划线挖空标记
-  const handleInsertUnderline = (len: number = 8) => {
-    const textarea = textareaRef.current;
-    if (!textarea || !currentWenyan) return;
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
-    const current = currentWenyan.content;
-    const underlineStr = '________';
-    const updated = current.substring(0, start) + underlineStr + current.substring(end);
-    handleUpdateCurrentWenyan('content', updated);
-    setTimeout(() => {
-      textarea.focus();
-      textarea.setSelectionRange(start + underlineStr.length, start + underlineStr.length);
-    }, 0);
-  };
-
-  // 将选中选区一键转化为下划线挖空
-  const handleWrapSelectionAsUnderline = () => {
-    const textarea = textareaRef.current;
-    if (!textarea || !currentWenyan) return;
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
-    const current = currentWenyan.content;
-    const selected = current.substring(start, end);
-    const underlineStr = selected ? '_'.repeat(Math.max(selected.length * 2, 6)) : '________';
-    const updated = current.substring(0, start) + underlineStr + current.substring(end);
-    handleUpdateCurrentWenyan('content', updated);
-    setTimeout(() => {
-      textarea.focus();
-      textarea.setSelectionRange(start + underlineStr.length, start + underlineStr.length);
-    }, 0);
-  };
-
-  // 打印功能
+  // 打印
   const handlePrint = () => {
     window.print();
   };
 
-  // 动态计算字符数并生成加粗对齐下划线
-  const renderPoemUnderline = (targetLengthText?: string, defaultChars: number = 5) => {
-    const clean = targetLengthText?.replace(/[\s\p{P}]/gu, '') || '';
-    const charCount = clean.length > 0 ? clean.length : defaultChars;
-    const pxWidth = Math.max(130, Math.min(270, charCount * 28 + 20));
-    return (
-      <span
-        style={{ width: `${pxWidth}px` }}
-        className="inline-block border-b-2 border-black h-5 align-middle mx-1 font-bold"
-      />
-    );
-  };
-
-  // 渲染文言文正文中的挖空下划线（图二格式，全文字号加粗放大）
-  const renderWenyanFormattedText = (rawContent: string, lineHeight: number = 3.2) => {
-    const lines = rawContent.split('\n');
-
-    return lines.map((line, lineIdx) => {
-      if (!line.trim()) return <div key={lineIdx} className="h-4" />;
-      const parts = line.split(/(_{2,})/g);
-
-      return (
-        <p
-          key={lineIdx}
-          style={{ lineHeight: `${lineHeight}rem` }}
-          className="text-lg sm:text-xl font-bold tracking-wide text-justify indent-10 font-serif text-black"
-        >
-          {parts.map((part, pIdx) => {
-            if (part.startsWith('__')) {
-              const underlineLength = Math.max(110, Math.min(240, part.length * 16));
-              return (
-                <span
-                  key={pIdx}
-                  style={{ minWidth: `${underlineLength}px` }}
-                  className="inline-block border-b-2 border-black align-baseline mx-1.5 h-6 font-bold"
-                />
-              );
-            }
-            return <span key={pIdx} className="font-bold">{part}</span>;
-          })}
-        </p>
-      );
-    });
-  };
-
-  // 古诗双栏排版：左栏前一半，右栏后一半
-  const halfLength = Math.ceil(poems.length / 2);
-  const leftColumnPoems = poems.slice(0, halfLength);
-  const rightColumnPoems = poems.slice(halfLength);
-
   return (
-    <div className="max-w-6xl w-full mx-auto px-2 sm:px-4 lg:px-6 py-4 flex-1 flex flex-col space-y-5 font-serif select-none">
-      {/* 1. 顶栏：返回按钮 + 标题 + 右上角古诗/文言文模式切换（干净干练，无废话） */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between bg-white p-3.5 sm:p-4 rounded-2xl border border-[#E2D8C8] shadow-xs gap-3">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onBack}
-            className="p-2 rounded-xl bg-[#FAF5EE] hover:bg-[#F0E6D8] text-[#4A3B2C] border border-[#DDD0BC] transition-colors cursor-pointer flex items-center gap-1.5 text-xs sm:text-sm font-bold"
-            title="返回默写中心"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>返回</span>
-          </button>
+    <div className="w-full min-h-screen bg-[#FDFBF7] flex flex-col font-serif select-none pb-12">
+      <style>{`
+        @media print {
+          body {
+            background: white !important;
+            margin: 0 !important;
+            padding: 0 !important;
+          }
+          .no-print {
+            display: none !important;
+          }
+          .print-paper {
+            box-shadow: none !important;
+            border: 2px solid black !important;
+            margin: 0 auto !important;
+            padding: 24mm 20mm !important;
+            width: 100% !important;
+            page-break-after: always !important;
+          }
+        }
+      `}</style>
 
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#8C2E22] text-white flex items-center justify-center shadow-xs">
-              <BookOpen className="w-5 h-5" />
-            </div>
-            <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-[#1E1B18] tracking-tight">
-                语文默写表
-              </h1>
-            </div>
+      {/* 顶部主导航栏 */}
+      <header className="sticky top-0 z-30 bg-[#FDFBF7]/95 backdrop-blur-md border-b border-[#E8DEC9] shadow-2xs py-2.5 px-4 sm:px-8 no-print">
+        <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={onBack}
+              className="px-3 py-1.5 rounded-xl bg-white hover:bg-[#F3ECE0] text-[#7C2D12] border border-[#DDD0BC] transition-all cursor-pointer shadow-xs active:scale-95 flex items-center gap-1 text-xs sm:text-sm font-bold"
+            >
+              <ArrowLeft className="w-4 h-4 text-[#8C2E22]" />
+              <span>返回</span>
+            </button>
+            <h1 className="text-base sm:text-xl font-bold text-[#1F1C18]">
+              语文古诗文默写表
+            </h1>
+            <span className="text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-800 font-sans font-bold">
+              古诗 + 文言文 合并生成
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handlePrint}
+              disabled={entries.length === 0}
+              className="px-4 py-2 rounded-xl bg-black text-white hover:bg-neutral-800 text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-40"
+            >
+              <Printer className="w-4 h-4 text-emerald-300" />
+              <span>直接打印试卷</span>
+            </button>
           </div>
         </div>
+      </header>
 
-        {/* 右上角模式切换器：古诗 vs 文言文（精简名称，无多余冗词） */}
-        <div className="flex items-center bg-[#EAE0CE] p-1.5 rounded-xl shadow-inner self-end sm:self-auto">
-          <button
-            type="button"
-            onClick={() => setActiveTab('poem')}
-            className={`flex items-center gap-2 px-5 py-2 rounded-lg text-sm sm:text-base font-bold transition-all cursor-pointer ${
-              activeTab === 'poem'
-                ? 'bg-[#8C2E22] text-white shadow-xs'
-                : 'text-[#695C4C] hover:text-black'
-            }`}
-          >
-            <ScrollText className="w-4 h-4" />
-            <span>古诗</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('wenyan')}
-            className={`flex items-center gap-2 px-5 py-2 rounded-lg text-sm sm:text-base font-bold transition-all cursor-pointer ${
-              activeTab === 'wenyan'
-                ? 'bg-[#2B4C7E] text-white shadow-xs'
-                : 'text-[#695C4C] hover:text-black'
-            }`}
-          >
-            <FileText className="w-4 h-4" />
-            <span>文言文</span>
-          </button>
-        </div>
-      </div>
-
-      {/* ================= 2. 古诗模式 ================= */}
-      {activeTab === 'poem' && (
-        <div className="space-y-5">
-          {/* 编辑区域 */}
-          <div className="bg-white p-5 sm:p-6 rounded-2xl border border-[#E2D8C8] shadow-xs space-y-5">
-            {/* 顶栏：搜索古诗库 + 快速选择 */}
-            <div className="relative">
-              <div className="flex items-center gap-2">
-                <div className="relative flex-1">
-                  <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
-                  <input
-                    type="text"
-                    value={poemSearchQuery}
-                    onFocus={() => setShowPoemSearchResults(true)}
-                    onChange={(e) => {
-                      setPoemSearchQuery(e.target.value);
-                      setShowPoemSearchResults(true);
-                    }}
-                    placeholder="搜索并选用古诗（输入诗名、作者、朝代或诗句，如：观沧海、李白、望岳...）"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#DDD0BC] font-bold text-sm bg-[#FAF9F5] focus:bg-white focus:outline-none focus:border-black"
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={handleAddBlankPoem}
-                  className="px-4 py-2.5 rounded-xl bg-black text-white hover:bg-neutral-800 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs shrink-0"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>添加新诗</span>
-                </button>
-              </div>
-
-              {/* 搜索结果下拉浮层 */}
-              {showPoemSearchResults && (
-                <div className="absolute z-20 left-0 right-0 mt-2 bg-white rounded-2xl border border-[#D8CEBE] shadow-xl p-3 max-h-72 overflow-y-auto space-y-1 font-sans">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#EFE8DD] text-xs font-bold text-[#736353]">
-                    <span>古诗名篇知识库（点击一键载入诗名、朝代、作者与诗句）</span>
-                    <button
-                      type="button"
-                      onClick={() => setShowPoemSearchResults(false)}
-                      className="text-neutral-400 hover:text-black cursor-pointer text-xs"
-                    >
-                      关闭
-                    </button>
-                  </div>
-                  {filteredPoemDb.length === 0 ? (
-                    <div className="py-4 text-center text-xs text-neutral-400 font-bold">
-                      未找到相关古诗，可直接点击右上角“添加新诗”自行录入
-                    </div>
-                  ) : (
-                    filteredPoemDb.map((p) => (
-                      <div
-                        key={p.id}
-                        onClick={() => handleSelectPoemFromDb(p)}
-                        className="p-2.5 rounded-xl hover:bg-[#FAF6EC] cursor-pointer transition-all flex items-center justify-between text-xs sm:text-sm border border-transparent hover:border-[#DDD0BC]"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-[#8C2E22]">{p.title}</span>
-                          {p.dynasty && (
-                            <span className="text-xs px-2 py-0.5 rounded-md bg-neutral-100 text-neutral-600 font-bold">
-                              {p.dynasty}
-                            </span>
-                          )}
-                          <span className="text-neutral-700 font-bold">{p.author}</span>
-                        </div>
-                        <span className="text-xs text-neutral-400 truncate max-w-[200px]">
-                          {p.pairs[0]?.frontText}，{p.pairs[0]?.backText}
-                        </span>
-                      </div>
-                    ))
-                  )}
-                </div>
-              )}
+      {/* 主体操作区 */}
+      <main className="max-w-6xl w-full mx-auto px-4 sm:px-8 py-5 space-y-6 flex-1">
+        {/* 1. 篇目搜索栏 (按要求：不提供空白添加，只通过搜索或拼音首字母选用) */}
+        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#E2D8C8] shadow-xs space-y-3 no-print">
+          <div className="relative">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
+              <input
+                type="text"
+                value={searchQuery}
+                onFocus={() => setShowSearchResults(true)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setShowSearchResults(true);
+                }}
+                placeholder="搜索古诗或文言文（支持汉字、作者或拼音首字母，如: gch 观沧海、sx 三峡、lsm 陋室铭、als 爱莲说...）"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#DDD0BC] font-sans font-bold text-sm bg-[#FAF9F5] focus:bg-white focus:outline-none focus:border-red-600 transition-colors"
+              />
             </div>
 
-            {/* 大标题与诗歌切换控制条（右侧放独立诗歌按钮，消除括号废话） */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EFE8DD] pb-3">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-bold text-[#3B2F23]">试卷大标题:</span>
-                <input
-                  type="text"
-                  value={poemTitle}
-                  onChange={(e) => setPoemTitle(e.target.value)}
-                  placeholder="请输入大标题"
-                  className="px-3 py-1.5 rounded-xl border border-[#DDD0BC] font-bold text-sm text-black bg-[#FAF9F5] focus:bg-white focus:outline-none focus:border-black w-72"
-                />
-              </div>
-
-              {/* 独立小窗口切换按钮条（点击不同按钮控制不同诗歌，不再堆叠） */}
-              <div className="flex items-center gap-1.5 flex-wrap">
-                {poems.map((poem, pIdx) => (
+            {/* 搜索下拉结果浮层 */}
+            {showSearchResults && (
+              <div className="absolute z-30 left-0 right-0 mt-2 bg-white rounded-2xl border border-[#D8CEBE] shadow-2xl p-3 max-h-80 overflow-y-auto space-y-1 font-sans">
+                <div className="flex items-center justify-between pb-2 border-b border-[#EFE8DD] text-xs font-bold text-[#736353]">
+                  <span>共检索到 {searchResults.length} 篇课文（点击直接导入默写表）</span>
                   <button
-                    key={poem.id}
                     type="button"
-                    onClick={() => setActivePoemIndex(pIdx)}
-                    className={`px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                      activePoemIndex === pIdx
-                        ? 'bg-[#8C2E22] text-white shadow-xs'
-                        : 'bg-[#FAF6EC] text-[#55473A] hover:bg-[#F0E6D6] border border-[#DDD0BC]'
-                    }`}
+                    onClick={() => setShowSearchResults(false)}
+                    className="text-neutral-400 hover:text-black cursor-pointer text-xs"
                   >
-                    <span>{pIdx + 1}.</span>
-                    <span className="truncate max-w-[90px]">
-                      {poem.title || '新诗'}
-                    </span>
+                    关闭
                   </button>
-                ))}
-              </div>
-            </div>
-
-            {/* 单独一个大页面小窗口：编辑当前选中的一首诗（不堆叠，宽敞大方） */}
-            {poems.length > 0 && poems[activePoemIndex] ? (
-              <div className="p-5 sm:p-6 rounded-2xl border-2 border-[#DDD0BC] bg-[#FAF8F3] space-y-5 shadow-xs">
-                {/* 诗名、朝代、作者 */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EADCC8] pb-3">
-                  <div className="flex items-center gap-3 flex-wrap flex-1">
-                    <span className="font-bold text-base text-[#8C2E22]">
-                      第 {activePoemIndex + 1} 首诗
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <label className="text-xs font-bold text-[#5A4B3C]">诗名:</label>
-                      <input
-                        type="text"
-                        value={poems[activePoemIndex].title}
-                        onChange={(e) => handleUpdateActivePoem('title', e.target.value)}
-                        placeholder="如：观沧海"
-                        className="px-3 py-1.5 rounded-xl border border-[#DDD0BC] text-sm font-bold bg-white w-44"
-                      />
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <label className="text-xs font-bold text-[#5A4B3C]">朝代:</label>
-                      <input
-                        type="text"
-                        value={poems[activePoemIndex].dynasty || ''}
-                        onChange={(e) => handleUpdateActivePoem('dynasty', e.target.value)}
-                        placeholder="如：汉"
-                        className="px-3 py-1.5 rounded-xl border border-[#DDD0BC] text-sm font-bold bg-white w-28"
-                      />
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <label className="text-xs font-bold text-[#5A4B3C]">作者:</label>
-                      <input
-                        type="text"
-                        value={poems[activePoemIndex].author}
-                        onChange={(e) => handleUpdateActivePoem('author', e.target.value)}
-                        placeholder="如：曹操"
-                        className="px-3 py-1.5 rounded-xl border border-[#DDD0BC] text-sm font-bold bg-white w-32"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handleAddPairToActivePoem}
-                      className="px-3.5 py-1.5 rounded-xl bg-black text-white hover:bg-neutral-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>加一题句对</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeletePoem(activePoemIndex)}
-                      className="p-1.5 rounded-xl text-neutral-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
-                      title="删除这首诗"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
                 </div>
 
-                {/* 句对输入列表（每题前后句单独清晰输入与单独删除） */}
-                <div className="space-y-3">
-                  {poems[activePoemIndex].pairs.map((pair, pairIdx) => (
-                    <div
-                      key={pair.id}
-                      className="flex items-center gap-3 bg-white p-3 rounded-xl border border-[#E3D7C5] shadow-2xs"
-                    >
-                      <span className="font-bold text-sm text-[#7A6B5B] w-8 text-center shrink-0">
-                        ({pairIdx + 1})
-                      </span>
-
-                      {/* 前句输入 */}
-                      <div className="flex-1">
-                        <input
-                          type="text"
-                          value={pair.frontText || ''}
-                          onChange={(e) =>
-                            handleUpdateActivePair(pairIdx, 'frontText', e.target.value)
-                          }
-                          placeholder="前句（留空则生成对应长度下划线）"
-                          className="w-full px-3 py-2 rounded-lg border border-[#DDD0BC] font-bold text-sm sm:text-base text-black focus:outline-none focus:border-black"
-                        />
-                      </div>
-
-                      <span className="text-lg font-bold text-[#8C7A68]">，</span>
-
-                      {/* 后句输入 */}
-                      <div className="flex-1">
-                        <input
-                          type="text"
-                          value={pair.backText || ''}
-                          onChange={(e) =>
-                            handleUpdateActivePair(pairIdx, 'backText', e.target.value)
-                          }
-                          placeholder="后句（留空则生成对应长度下划线）"
-                          className="w-full px-3 py-2 rounded-lg border border-[#DDD0BC] font-bold text-sm sm:text-base text-black focus:outline-none focus:border-black"
-                        />
-                      </div>
-
-                      {/* 单独小题删除按钮 */}
-                      <button
-                        type="button"
-                        onClick={() => handleDeletePairFromActivePoem(pairIdx)}
-                        className="p-1.5 text-neutral-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer transition-colors"
-                        title="单独删除此题"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <div className="py-12 border-2 border-dashed border-[#DDD0BC] rounded-2xl text-center space-y-3 bg-[#FAF8F4]">
-                <p className="text-base sm:text-lg font-bold text-[#554738]">
-                  当前默写表为空白
-                </p>
-                <p className="text-xs sm:text-sm text-[#887867]">
-                  请在上方搜索框选用古诗（自动载入朝代作者与题目），或点击“添加新诗”自行录入。
-                </p>
-              </div>
-            )}
-
-            {/* 底部动作栏 */}
-            <div className="pt-2 border-t border-[#EFE8DD] flex items-center justify-between">
-              <span className="text-xs font-bold text-[#7A6D5E]">
-                双栏分立排版，加粗大字号，对称下划线
-              </span>
-              <button
-                type="button"
-                onClick={handlePrint}
-                className="px-4 py-2 rounded-xl bg-black text-white hover:bg-neutral-800 text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
-              >
-                <Printer className="w-4 h-4" />
-                <span>打印试卷</span>
-              </button>
-            </div>
-          </div>
-
-          {/* 图一标准生成预览（双栏分立 A4 试卷，字体全加粗放大） */}
-          <div className="bg-[#EBE7DF] p-4 sm:p-8 rounded-2xl border border-[#D8CEBF] flex flex-col items-center">
-            <div className="bg-white text-black border-2 border-black p-8 sm:p-12 w-full max-w-[900px] min-h-[1180px] flex flex-col justify-between shadow-2xl">
-              <div>
-                {/* 顶栏主标题 */}
-                <h2 className="text-center font-bold text-2xl sm:text-3xl tracking-widest text-black pb-1">
-                  {poemTitle || '中考语文 古诗文名句默写'}
-                </h2>
-                <div className="text-center font-bold text-lg sm:text-xl text-black pb-6 border-b-2 border-black">
-                  直接型默写训练
-                </div>
-
-                {poems.length === 0 ? (
-                  <div className="py-24 text-center text-neutral-400 font-bold text-lg">
-                    （空白默写试卷，请在上方添加或搜索选择古诗）
+                {searchResults.length === 0 ? (
+                  <div className="py-6 text-center text-xs text-neutral-400 font-bold">
+                    未找到相关课文，请尝试输入篇名关键词或拼音首字母（如 sx / lsm / als）
                   </div>
                 ) : (
-                  /* 图一左右分栏排版 */
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 pt-6 text-black">
-                    {/* 左栏 */}
-                    <div className="space-y-5 pr-0 md:pr-4 border-b md:border-b-0 md:border-r-2 border-neutral-300 pb-4 md:pb-0">
-                      {leftColumnPoems.map((poem) => (
-                        <div key={poem.id} className="space-y-2">
-                          {/* 序号、诗名、朝代与作者（加粗放大） */}
-                          <div className="font-bold text-base sm:text-lg tracking-wide">
-                            <span>{poem.orderNumber}. </span>
-                            <span>{poem.title} </span>
-                            {poem.dynasty && (
-                              <span className="text-sm text-neutral-800 font-bold">
-                                【{poem.dynasty}】
-                              </span>
-                            )}
-                            <span className="font-bold">{poem.author}</span>
-                          </div>
-
-                          {/* 题目小题列表 */}
-                          <div className="space-y-2 pl-2">
-                            {poem.pairs.map((pair, pIdx) => {
-                              const hasFront = Boolean(pair.frontText?.trim());
-                              const hasBack = Boolean(pair.backText?.trim());
-
-                              return (
-                                <div
-                                  key={pair.id}
-                                  className="flex items-center flex-wrap leading-relaxed text-base sm:text-lg font-bold"
-                                >
-                                  <span className="font-mono mr-1">({pIdx + 1})</span>
-
-                                  {hasFront ? (
-                                    <span className="font-bold">{pair.frontText}</span>
-                                  ) : (
-                                    renderPoemUnderline(pair.backText, 5)
-                                  )}
-
-                                  <span className="mx-0.5 font-bold">，</span>
-
-                                  {hasBack ? (
-                                    <span className="font-bold">{pair.backText}</span>
-                                  ) : (
-                                    renderPoemUnderline(pair.frontText, 5)
-                                  )}
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* 右栏 */}
-                    <div className="space-y-5 pl-0 md:pl-2">
-                      {rightColumnPoems.map((poem) => (
-                        <div key={poem.id} className="space-y-2">
-                          <div className="font-bold text-base sm:text-lg tracking-wide">
-                            <span>{poem.orderNumber}. </span>
-                            <span>{poem.title} </span>
-                            {poem.dynasty && (
-                              <span className="text-sm text-neutral-800 font-bold">
-                                【{poem.dynasty}】
-                              </span>
-                            )}
-                            <span className="font-bold">{poem.author}</span>
-                          </div>
-
-                          <div className="space-y-2 pl-2">
-                            {poem.pairs.map((pair, pIdx) => {
-                              const hasFront = Boolean(pair.frontText?.trim());
-                              const hasBack = Boolean(pair.backText?.trim());
-
-                              return (
-                                <div
-                                  key={pair.id}
-                                  className="flex items-center flex-wrap leading-relaxed text-base sm:text-lg font-bold"
-                                >
-                                  <span className="font-mono mr-1">({pIdx + 1})</span>
-
-                                  {hasFront ? (
-                                    <span className="font-bold">{pair.frontText}</span>
-                                  ) : (
-                                    renderPoemUnderline(pair.backText, 5)
-                                  )}
-
-                                  <span className="mx-0.5 font-bold">，</span>
-
-                                  {hasBack ? (
-                                    <span className="font-bold">{pair.backText}</span>
-                                  ) : (
-                                    renderPoemUnderline(pair.frontText, 5)
-                                  )}
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* 试卷底部页码 */}
-              <div className="text-center font-serif text-sm font-bold text-neutral-600 pt-8">
-                第 1 页，共 1 页
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ================= 3. 文言文模式 ================= */}
-      {activeTab === 'wenyan' && (
-        <div className="space-y-5">
-          {/* 编辑区域 */}
-          <div className="bg-white p-5 sm:p-6 rounded-2xl border border-[#E2D8C8] shadow-xs space-y-5">
-            {/* 顶栏：文言文搜索与选用 */}
-            <div className="relative">
-              <div className="flex items-center gap-2">
-                <div className="relative flex-1">
-                  <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
-                  <input
-                    type="text"
-                    value={wenyanSearchQuery}
-                    onFocus={() => setShowWenyanSearchResults(true)}
-                    onChange={(e) => {
-                      setWenyanSearchQuery(e.target.value);
-                      setShowWenyanSearchResults(true);
-                    }}
-                    placeholder="搜索文言文名篇（输入篇名、作者、朝代或正文，如：三峡、陋室铭、爱莲说、岳阳楼记...）"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#DDD0BC] font-bold text-sm bg-[#FAF9F5] focus:bg-white focus:outline-none focus:border-black"
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={handleAddBlankWenyan}
-                  className="px-4 py-2.5 rounded-xl bg-black text-white hover:bg-neutral-800 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs shrink-0"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>新建空白文言文</span>
-                </button>
-              </div>
-
-              {/* 搜索结果浮层 */}
-              {showWenyanSearchResults && (
-                <div className="absolute z-20 left-0 right-0 mt-2 bg-white rounded-2xl border border-[#D8CEBE] shadow-xl p-3 max-h-72 overflow-y-auto space-y-1 font-sans">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#EFE8DD] text-xs font-bold text-[#736353]">
-                    <span>文言文必背名篇知识库（点击一键载入篇名、朝代、作者与分句）</span>
-                    <button
-                      type="button"
-                      onClick={() => setShowWenyanSearchResults(false)}
-                      className="text-neutral-400 hover:text-black cursor-pointer text-xs"
+                  searchResults.map((item) => (
+                    <div
+                      key={item.id}
+                      onClick={() => handleImportItem(item)}
+                      className="p-2.5 rounded-xl hover:bg-[#FAF6EC] cursor-pointer transition-all flex items-center justify-between text-xs sm:text-sm border border-transparent hover:border-[#DDD0BC]"
                     >
-                      关闭
-                    </button>
-                  </div>
-                  {filteredWenyanDb.length === 0 ? (
-                    <div className="py-4 text-center text-xs text-neutral-400 font-bold">
-                      未找到相关文言文，可点击右上角“新建空白文言文”自行编辑
-                    </div>
-                  ) : (
-                    filteredWenyanDb.map((w) => (
-                      <div
-                        key={w.id}
-                        onClick={() => handleSelectWenyanFromDb(w)}
-                        className="p-2.5 rounded-xl hover:bg-[#FAF6EC] cursor-pointer transition-all flex items-center justify-between text-xs sm:text-sm border border-transparent hover:border-[#DDD0BC]"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-[#2B4C7E]">{w.title}</span>
-                          {w.dynasty && (
-                            <span className="text-xs px-2 py-0.5 rounded-md bg-neutral-100 text-neutral-600 font-bold">
-                              {w.dynasty}
-                            </span>
-                          )}
-                          <span className="text-neutral-700 font-bold">{w.author}</span>
-                        </div>
-                        <span className="text-xs text-neutral-400 truncate max-w-[240px]">
-                          {w.content.slice(0, 30)}...
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`text-[10px] px-1.5 py-0.2 rounded font-bold ${
+                            item.type === 'poem'
+                              ? 'bg-red-100 text-red-800'
+                              : 'bg-blue-100 text-blue-800'
+                          }`}
+                        >
+                          {item.type === 'poem' ? '古诗' : '文言文'}
+                        </span>
+                        <span className="font-serif font-bold text-[#1F1C18]">
+                          《{item.title}》
+                        </span>
+                        <span className="text-neutral-500 font-sans">
+                          [{item.dynasty}] {item.author}
+                        </span>
+                        <span className="text-neutral-400 text-xs">
+                          · {item.gradeLabel}
                         </span>
                       </div>
-                    ))
-                  )}
-                </div>
-              )}
-            </div>
+                      <span className="text-[11px] font-mono text-neutral-400 bg-neutral-100 px-1.5 py-0.5 rounded">
+                        首字母: {item.pinyinInitials}
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+          </div>
 
-            {/* 文言文切换标签条（右侧放独立篇目按钮，消灭括号文字） */}
+          {/* 快捷热门标签 */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+            <span className="font-bold text-[#6D5D4E] shrink-0">常考热搜:</span>
+            {[
+              { label: '观沧海 (gch)', q: 'gch' },
+              { label: '三峡 (sx)', q: 'sx' },
+              { label: '陋室铭 (lsm)', q: 'lsm' },
+              { label: '爱莲说 (als)', q: 'als' },
+              { label: '出师表 (csb)', q: 'csb' },
+              { label: '岳阳楼记 (yylj)', q: 'yylj' },
+              { label: '醉翁亭记 (zwtj)', q: 'zwtj' },
+              { label: '水调歌头 (sdgt)', q: 'sdgt' },
+              { label: '桃花源记 (thyj)', q: 'thyj' },
+            ].map((tag) => (
+              <button
+                key={tag.q}
+                type="button"
+                onClick={() => {
+                  setSearchQuery(tag.q);
+                  setShowSearchResults(true);
+                }}
+                className="px-2 py-0.5 rounded-lg bg-[#FAF4EA] hover:bg-[#F3E7D5] text-[#7C3022] border border-[#E8DEC9] cursor-pointer shrink-0 font-bold"
+              >
+                {tag.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* 2. 篇目切换与微调编辑区 */}
+        {entries.length > 0 && currentEntry && (
+          <div className="bg-white p-5 sm:p-6 rounded-2xl border border-[#E2D8C8] shadow-xs space-y-4 no-print">
+            {/* 试卷大标题设置 */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EFE8DD] pb-3">
               <div className="flex items-center gap-2">
-                <span className="text-base sm:text-lg font-bold text-[#1E1A16]">
-                  文言文
-                </span>
+                <span className="text-sm font-bold text-[#3B2F23] shrink-0">试卷大标题:</span>
+                <input
+                  type="text"
+                  value={sheetTitle}
+                  onChange={(e) => setSheetTitle(e.target.value)}
+                  className="px-3 py-1.5 rounded-xl border border-[#DDD0BC] font-serif font-bold text-sm text-black bg-[#FAF9F5] focus:bg-white focus:outline-none focus:border-red-600 w-72 sm:w-96"
+                />
               </div>
 
-              {/* 篇目按钮组 */}
+              {/* 篇目选项卡按钮 */}
               <div className="flex items-center gap-1.5 flex-wrap">
-                {wenyanPassages.map((passage, wIdx) => (
+                {entries.map((ent, idx) => (
                   <button
-                    key={passage.id}
+                    key={ent.id}
                     type="button"
-                    onClick={() => setActiveWenyanIndex(wIdx)}
-                    className={`px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                      activeWenyanIndex === wIdx
-                        ? 'bg-[#2B4C7E] text-white shadow-xs'
+                    onClick={() => setActiveEntryIndex(idx)}
+                    className={`px-3 py-1 rounded-xl text-xs sm:text-sm font-serif font-bold transition-all cursor-pointer flex items-center gap-1 ${
+                      activeEntryIndex === idx
+                        ? 'bg-red-600 text-white shadow-xs'
                         : 'bg-[#FAF6EC] text-[#55473A] hover:bg-[#F0E6D6] border border-[#DDD0BC]'
                     }`}
                   >
-                    <span>{wIdx + 1}.</span>
-                    <span className="truncate max-w-[90px]">
-                      {passage.title || '新篇'}
-                    </span>
+                    <span>{idx + 1}.</span>
+                    <span>《{ent.title}》</span>
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* 当前文言文独立编辑窗口 */}
-            {currentWenyan ? (
-              <div className="space-y-5">
-                {/* 篇名、朝代与作者设置 */}
-                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-[#FAF8F3] p-4 rounded-xl border border-[#DDD0BC]">
-                  <div>
-                    <label className="block text-xs font-bold text-[#4A3E31] mb-1">
-                      篇名
-                    </label>
+            {/* 当前选中篇目的微调配置 (篇名、朝代、作者、挖空模式) */}
+            <div className="bg-[#FAF8F3] p-4 rounded-xl border border-[#EADCC8] space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EAE0D0] pb-2.5">
+                <div className="flex items-center gap-3 flex-wrap">
+                  <span className="font-bold text-sm text-red-700">
+                    第 {activeEntryIndex + 1} 篇微调
+                  </span>
+
+                  <div className="flex items-center gap-1">
+                    <label className="text-xs font-bold text-[#5A4B3C]">篇名:</label>
                     <input
                       type="text"
-                      value={currentWenyan.title}
-                      onChange={(e) => handleUpdateCurrentWenyan('title', e.target.value)}
-                      placeholder="如：三峡"
-                      className="w-full px-3 py-2 rounded-xl border border-[#DDD0BC] font-bold text-sm sm:text-base bg-white focus:outline-none focus:border-black"
+                      value={currentEntry.title}
+                      onChange={(e) => handleUpdateCurrentEntry('title', e.target.value)}
+                      className="px-2.5 py-1 rounded-lg border border-[#DDD0BC] text-xs font-bold bg-white w-32"
                     />
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-bold text-[#4A3E31] mb-1">
-                      朝代
-                    </label>
+                  <div className="flex items-center gap-1">
+                    <label className="text-xs font-bold text-[#5A4B3C]">朝代:</label>
                     <input
                       type="text"
-                      value={currentWenyan.dynasty || ''}
-                      onChange={(e) => handleUpdateCurrentWenyan('dynasty', e.target.value)}
-                      placeholder="如：南北朝"
-                      className="w-full px-3 py-2 rounded-xl border border-[#DDD0BC] font-bold text-sm sm:text-base bg-white focus:outline-none focus:border-black"
+                      value={currentEntry.dynasty}
+                      onChange={(e) => handleUpdateCurrentEntry('dynasty', e.target.value)}
+                      className="px-2.5 py-1 rounded-lg border border-[#DDD0BC] text-xs font-bold bg-white w-24"
                     />
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-bold text-[#4A3E31] mb-1">
-                      作者
-                    </label>
+                  <div className="flex items-center gap-1">
+                    <label className="text-xs font-bold text-[#5A4B3C]">作者:</label>
                     <input
                       type="text"
-                      value={currentWenyan.author || ''}
-                      onChange={(e) => handleUpdateCurrentWenyan('author', e.target.value)}
-                      placeholder="如：郦道元"
-                      className="w-full px-3 py-2 rounded-xl border border-[#DDD0BC] font-bold text-sm sm:text-base bg-white focus:outline-none focus:border-black"
+                      value={currentEntry.author}
+                      onChange={(e) => handleUpdateCurrentEntry('author', e.target.value)}
+                      className="px-2.5 py-1 rounded-lg border border-[#DDD0BC] text-xs font-bold bg-white w-28"
                     />
                   </div>
+                </div>
 
-                  {/* 自定义行高 */}
-                  <div>
-                    <label className="block text-xs font-bold text-[#4A3E31] mb-1">
-                      自定义行距 ({currentWenyan.customLineHeight || 3.2} rem)
-                    </label>
-                    <div className="flex items-center gap-2 pt-1">
+                <div className="flex items-center gap-2">
+                  {/* 快捷挖空策略切换 */}
+                  <div className="flex items-center gap-1 bg-white p-1 rounded-lg border border-[#DDD0BC] text-xs">
+                    <span className="text-[10px] text-neutral-500 font-bold px-1">挖空策略:</span>
+                    <button
+                      type="button"
+                      onClick={() => handleApplyBlankMode('alternate')}
+                      className="px-2 py-0.5 rounded text-[11px] font-bold hover:bg-neutral-100 text-neutral-700 cursor-pointer"
+                    >
+                      交替挖空
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleApplyBlankMode('allBack')}
+                      className="px-2 py-0.5 rounded text-[11px] font-bold hover:bg-neutral-100 text-neutral-700 cursor-pointer"
+                    >
+                      全挖后句
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleApplyBlankMode('allFront')}
+                      className="px-2 py-0.5 rounded text-[11px] font-bold hover:bg-neutral-100 text-neutral-700 cursor-pointer"
+                    >
+                      全挖前句
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleAddPair}
+                    className="px-3 py-1.5 rounded-lg bg-black text-white hover:bg-neutral-800 text-xs font-bold flex items-center gap-1 cursor-pointer shadow-xs"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>加一题</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteEntry(activeEntryIndex)}
+                    className="p-1.5 rounded-lg text-neutral-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                    title="删除该篇目"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* 句对输入编辑列表 */}
+              <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+                {currentEntry.pairs.map((pair, pIdx) => (
+                  <div
+                    key={pair.id}
+                    className="flex items-center gap-2 p-2 rounded-lg bg-white border border-[#DDD0BC] text-xs"
+                  >
+                    <span className="w-6 text-center font-bold text-neutral-400">
+                      ({pIdx + 1})
+                    </span>
+
+                    {/* 前半句 */}
+                    <div className="flex-1 flex items-center gap-1">
                       <input
-                        type="range"
-                        min="2.2"
-                        max="4.5"
-                        step="0.2"
-                        value={currentWenyan.customLineHeight || 3.2}
-                        onChange={(e) =>
-                          handleUpdateCurrentWenyan('customLineHeight', parseFloat(e.target.value))
-                        }
-                        className="w-full cursor-pointer"
+                        type="text"
+                        value={pair.frontText}
+                        onChange={(e) => handleUpdatePairText(pIdx, 'frontText', e.target.value)}
+                        placeholder="前半句（留空则生成填空横线）"
+                        className={`w-full px-2 py-1.5 rounded border text-xs font-serif font-bold ${
+                          !pair.frontText ? 'bg-amber-50 border-amber-300' : 'bg-white border-[#DDD0BC]'
+                        }`}
                       />
                     </div>
-                  </div>
-                </div>
 
-                {/* 句对单独删除控制区域（前句后句都要删除，不要整段删除） */}
-                {currentWenyan.sentenceList && currentWenyan.sentenceList.length > 0 && (
-                  <div className="space-y-2 bg-[#FAF8F3] p-4 rounded-xl border border-[#DDD0BC]">
-                    <div className="flex items-center justify-between pb-2 border-b border-[#EAE0D0]">
-                      <span className="text-sm font-bold text-[#3A2F24]">
-                        分句单独管理（支持单句挖空或单独删除前句/后句）
-                      </span>
+                    <span className="font-bold text-neutral-400">，</span>
+
+                    {/* 后半句 */}
+                    <div className="flex-1 flex items-center gap-1">
+                      <input
+                        type="text"
+                        value={pair.backText}
+                        onChange={(e) => handleUpdatePairText(pIdx, 'backText', e.target.value)}
+                        placeholder="后半句（留空则生成填空横线）"
+                        className={`w-full px-2 py-1.5 rounded border text-xs font-serif font-bold ${
+                          !pair.backText ? 'bg-amber-50 border-amber-300' : 'bg-white border-[#DDD0BC]'
+                        }`}
+                      />
                     </div>
 
-                    <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
-                      {currentWenyan.sentenceList.map((st, sIdx) => (
-                        <div
-                          key={st.id || sIdx}
-                          className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-white border border-[#E3D7C5] text-sm font-bold"
-                        >
-                          <div className="flex items-center gap-2 flex-1 flex-wrap">
-                            <span className="text-xs text-neutral-400 font-mono w-6 text-center">
-                              {sIdx + 1}.
-                            </span>
+                    {/* 标点 */}
+                    <select
+                      value={pair.punctuation}
+                      onChange={(e) => handleUpdatePairText(pIdx, 'punctuation', e.target.value)}
+                      className="p-1 rounded border border-[#DDD0BC] font-serif font-bold bg-white text-xs cursor-pointer"
+                    >
+                      <option value="。">。</option>
+                      <option value="？">？</option>
+                      <option value="！">！</option>
+                      <option value="；">；</option>
+                    </select>
 
-                            {/* 前句 */}
-                            <span
-                              className={`px-2 py-0.5 rounded ${
-                                st.isBlankFront ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'text-black'
-                              }`}
-                            >
-                              {st.isBlankFront ? '【前句挖空 ________】' : st.frontText || '（前句已删）'}
-                            </span>
-
-                            <span className="text-neutral-400">，</span>
-
-                            {/* 后句 */}
-                            <span
-                              className={`px-2 py-0.5 rounded ${
-                                st.isBlankBack ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'text-black'
-                              }`}
-                            >
-                              {st.isBlankBack ? '【后句挖空 ________】' : st.backText || '（后句已删）'}
-                            </span>
-                            <span>{st.punctuation || '。'}</span>
-                          </div>
-
-                          {/* 单独前句/后句/整句删除按钮 */}
-                          <div className="flex items-center gap-1 shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteWenyanSentencePart(sIdx, 'front')}
-                              className="px-2 py-1 rounded bg-[#F8F1E9] hover:bg-[#EDE0D0] text-xs font-bold text-[#6D4C2B] cursor-pointer"
-                              title="删除前句（转为填空横线）"
-                            >
-                              删前句
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteWenyanSentencePart(sIdx, 'back')}
-                              className="px-2 py-1 rounded bg-[#F8F1E9] hover:bg-[#EDE0D0] text-xs font-bold text-[#6D4C2B] cursor-pointer"
-                              title="删除后句（转为填空横线）"
-                            >
-                              删后句
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteWenyanSentencePart(sIdx, 'all')}
-                              className="p-1 rounded text-neutral-300 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
-                              title="整句移除"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleDeletePair(pIdx)}
+                      className="p-1 text-neutral-300 hover:text-rose-600 cursor-pointer"
+                      title="删除这行"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
-                )}
-
-                {/* 全文模拟自由编辑大方框 */}
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <label className="block text-sm font-bold text-[#4A3E31]">
-                      文言文全文文本编辑（支持自由编辑，连续下划线 <code className="bg-neutral-100 px-1 py-0.5 rounded text-black font-sans font-bold">________</code> 即为填空横线）
-                    </label>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={handleWrapSelectionAsUnderline}
-                        className="px-3 py-1.5 rounded-xl bg-[#FAF1F0] hover:bg-[#F5E4E2] text-[#8C2E22] border border-[#ECCDC7] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
-                      >
-                        <Underline className="w-3.5 h-3.5" />
-                        <span>选区转为填空下划线</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleInsertUnderline(8)}
-                        className="px-3 py-1.5 rounded-xl bg-[#F0F5FA] hover:bg-[#E2EDF7] text-[#1D3A63] border border-[#BFDBFE] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>插入下划线 (________)</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  <textarea
-                    ref={textareaRef}
-                    value={currentWenyan.content}
-                    onChange={(e) => handleUpdateCurrentWenyan('content', e.target.value)}
-                    rows={10}
-                    placeholder="请输入文言文正文，需要挖空的地方输入 ________ 或选中文字点击上方“选区转为填空下划线”"
-                    className="w-full p-4 rounded-xl border border-[#DDD0BC] font-serif text-base sm:text-lg font-bold leading-relaxed text-black bg-[#FFFEFC] focus:bg-white focus:outline-none focus:border-black resize-y shadow-2xs"
-                  />
-                </div>
-
-                {/* 底部动作栏 */}
-                <div className="pt-2 border-t border-[#EFE8DD] flex items-center justify-between">
-                  <button
-                    type="button"
-                    onClick={handleDeleteCurrentWenyan}
-                    className="px-3 py-1.5 text-neutral-400 hover:text-rose-600 font-bold text-xs cursor-pointer"
-                  >
-                    删除本篇文言文
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handlePrint}
-                    className="px-4 py-2 rounded-xl bg-black text-white hover:bg-neutral-800 text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
-                  >
-                    <Printer className="w-4 h-4" />
-                    <span>打印试卷</span>
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="py-12 border-2 border-dashed border-[#DDD0BC] rounded-2xl text-center space-y-3 bg-[#FAF8F4]">
-                <p className="text-base sm:text-lg font-bold text-[#554738]">
-                  当前文言文为空白
-                </p>
-                <p className="text-xs sm:text-sm text-[#887867]">
-                  请在上方搜索框选用文言文（如三峡、陋室铭、爱莲说），或点击“新建空白文言文”自行编写。
-                </p>
-              </div>
-            )}
-          </div>
-
-          {/* 图二标准生成预览（居中篇名与朝代作者，加粗放大） */}
-          <div className="bg-[#EBE7DF] p-4 sm:p-8 rounded-2xl border border-[#D8CEBF] flex flex-col items-center">
-            <div className="bg-white text-black border-2 border-black p-8 sm:p-14 w-full max-w-[850px] min-h-[1180px] flex flex-col justify-between shadow-2xl">
-              {currentWenyan ? (
-                <div className="space-y-8">
-                  {/* 篇名居中（图二格式） */}
-                  <div className="text-center space-y-3 pt-4">
-                    <h2 className="text-2xl sm:text-4xl font-bold tracking-widest text-black">
-                      {currentWenyan.title || '文言文名篇'}
-                    </h2>
-
-                    {/* 【朝代】 作者 居中 */}
-                    <div className="text-center text-lg sm:text-xl font-bold tracking-wider text-black flex items-center justify-center gap-2">
-                      <span>【</span>
-                      {currentWenyan.dynasty ? (
-                        <span>{currentWenyan.dynasty}</span>
-                      ) : (
-                        <span className="inline-block border-b-2 border-black w-24 h-4" />
-                      )}
-                      <span>】</span>
-
-                      {currentWenyan.author ? (
-                        <span className="ml-1">{currentWenyan.author}</span>
-                      ) : (
-                        <span className="inline-block border-b-2 border-black w-28 h-4 ml-1" />
-                      )}
-                    </div>
-                  </div>
-
-                  {/* 文言文正文挖空渲染区域 */}
-                  <div className="space-y-4 pt-2">
-                    {renderWenyanFormattedText(
-                      currentWenyan.content,
-                      currentWenyan.customLineHeight || 3.2
-                    )}
-                  </div>
-                </div>
-              ) : (
-                <div className="py-24 text-center text-neutral-400 font-bold text-lg">
-                  （空白文言文试卷，请在上方添加或搜索选择篇目）
-                </div>
-              )}
-
-              {/* 试卷底部页码 */}
-              <div className="text-center font-serif text-sm font-bold text-neutral-600 pt-12">
-                第 1 页，共 1 页
+                ))}
               </div>
             </div>
           </div>
+        )}
+
+        {/* 3. 试卷预览区与打印格式 (标准 A4 白底黑字、黑边框、考前默写规范) */}
+        <div className="bg-[#EBE7DF] p-3 sm:p-8 rounded-2xl border border-[#D8CEBF] flex flex-col items-center">
+          <div className="print-paper bg-white text-black border-2 border-black p-6 sm:p-12 w-full max-w-[820px] min-h-[1100px] flex flex-col justify-between shadow-2xl">
+            {entries.length === 0 ? (
+              <div className="py-24 text-center text-neutral-400 font-serif font-bold text-base space-y-2">
+                <p>暂无添加默写篇目</p>
+                <p className="text-xs font-normal">请在上方搜索栏输入篇名、作者或拼音首字母（如 gch / sx / lsm）选用古诗文</p>
+              </div>
+            ) : (
+              <div className="space-y-6">
+                {/* 试卷标头 */}
+                <div className="border-b-2 border-black pb-3 space-y-3 text-center">
+                  <h2 className="text-xl sm:text-2xl font-black tracking-widest text-black">
+                    {sheetTitle}
+                  </h2>
+                  <div className="flex items-center justify-between text-xs sm:text-sm font-sans pt-1 px-4">
+                    <span>考前必背 · 限时默写过关</span>
+                    <div className="flex items-center gap-6 font-mono">
+                      <span>姓名：__________</span>
+                      <span>班级：__________</span>
+                      <span>得分：__________</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 所有篇目内容按序号整洁合并排版 */}
+                <div className="space-y-6">
+                  {entries.map((entry, eIdx) => {
+                    const chineseNums = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+                    const numLabel = chineseNums[eIdx] || String(eIdx + 1);
+
+                    return (
+                      <div key={entry.id} className="space-y-3">
+                        <div className="flex items-baseline gap-2 font-bold text-base sm:text-lg border-b border-black/40 pb-1">
+                          <span>{numLabel}、</span>
+                          <span>《{entry.title}》</span>
+                          {(entry.dynasty || entry.author) && (
+                            <span className="text-xs text-black font-sans font-normal">
+                              [{entry.dynasty}] {entry.author}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 pt-1">
+                          {entry.pairs.map((pair, pIdx) => {
+                            const isFrontBlank = !pair.frontText.trim();
+                            const isBackBlank = !pair.backText.trim();
+
+                            return (
+                              <div
+                                key={pair.id}
+                                className="flex items-baseline text-sm sm:text-base leading-relaxed tracking-wider font-serif"
+                              >
+                                <span className="text-xs font-mono font-bold mr-1.5 shrink-0">
+                                  ({pIdx + 1})
+                                </span>
+
+                                {/* 前句 */}
+                                {isFrontBlank ? (
+                                  <span className="inline-block border-b border-black min-w-[130px] sm:min-w-[150px] mx-1 text-center" />
+                                ) : (
+                                  <span>{pair.frontText}</span>
+                                )}
+
+                                <span>，</span>
+
+                                {/* 后句 */}
+                                {isBackBlank ? (
+                                  <span className="inline-block border-b border-black min-w-[130px] sm:min-w-[150px] mx-1 text-center" />
+                                ) : (
+                                  <span>{pair.backText}</span>
+                                )}
+
+                                <span>{pair.punctuation || '。'}</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* 试卷底部 */}
+            <div className="border-t border-black pt-3 mt-8 flex items-center justify-between text-xs text-black font-mono">
+              <span>初中语文核心古诗文名句名篇默写测试卷</span>
+              <span>第 1 页 · 满分 100 分</span>
+            </div>
+          </div>
         </div>
-      )}
+      </main>
     </div>
   );
 };

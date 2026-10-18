@@ -13,6 +13,7 @@ import {
   Copy,
   Check,
   Sparkles,
+  Printer,
 } from 'lucide-react';
 import { KnowledgeSevenCategories } from './KnowledgeSevenCategories';
 import { displayBookTitle } from '../utils/format';
@@ -28,6 +29,7 @@ interface ArticleReaderProps {
   onBack: () => void;
   onOpenRecitation?: () => void;
   targetSentenceIndex?: number | null;
+  onNavigateToDictation?: (item: any) => void;
 }
 
 type DisplayMode = 'parallel' | 'original' | 'keySentences' | 'translationOnly' | 'recite';
@@ -36,6 +38,7 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
   article,
   onBack,
   targetSentenceIndex,
+  onNavigateToDictation,
 }) => {
   // 阅读模式：逐字对译 | 原文全览 | 重点背诵 | 译文全览 | 背诵自测
   const [displayMode, setDisplayMode] = useState<DisplayMode>('parallel');
@@ -204,17 +207,37 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
           </div>
         </div>
 
-        {/* 第二行：标题与作者信息独立一行展示，长篇名自动整词折行，绝不被横向压缩 */}
-        <div className="pt-1 border-t border-[#EFE7DA] flex items-baseline gap-2 flex-wrap">
-          <h2 className="text-xl sm:text-2xl font-classical font-bold text-[#231F1B] leading-tight break-words">
-            {displayBookTitle(article.title)}
-          </h2>
-          <span className="text-xs px-2 py-0.5 rounded bg-[#FAF1F0] text-[#A33526] border border-[#ECCDC7] font-classical font-bold whitespace-nowrap">
-            [{article.dynasty}] {article.author}
-          </span>
-          <span className="text-xs text-[#7A7063] font-classical whitespace-nowrap">
-            · {getGradeLabel(article.grade)}{getVolumeLabel(article.volume)} · {article.genre}
-          </span>
+        {/* 第二行：标题与作者信息独立一行展示 + 打印默写表按钮 */}
+        <div className="pt-1 border-t border-[#EFE7DA] flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-baseline gap-2 flex-wrap">
+            <h2 className="text-xl sm:text-2xl font-classical font-bold text-[#231F1B] leading-tight break-words">
+              {displayBookTitle(article.title)}
+            </h2>
+            <span className="text-xs px-2 py-0.5 rounded bg-[#FAF1F0] text-[#A33526] border border-[#ECCDC7] font-classical font-bold whitespace-nowrap">
+              [{article.dynasty}] {article.author}
+            </span>
+            <span className="text-xs text-[#7A7063] font-classical whitespace-nowrap">
+              · {getGradeLabel(article.grade)}{getVolumeLabel(article.volume)} · {article.genre}
+            </span>
+          </div>
+
+          {/* 标题右侧添加打印按钮，点进去直接跳转至默写表页面 */}
+          {onNavigateToDictation && (
+            <button
+              type="button"
+              onClick={() =>
+                onNavigateToDictation({
+                  type: 'wenyan',
+                  data: article,
+                })
+              }
+              className="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer transition-all shrink-0"
+              title="直接制作并打印该篇文言文的默写表"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              <span>打印默写表</span>
+            </button>
+          )}
         </div>
 
       </div>
