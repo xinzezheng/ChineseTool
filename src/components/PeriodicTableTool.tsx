@@ -191,6 +191,36 @@ export function getDetailedAtomicMassInfo(atomicMass: number | string, atomicNum
   };
 }
 
+// 1~118 号元素真实核外电子层排布 (K, L, M, N, O, P, Q 层)
+export function getElectronShells(atomicNumber: number): number[] {
+  if (atomicNumber <= 2) return [atomicNumber];
+  if (atomicNumber <= 10) return [2, atomicNumber - 2];
+  if (atomicNumber <= 18) return [2, 8, atomicNumber - 10];
+  if (atomicNumber <= 20) return [2, 8, 8, atomicNumber - 18];
+  if (atomicNumber <= 30) {
+    if (atomicNumber === 24) return [2, 8, 13, 1];
+    if (atomicNumber === 29) return [2, 8, 18, 1];
+    return [2, 8, atomicNumber - 12, 2];
+  }
+  if (atomicNumber <= 36) return [2, 8, 18, atomicNumber - 28];
+  if (atomicNumber <= 38) return [2, 8, 18, 8, atomicNumber - 36];
+  if (atomicNumber <= 48) {
+    if (atomicNumber === 42) return [2, 8, 18, 13, 1];
+    if (atomicNumber === 46) return [2, 8, 18, 18];
+    if (atomicNumber === 47) return [2, 8, 18, 18, 1];
+    return [2, 8, 18, atomicNumber - 38, 2];
+  }
+  if (atomicNumber <= 54) return [2, 8, 18, 18, atomicNumber - 48];
+  if (atomicNumber <= 56) return [2, 8, 18, 18, 8, atomicNumber - 54];
+  if (atomicNumber <= 70) return [2, 8, 18, 18 + (atomicNumber - 56), 8, 2];
+  if (atomicNumber <= 80) return [2, 8, 18, 32, atomicNumber - 70, 2];
+  if (atomicNumber <= 86) return [2, 8, 18, 32, 18, atomicNumber - 80];
+  if (atomicNumber <= 88) return [2, 8, 18, 32, 18, 8, atomicNumber - 86];
+  if (atomicNumber <= 102) return [2, 8, 18, 32, 18 + (atomicNumber - 88), 8, 2];
+  if (atomicNumber <= 112) return [2, 8, 18, 32, 32, atomicNumber - 102, 2];
+  return [2, 8, 18, 32, 32, 18, atomicNumber - 112];
+}
+
 export const PeriodicTableTool: React.FC<PeriodicTableToolProps> = ({
   onBack,
   deviceMode = 'desktop'
@@ -520,8 +550,8 @@ export const PeriodicTableTool: React.FC<PeriodicTableToolProps> = ({
   }, [tableScope, selectedCategory, searchQuery]);
 
   // 计算自适应整表缩放比例，让 18 族周期表在横屏高度中 100% 完整显示无任何裁切与截断
-  const baseTableWidth = 980;
-  const baseTableHeight = 460;
+  const baseTableWidth = 1080;
+  const baseTableHeight = 520;
   const fitScale = useMemo(() => {
     if (zoomMode === 'full') return 1;
     // 减去顶栏高度约 44px 及内边距
@@ -532,7 +562,7 @@ export const PeriodicTableTool: React.FC<PeriodicTableToolProps> = ({
     const scaleH = availableH / baseTableHeight;
 
     // 取宽高缩放中的最小值，确保长和宽都绝对完全容纳在屏幕内
-    return Math.min(1.05, Math.min(scaleW, scaleH));
+    return Math.min(1.15, Math.min(scaleW, scaleH));
   }, [zoomMode, contentWidth, contentHeight]);
 
   // 当前选中元素对应的颜色配置
@@ -554,6 +584,7 @@ export const PeriodicTableTool: React.FC<PeriodicTableToolProps> = ({
 
   // 外层包裹容器的横屏变换样式
   const containerTransformStyle: React.CSSProperties = useMemo(() => {
+    const fontStyle = { fontFamily: "'Microsoft YaHei', '微软雅黑', system-ui, -apple-system, sans-serif" };
     if (effectiveRotation === 90) {
       return {
         position: 'fixed',
@@ -563,7 +594,8 @@ export const PeriodicTableTool: React.FC<PeriodicTableToolProps> = ({
         height: `${windowSize.width}px`,
         transformOrigin: 'top left',
         transform: `rotate(90deg) translateY(-${windowSize.width}px)`,
-        zIndex: 50
+        zIndex: 50,
+        ...fontStyle
       };
     }
     if (effectiveRotation === 270) {
@@ -575,7 +607,8 @@ export const PeriodicTableTool: React.FC<PeriodicTableToolProps> = ({
         height: `${windowSize.width}px`,
         transformOrigin: 'top left',
         transform: `rotate(-90deg) translateX(-${windowSize.height}px)`,
-        zIndex: 50
+        zIndex: 50,
+        ...fontStyle
       };
     }
     return {
@@ -584,7 +617,8 @@ export const PeriodicTableTool: React.FC<PeriodicTableToolProps> = ({
       left: 0,
       width: '100%',
       height: '100%',
-      zIndex: 50
+      zIndex: 50,
+      ...fontStyle
     };
   }, [effectiveRotation, windowSize]);
 
@@ -829,25 +863,25 @@ export const PeriodicTableTool: React.FC<PeriodicTableToolProps> = ({
             }
           >
             {/* 族序号标头 1-18 */}
-            <div className="grid grid-cols-[24px_repeat(18,1fr)] gap-0.5 sm:gap-1 text-center font-mono font-bold text-[9px] sm:text-[10px] text-[#7A6B5C] px-0.5 mb-0.5 w-[980px]">
-              <span className="text-left font-serif text-[9px]">周期</span>
+            <div className="grid grid-cols-[28px_repeat(18,1fr)] gap-0.5 sm:gap-1 text-center font-sans font-bold text-[10px] sm:text-[11px] text-[#7A6B5C] px-0.5 mb-0.5 w-[1080px]">
+              <span className="text-left font-sans font-bold text-[10px]">周期</span>
               {Array.from({ length: 18 }, (_, i) => (
                 <span key={i}>{i + 1}</span>
               ))}
             </div>
 
             {/* 周期 1-7 网格 */}
-            <div className="space-y-0.5 sm:space-y-1 w-[980px]">
+            <div className="space-y-0.5 sm:space-y-1 w-[1080px]">
               {gridCells.mainGrid.map((row, rIdx) => {
                 const periodNum = rIdx + 1;
                 return (
                   <div
                     key={rIdx}
                     id={`period-row-${periodNum}`}
-                    className="grid grid-cols-[24px_repeat(18,1fr)] gap-0.5 sm:gap-1 items-stretch"
+                    className="grid grid-cols-[28px_repeat(18,1fr)] gap-0.5 sm:gap-1 items-stretch"
                   >
                     {/* 左侧周期数 */}
-                    <div className="flex items-center justify-center font-mono font-bold text-[10px] text-[#8C7A68]">
+                    <div className="flex items-center justify-center font-sans font-bold text-[11px] text-[#8C7A68]">
                       {periodNum}
                     </div>
 
@@ -860,12 +894,12 @@ export const PeriodicTableTool: React.FC<PeriodicTableToolProps> = ({
                         return (
                           <div
                             key={cIdx}
-                            className={`rounded-md border border-dashed border-[#F57F17]/50 bg-[#FFF8E1]/80 p-0.5 flex flex-col items-center justify-center text-center shadow-2xs h-9 sm:h-10 ${
+                            className={`rounded-md border border-dashed border-[#F57F17]/50 bg-[#FFF8E1]/80 p-0.5 flex flex-col items-center justify-center text-center shadow-2xs h-11 sm:h-12 overflow-hidden ${
                               tableScope === 'junior' ? 'opacity-30' : 'opacity-100'
                             }`}
                           >
-                            <span className="text-[8px] font-bold text-[#F57F17] leading-none">57-71</span>
-                            <span className="text-[9px] font-bold text-[#B76E00] leading-none mt-0.5">镧系</span>
+                            <span className="text-[8.5px] font-bold text-[#F57F17] leading-none">57-71</span>
+                            <span className="text-[9.5px] font-bold text-[#B76E00] leading-none mt-0.5">镧系</span>
                           </div>
                         );
                       }
@@ -875,18 +909,18 @@ export const PeriodicTableTool: React.FC<PeriodicTableToolProps> = ({
                         return (
                           <div
                             key={cIdx}
-                            className={`rounded-md border border-dashed border-[#BF360C]/50 bg-[#FBE9E7]/80 p-0.5 flex flex-col items-center justify-center text-center shadow-2xs h-9 sm:h-10 ${
+                            className={`rounded-md border border-dashed border-[#BF360C]/50 bg-[#FBE9E7]/80 p-0.5 flex flex-col items-center justify-center text-center shadow-2xs h-11 sm:h-12 overflow-hidden ${
                               tableScope === 'junior' ? 'opacity-30' : 'opacity-100'
                             }`}
                           >
-                            <span className="text-[8px] font-bold text-[#BF360C] leading-none">89-103</span>
-                            <span className="text-[9px] font-bold text-[#A72B00] leading-none mt-0.5">锕系</span>
+                            <span className="text-[8.5px] font-bold text-[#BF360C] leading-none">89-103</span>
+                            <span className="text-[9.5px] font-bold text-[#A72B00] leading-none mt-0.5">锕系</span>
                           </div>
                         );
                       }
 
                       if (!el) {
-                        return <div key={cIdx} className="invisible h-9 sm:h-10" />;
+                        return <div key={cIdx} className="invisible h-11 sm:h-12" />;
                       }
 
                       const catKey = getDetailedCategoryKey(el);
@@ -902,7 +936,7 @@ export const PeriodicTableTool: React.FC<PeriodicTableToolProps> = ({
                           data-element-number={el.number}
                           type="button"
                           onClick={(e) => handleElementClick(el, e)}
-                          className={`relative group rounded-md p-0.5 sm:p-1 flex flex-col justify-between text-left border transition-all duration-150 cursor-pointer shadow-2xs hover:scale-115 hover:z-20 hover:shadow-md active:scale-95 h-9 sm:h-10 ${
+                          className={`relative group rounded-md px-0.5 py-1 flex flex-col justify-between text-left border transition-all duration-150 cursor-pointer shadow-2xs hover:scale-115 hover:z-20 hover:shadow-md active:scale-95 h-11 sm:h-12 overflow-hidden ${
                             style.bg
                           } ${style.border} ${
                             isDimmed
@@ -912,13 +946,13 @@ export const PeriodicTableTool: React.FC<PeriodicTableToolProps> = ({
                               : 'opacity-100'
                           }`}
                         >
-                          {/* 原子序数 */}
-                          <div className="flex items-center justify-between w-full leading-none">
-                            <span className="font-mono text-[8px] font-bold text-[#55473A]">
+                          {/* 原子序数与星号标注 */}
+                          <div className="flex items-center justify-between w-full leading-none px-0.5">
+                            <span className="font-sans text-[8.5px] font-bold text-[#55473A]">
                               {el.number}
                             </span>
-                            {isJuniorCore && tableScope === 'junior' && (
-                              <span className="text-[7px] text-[#8C2E22] font-black" title="初中重点元素">
+                            {isJuniorCore && (
+                              <span className="text-[8px] text-[#8C2E22] font-black leading-none" title="初中重点必背元素">
                                 ★
                               </span>
                             )}
@@ -927,18 +961,18 @@ export const PeriodicTableTool: React.FC<PeriodicTableToolProps> = ({
                           {/* 元素大符号与中文名 */}
                           <div className="text-center my-auto leading-none">
                             <span
-                              className={`font-mono font-black text-xs sm:text-sm leading-none block ${style.text}`}
+                              className={`font-sans font-black text-xs sm:text-sm leading-none block ${style.text}`}
                             >
                               {el.symbol}
                             </span>
-                            <span className="text-[9px] sm:text-[10px] font-serif font-bold text-[#1E1B18] block leading-none mt-0.5">
+                            <span className="text-[9.5px] sm:text-[10.5px] font-sans font-bold text-[#1E1B18] block leading-none mt-0.5">
                               {el.name}
                             </span>
                           </div>
 
-                          {/* 相对原子质量 */}
-                          <div className="text-center leading-none">
-                            <span className="font-mono text-[7px] text-[#6A5A4A] truncate block">
+                          {/* 相对原子质量 (完美包含在框内不溢出) */}
+                          <div className="text-center leading-none px-0.5 pb-0.5">
+                            <span className="font-sans text-[7.5px] text-[#6A5A4A] font-bold truncate block">
                               {typeof el.atomicMass === 'number'
                                 ? el.atomicMass.toFixed(el.atomicMass < 10 ? 2 : 1)
                                 : el.atomicMass}
@@ -954,7 +988,7 @@ export const PeriodicTableTool: React.FC<PeriodicTableToolProps> = ({
 
             {/* 镧系与锕系底栏区域 */}
             <div
-              className={`pt-1.5 mt-1 border-t border-[#DECDBD] space-y-0.5 sm:space-y-1 w-[980px] transition-opacity duration-300 ${
+              className={`pt-1.5 mt-1 border-t border-[#DECDBD] space-y-0.5 sm:space-y-1 w-[1080px] transition-opacity duration-300 ${
                 tableScope === 'junior' ? 'opacity-35' : 'opacity-100'
               }`}
             >
@@ -1180,7 +1214,7 @@ export const PeriodicTableTool: React.FC<PeriodicTableToolProps> = ({
 
           {/* 丝滑从原小框飞入放大的横向大卡片容器 */}
           <div
-            className="w-[96%] max-w-4xl h-[92%] max-h-[380px] my-auto relative z-10 flex flex-col"
+            className={`w-[96%] ${!isMobileEnvironment ? 'max-w-6xl h-[88vh] max-h-[700px]' : 'max-w-4xl h-[92%] max-h-[380px]'} my-auto relative z-10 flex flex-col`}
             style={getCardAnimStyle()}
             onClick={(e) => e.stopPropagation()}
           >
@@ -1192,7 +1226,7 @@ export const PeriodicTableTool: React.FC<PeriodicTableToolProps> = ({
                 boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(0, 0, 0, 0.08)'
               }}
             >
-              {/* 卡片顶栏 (紧凑横向排布：大符号、中文名、拼音、原子量约等于、族周期、化合价、前后切换与关闭) */}
+              {/* 卡片顶栏 */}
               <div
                 className={`bg-gradient-to-r ${activeElementStyle.gradient} px-3 py-2 text-white relative shadow-sm shrink-0 flex items-center justify-between`}
               >
@@ -1279,10 +1313,10 @@ export const PeriodicTableTool: React.FC<PeriodicTableToolProps> = ({
                 </div>
               </div>
 
-              {/* 卡片正文：左右两栏横向排布 (<=20号显示左栏实验/属性+右栏原子模型；>20号不显示原子示意图且完全删除其下方数据，左栏自适应占满) */}
-              <div className="flex-1 overflow-hidden grid grid-cols-12 gap-2 p-2 sm:p-2.5">
-                {/* 左栏：<=20号占 7/12；>20号占 12/12 满屏 */}
-                <div className={`${selectedElement.number <= 20 ? 'col-span-7 border-r border-[#E5DACB] pr-2' : 'col-span-12 border-none pr-0'} flex flex-col h-full overflow-hidden`}>
+              {/* 卡片正文：电脑版右侧原子示意图占据整个右半部分，左侧适度缩减 */}
+              <div className="flex-1 overflow-hidden grid grid-cols-12 gap-2.5 p-2.5 sm:p-3">
+                {/* 左栏：电脑版占 4/12，手机版占 7/12 */}
+                <div className={`${!isMobileEnvironment ? 'col-span-4' : 'col-span-7'} border-r border-[#E5DACB] pr-2.5 flex flex-col h-full overflow-hidden`}>
                   {/* 选项卡切换 */}
                   <div className="flex border-b border-[#E5DACB] pb-1 gap-1.5 text-xs font-bold shrink-0">
                     <button
@@ -1330,14 +1364,12 @@ export const PeriodicTableTool: React.FC<PeriodicTableToolProps> = ({
                                 <span>{exp.title}</span>
                               </h5>
 
-                              {/* 化学方程式 */}
                               {exp.equation && (
                                 <div className="p-1.5 rounded bg-[#FAF6F0] border border-[#EAE0D2] font-mono font-bold text-[11px] text-[#1E1B18] tracking-wide break-all">
                                   {exp.equation}
                                 </div>
                               )}
 
-                              {/* 实验操作步骤与描述 */}
                               {exp.description && (
                                 <div className="text-[10px] space-y-0.5 text-[#4A3E31]">
                                   <strong className="text-[#1E1B18]">【操作要点】</strong>
@@ -1345,7 +1377,6 @@ export const PeriodicTableTool: React.FC<PeriodicTableToolProps> = ({
                                 </div>
                               )}
 
-                              {/* 实验现象 */}
                               {exp.phenomenon && (
                                 <div className="text-[10px] space-y-0.5 text-[#4A3E31]">
                                   <strong className="text-[#1E1B18]">【实验现象】</strong>
@@ -1365,7 +1396,7 @@ export const PeriodicTableTool: React.FC<PeriodicTableToolProps> = ({
                     )}
 
                     {activeCardTab === 'properties' && (
-                      <div className={`grid ${selectedElement.number > 20 ? 'grid-cols-3 sm:grid-cols-4' : 'grid-cols-2'} gap-2 text-xs`}>
+                      <div className="grid grid-cols-2 gap-2 text-xs">
                         <div className="p-2 rounded-xl bg-white border border-[#E5DACB] space-y-0.5">
                           <span className="text-[#7A6B5C] block text-[10px]">相对原子质量</span>
                           <strong className="text-xs font-mono text-[#1E1B18] block">
@@ -1412,178 +1443,190 @@ export const PeriodicTableTool: React.FC<PeriodicTableToolProps> = ({
                   </div>
                 </div>
 
-                {/* 右栏 (5/12)：仅在原子数 <= 20 时显示原子微观示意图与详细克数数据；大于20默认不显示且删除所有下方数据 */}
-                {selectedElement.number <= 20 && (() => {
-                  // 1~20号元素各层实际核外电子排布 (K, L, M, N 层)
-                  const SHELLS_DATA: Record<number, number[]> = {
-                    1: [1],             // H
-                    2: [2],             // He
-                    3: [2, 1],          // Li
-                    4: [2, 2],          // Be
-                    5: [2, 3],          // B
-                    6: [2, 4],          // C
-                    7: [2, 5],          // N
-                    8: [2, 6],          // O
-                    9: [2, 7],          // F
-                    10: [2, 8],         // Ne
-                    11: [2, 8, 1],      // Na
-                    12: [2, 8, 2],      // Mg
-                    13: [2, 8, 3],      // Al
-                    14: [2, 8, 4],      // Si
-                    15: [2, 8, 5],      // P
-                    16: [2, 8, 6],      // S
-                    17: [2, 8, 7],      // Cl
-                    18: [2, 8, 8],      // Ar
-                    19: [2, 8, 8, 1],   // K
-                    20: [2, 8, 8, 2],   // Ca
-                  };
-                  const currentShells = SHELLS_DATA[selectedElement.number] || [selectedElement.number];
-                  const shellRadiiMap: Record<number, number[]> = {
-                    1: [36],
-                    2: [25, 46],
-                    3: [20, 35, 52],
-                    4: [17, 29, 42, 56]
-                  };
-                  const radii = shellRadiiMap[currentShells.length] || [36];
+                {/* 右栏：针对初中物理/化学重点必背的 1~20 号元素 (H ~ Ca) 以及右上角打星号(★)的重点元素演示微观原子示意图；其余非重点元素显示标准提示 card */}
+                {(selectedElement.number <= 20 || JUNIOR_HIGH_ELEMENT_NUMBERS.has(selectedElement.number)) ? (() => {
+                  const protonCount = selectedElement.number;
+                  const massNum = typeof selectedElement.atomicMass === 'number'
+                    ? Math.round(selectedElement.atomicMass)
+                    : Math.round(parseFloat(String(selectedElement.atomicMass)) || protonCount);
+                  const neutronCount = Math.max(0, massNum - protonCount);
+                  const currentShells = getElectronShells(protonCount);
+                  const totalNucleons = protonCount + neutronCount;
+
+                  // 黄金分割螺旋紧密组装原子核 (质子+中子) 1:1 真实排列
+                  const particles: { isProton: boolean; cx: number; cy: number }[] = [];
+                  const cScale = totalNucleons > 20 ? 8 : 10;
+                  let pAdded = 0;
+                  let nAdded = 0;
+
+                  for (let i = 0; i < totalNucleons; i++) {
+                    let isProton = true;
+                    if (pAdded < protonCount && nAdded < neutronCount) {
+                      isProton = i % 2 === 0;
+                    } else if (pAdded < protonCount) {
+                      isProton = true;
+                    } else {
+                      isProton = false;
+                    }
+
+                    if (isProton) pAdded++;
+                    else nAdded++;
+
+                    const r = cScale * Math.sqrt(i);
+                    const theta = i * 137.5 * (Math.PI / 180);
+                    const cx = r * Math.cos(theta);
+                    const cy = r * Math.sin(theta);
+
+                    particles.push({ isProton, cx, cy });
+                  }
+
+                  const nucleusRadius = Math.max(22, Math.sqrt(totalNucleons) * 7.5 + 4);
 
                   return (
-                    <div className="col-span-5 flex flex-col h-full overflow-hidden bg-white border border-[#E5DACB] rounded-xl p-2 shadow-2xs">
-                      <div className="flex items-center justify-between pb-1 border-b border-[#EAE0D2] shrink-0">
-                        <h4 className="font-serif font-bold text-xs text-[#2C241E] flex items-center gap-1">
-                          <Atom className="w-3.5 h-3.5 text-amber-600" />
-                          <span>原子示意图 (实际电子排布)</span>
+                    <div className={`${!isMobileEnvironment ? 'col-span-8' : 'col-span-5'} flex flex-col h-full overflow-hidden bg-white border border-[#E5DACB] rounded-xl p-2.5 shadow-2xs`}>
+                      <div className="flex items-center justify-between pb-1.5 border-b border-[#EAE0D2] shrink-0">
+                        <h4 className="font-serif font-bold text-xs sm:text-sm text-[#2C241E] flex items-center gap-1.5">
+                          <Atom className="w-4 h-4 text-amber-600 animate-spin-slow" />
+                          <span>微观原子结构示意图 (初中必背 1~20号及重点元素★)</span>
                         </h4>
-                        <span className="text-[9px] px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-900 font-bold">
-                          1~20号微观
-                        </span>
+                        <div className="flex items-center gap-2 text-[10px] font-bold">
+                          <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-100 text-blue-900 border border-blue-200">
+                            <span className="w-2 h-2 rounded-full bg-blue-500 inline-block" />
+                            质子 (+{protonCount})
+                          </span>
+                          <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-stone-100 text-stone-800 border border-stone-200">
+                            <span className="w-2 h-2 rounded-full bg-white border border-stone-400 inline-block" />
+                            中子 ({neutronCount})
+                          </span>
+                          <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-100 text-red-900 border border-red-200">
+                            <span className="w-2 h-2 rounded-full bg-red-500 inline-block" />
+                            核外电子 (-{protonCount})
+                          </span>
+                        </div>
                       </div>
 
-                      {/* 动态原子微观画布 */}
-                      <div className="relative w-full flex-1 min-h-[110px] bg-gradient-to-b from-stone-900 via-[#121217] to-stone-950 rounded-lg overflow-hidden border border-stone-800 flex items-center justify-center select-none shadow-inner my-1">
-                        {/* 微观背景点阵 */}
-                        <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:12px_12px]" />
+                      {/* 矢量 SVG 画布：百分百精准轨线与圆心对齐 */}
+                      <div className="relative w-full flex-1 min-h-[220px] bg-gradient-to-b from-stone-950 via-[#0F1117] to-stone-950 rounded-xl overflow-hidden border border-stone-800 flex items-center justify-center select-none shadow-inner my-1.5 p-2">
+                        <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:14px_14px]" />
 
-                        {/* 正负极明确标注 */}
-                        <div className="absolute top-1 left-1.5 z-20 flex items-center gap-0.5 px-1 py-0.2 rounded bg-red-950/80 border border-red-500/50 text-[8px] text-red-200">
-                          <span className="w-2.5 h-2.5 rounded-full bg-red-500 text-white font-black text-[8px] flex items-center justify-center leading-none">
-                            +
-                          </span>
-                          <span>正极核 (+{selectedElement.number})</span>
-                        </div>
+                        <svg
+                          viewBox="-170 -170 340 340"
+                          className="w-full h-full max-h-[340px] overflow-visible relative z-10"
+                        >
+                          {/* 居中原子核背景晕球 */}
+                          <circle cx="0" cy="0" r={nucleusRadius + 6} fill="#3b82f6" opacity="0.12" />
 
-                        <div className="absolute top-1 right-1.5 z-20 flex items-center gap-0.5 px-1 py-0.2 rounded bg-sky-950/80 border border-sky-500/50 text-[8px] text-sky-200">
-                          <span className="w-2.5 h-2.5 rounded-full bg-sky-400 text-slate-900 font-black text-[8px] flex items-center justify-center leading-none">
-                            -
-                          </span>
-                          <span>负极电子 (-{selectedElement.number})</span>
-                        </div>
-
-                        {/* 原子核 (正极 +) */}
-                        <div className="relative z-10 flex flex-col items-center justify-center pointer-events-none">
-                          <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-red-600 via-amber-500 to-rose-400 animate-pulse flex items-center justify-center shadow-[0_0_12px_rgba(239,68,68,0.75)] border border-amber-200/90">
-                            <div className="text-center text-white leading-none">
-                              <span className="block font-black text-[9.5px]">+{selectedElement.number}</span>
-                              <span className="block text-[5.5px] font-bold text-amber-100">正极核</span>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* 按照真实核外电子层排布绘制各层轨道与缓慢旋转的电子 */}
-                        {currentShells.map((countInShell, shellIdx) => {
-                          const radius = radii[shellIdx] || (20 + shellIdx * 14);
-                          const spinDuration = 20 + shellIdx * 8; // 外层稍慢，匀速旋转
-                          const isReverse = shellIdx % 2 === 1;
-
-                          return (
-                            <React.Fragment key={shellIdx}>
-                              {/* 轨道圆环 */}
-                              <div
-                                className="absolute rounded-full border border-dashed border-sky-400/30 pointer-events-none"
-                                style={{
-                                  width: `${radius * 2}px`,
-                                  height: `${radius * 2}px`
-                                }}
-                              />
-
-                              {/* 缓慢旋转的电子层 */}
-                              <div
-                                className="absolute pointer-events-none"
-                                style={{
-                                  width: `${radius * 2}px`,
-                                  height: `${radius * 2}px`,
-                                  animation: `spin ${spinDuration}s linear infinite ${isReverse ? 'reverse' : 'normal'}`
-                                }}
-                              >
-                                {Array.from({ length: countInShell }).map((_, eIdx) => {
-                                  const angleDeg = (eIdx * 360) / countInShell;
-                                  return (
-                                    <div
-                                      key={eIdx}
-                                      className="absolute top-1/2 left-1/2 w-0 h-0"
-                                      style={{
-                                        transform: `rotate(${angleDeg}deg) translate(${radius}px) rotate(-${angleDeg}deg)`
-                                      }}
+                          {/* 原子核颗粒：蓝色带+号质子 & 白色中子 */}
+                          <g id="nucleus-particles">
+                            {particles.map((pt, pIdx) => (
+                              <g key={pIdx} transform={`translate(${pt.cx}, ${pt.cy})`}>
+                                {pt.isProton ? (
+                                  <>
+                                    <circle r="6.5" fill="#3b82f6" stroke="#93c5fd" strokeWidth="1" />
+                                    <text
+                                      x="0"
+                                      y="2.5"
+                                      textAnchor="middle"
+                                      fill="#ffffff"
+                                      fontSize="8.5"
+                                      fontWeight="bold"
+                                      fontFamily="sans-serif"
                                     >
-                                      <div className="-translate-x-1/2 -translate-y-1/2 flex items-center gap-0.5">
-                                        <div className="w-2.5 h-2.5 rounded-full bg-sky-400 border border-white shadow-[0_0_5px_#38bdf8] flex items-center justify-center text-[7px] font-black text-stone-950 leading-none">
+                                      +
+                                    </text>
+                                  </>
+                                ) : (
+                                  <circle r="6.5" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1" />
+                                )}
+                              </g>
+                            ))}
+                          </g>
+
+                          {/* 核外电子同心轨道与平滑旋转电子 */}
+                          {currentShells.map((countInShell, shellIdx) => {
+                            const orbitRadius = nucleusRadius + 32 + shellIdx * 28;
+                            const spinDuration = 18 + shellIdx * 8;
+                            const isReverse = shellIdx % 2 === 1;
+
+                            return (
+                              <g key={shellIdx}>
+                                {/* 虚线同心轨道线 */}
+                                <circle
+                                  cx="0"
+                                  cy="0"
+                                  r={orbitRadius}
+                                  fill="none"
+                                  stroke="#38bdf8"
+                                  strokeWidth="1"
+                                  strokeDasharray="3 3"
+                                  opacity="0.45"
+                                />
+
+                                {/* 旋转电子层容器 */}
+                                <g
+                                  style={{
+                                    transformOrigin: '0px 0px',
+                                    animation: `spin ${spinDuration}s linear infinite ${isReverse ? 'reverse' : 'normal'}`
+                                  }}
+                                >
+                                  {Array.from({ length: countInShell }).map((_, eIdx) => {
+                                    const angle = (eIdx * 2 * Math.PI) / countInShell;
+                                    const ex = orbitRadius * Math.cos(angle);
+                                    const ey = orbitRadius * Math.sin(angle);
+
+                                    return (
+                                      <g key={eIdx} transform={`translate(${ex}, ${ey})`}>
+                                        <circle
+                                          r="7.5"
+                                          fill="#ef4444"
+                                          stroke="#fca5a5"
+                                          strokeWidth="1.2"
+                                        />
+                                        <text
+                                          x="0"
+                                          y="2.8"
+                                          textAnchor="middle"
+                                          fill="#ffffff"
+                                          fontSize="9"
+                                          fontWeight="bold"
+                                          fontFamily="sans-serif"
+                                        >
                                           -
-                                        </div>
-                                      </div>
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            </React.Fragment>
-                          );
-                        })}
+                                        </text>
+                                      </g>
+                                    );
+                                  })}
+                                </g>
+                              </g>
+                            );
+                          })}
+                        </svg>
 
-                        {/* 底部各层电子排布与电中性说明 */}
-                        <div className="absolute bottom-0.5 z-20 text-[7px] text-stone-300 bg-stone-900/90 px-1.5 py-0.2 rounded-full border border-stone-800">
-                          电子排布: {currentShells.join(' - ')} (共 {selectedElement.number} 负极电子)
+                        {/* 底部微观信息标注 */}
+                        <div className="absolute bottom-1.5 z-20 text-[10px] sm:text-xs text-stone-200 bg-stone-900/90 px-3 py-1 rounded-full border border-stone-700 shadow-md backdrop-blur-xs font-mono">
+                          核外电子排布: {currentShells.join(' - ')} (共 {protonCount} 负极电子) | 质子: {protonCount} | 中子: {neutronCount}
                         </div>
-                      </div>
-
-                      {/* 详细标明多少克的物理质量数据 */}
-                      <div className="shrink-0 space-y-1 pt-1 text-[10px]">
-                        {(() => {
-                          const massInfo = getDetailedAtomicMassInfo(selectedElement.atomicMass, selectedElement.number);
-                          return (
-                            <>
-                              <div className="p-1.5 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-between">
-                                <span className="font-bold text-[#4A3E31] text-[9.5px]">单个原子实际质量：</span>
-                                <span className="font-mono font-bold text-[#8C2E22] text-[10px]">
-                                  ≈ {massInfo.singleAtomGramsFormatted}
-                                </span>
-                              </div>
-
-                              <div className="grid grid-cols-2 gap-1 text-[8.5px]">
-                                <div className="p-1 rounded bg-[#FAF6F0] border border-[#EAE0D2]">
-                                  <span className="text-red-700 font-bold block">质子质量 (正极+)</span>
-                                  <span className="font-mono text-stone-800 font-semibold block">{massInfo.protonMassGrams}</span>
-                                </div>
-
-                                <div className="p-1 rounded bg-[#FAF6F0] border border-[#EAE0D2]">
-                                  <span className="text-sky-700 font-bold block">电子质量 (负极-)</span>
-                                  <span className="font-mono text-stone-800 font-semibold block">{massInfo.singleElectronGrams}</span>
-                                </div>
-
-                                <div className="p-1 rounded bg-[#FAF6F0] border border-[#EAE0D2]">
-                                  <span className="text-[#6A5A4A] font-bold block">中子质量 (中性)</span>
-                                  <span className="font-mono text-stone-800 font-semibold block">{massInfo.neutronMassGrams}</span>
-                                </div>
-
-                                <div className="p-1 rounded bg-[#FAF6F0] border border-[#EAE0D2]">
-                                  <span className="text-[#6A5A4A] font-bold block">1摩尔质量 (mol)</span>
-                                  <span className="font-mono text-stone-800 font-semibold block">{massInfo.molarMassFormatted}</span>
-                                </div>
-                              </div>
-                            </>
-                          );
-                        })()}
                       </div>
                     </div>
                   );
-                })()}
+                })() : (
+                  <div className={`${!isMobileEnvironment ? 'col-span-8' : 'col-span-5'} flex flex-col items-center justify-center h-full bg-white border border-[#E5DACB] rounded-xl p-6 text-center shadow-2xs`}>
+                    <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center mb-3 border border-amber-200 shadow-sm">
+                      <Atom className="w-6 h-6 animate-spin-slow" />
+                    </div>
+                    <h4 className="font-serif font-bold text-sm text-[#1E1B18] mb-1">
+                      {selectedElement.name} ({selectedElement.symbol}) 元素微观数据
+                    </h4>
+                    <p className="text-xs text-[#7A6B5C] max-w-sm leading-relaxed">
+                      初中物理/化学课标重点要求 1~20 号重点元素 (H ~ Ca) 的微观原子结构示意图与电子排布。大于 20 号元素请查阅左侧核心实验与性质数据。
+                    </p>
+                    <div className="mt-4 p-3 rounded-xl bg-[#FAF6F0] border border-[#EAE0D2] font-mono text-xs text-[#1E1B18] space-y-1.5 text-left w-full max-w-xs">
+                      <div className="flex justify-between"><span>原子序数:</span> <strong>{selectedElement.number}</strong></div>
+                      <div className="flex justify-between"><span>核电荷数:</span> <strong>+{selectedElement.number}</strong></div>
+                      <div className="flex justify-between"><span>相对原子质量:</span> <strong>≈ {selectedElement.atomicMass}</strong></div>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>

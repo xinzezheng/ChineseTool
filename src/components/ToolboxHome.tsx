@@ -16,13 +16,13 @@ import {
   Feather,
   BookmarkCheck,
   Scale,
-  Atom
+  Atom,
+  Timer
 } from 'lucide-react';
 
 export type ToolType =
   | 'wenyan'
   | 'gushi'
-  | 'quadratic'
   | 'english'
   | 'english-resources'
   | 'timeline'
@@ -33,20 +33,23 @@ export type ToolType =
   | 'chemistry-mass'
   | 'periodic-table'
   | 'dictation-sheet'
-  | 'decibel';
+  | 'decibel'
+  | 'pomodoro';
 
-export type SubjectCategory = 'all' | 'chinese' | 'math' | 'english' | 'history' | 'chemistry' | 'other';
+export type SubjectCategory = 'all' | 'chinese' | 'english' | 'history' | 'chemistry' | 'other';
 
 interface ToolboxHomeProps {
   onSelectTool: (tool: ToolType) => void;
   deviceMode?: 'mobile' | 'desktop';
   onSelectDeviceMode?: (mode: 'mobile' | 'desktop') => void;
+  activeCategory?: SubjectCategory;
+  onSelectCategory?: (category: SubjectCategory) => void;
 }
 
 interface ToolDefinition {
   id: ToolType;
   title: string;
-  subject: 'chinese' | 'math' | 'english' | 'history' | 'chemistry' | 'other';
+  subject: 'chinese' | 'english' | 'history' | 'chemistry' | 'other';
   subjectName: string;
   actionText: string;
   icon: React.ComponentType<{ className?: string }>;
@@ -60,8 +63,8 @@ interface ToolDefinition {
   };
 }
 
-// 严格按照科目顺序排列：语 -> 数 -> 英 -> 历史 -> 化学 -> 其他工具
-// 颜色规范：语文红色、数学蓝色、英语粉色、历史黄色、化学紫色、其他工具黑色
+// 严格按照科目顺序排列：语 -> 英 -> 历史 -> 化学 -> 其他工具
+// 颜色规范：语文红色、英语粉色、历史黄色、化学紫色、其他工具黑色
 const ALL_TOOLS: ToolDefinition[] = [
   // ================= 1. 语文（红色） =================
   {
@@ -97,25 +100,7 @@ const ALL_TOOLS: ToolDefinition[] = [
     },
   },
 
-  // ================= 2. 数学（蓝色） =================
-  {
-    id: 'quadratic',
-    title: '二次函数模拟图像',
-    subject: 'math',
-    subjectName: '数学',
-    actionText: '开始模拟',
-    icon: TrendingUp,
-    accentColor: {
-      bg: 'bg-blue-50',
-      border: 'border-blue-200',
-      text: 'text-blue-700',
-      hoverBorder: 'hover:border-blue-600',
-      badge: 'bg-blue-50 text-blue-700 border-blue-200',
-      actionText: 'text-blue-700 group-hover:text-blue-800',
-    },
-  },
-
-  // ================= 3. 英语（粉色） =================
+  // ================= 2. 英语（粉色） =================
   {
     id: 'english',
     title: '翻译',
@@ -231,7 +216,7 @@ const ALL_TOOLS: ToolDefinition[] = [
     },
   },
 
-  // ================= 5. 化学（紫色） =================
+  // ================= 4. 化学（紫色） =================
   {
     id: 'chemistry-mass',
     title: '化学质量',
@@ -298,6 +283,22 @@ const ALL_TOOLS: ToolDefinition[] = [
       actionText: 'text-stone-900 group-hover:text-black',
     },
   },
+  {
+    id: 'pomodoro',
+    title: '专注番茄钟',
+    subject: 'other',
+    subjectName: '其他工具',
+    actionText: '开启沉浸专注',
+    icon: Timer,
+    accentColor: {
+      bg: 'bg-stone-100',
+      border: 'border-stone-300',
+      text: 'text-stone-900',
+      hoverBorder: 'hover:border-black',
+      badge: 'bg-stone-100 text-stone-900 border-stone-300',
+      actionText: 'text-stone-900 group-hover:text-black',
+    },
+  },
 ];
 
 // 分类及其定制专属配色
@@ -318,12 +319,6 @@ const CATEGORY_CONFIG: {
     label: '语文',
     activeClass: 'bg-red-600 text-white border-red-600 shadow-xs',
     inactiveClass: 'bg-white text-red-700 border-red-200 hover:border-red-600 hover:text-red-700 hover:bg-red-50/50',
-  },
-  {
-    key: 'math',
-    label: '数学',
-    activeClass: 'bg-blue-600 text-white border-blue-600 shadow-xs',
-    inactiveClass: 'bg-white text-blue-700 border-blue-200 hover:border-blue-600 hover:text-blue-700 hover:bg-blue-50/50',
   },
   {
     key: 'english',
@@ -355,8 +350,20 @@ export const ToolboxHome: React.FC<ToolboxHomeProps> = ({
   onSelectTool,
   deviceMode = 'desktop',
   onSelectDeviceMode,
+  activeCategory: propCategory,
+  onSelectCategory,
 }) => {
-  const [activeCategory, setActiveCategory] = useState<SubjectCategory>('all');
+  const [internalCategory, setInternalCategory] = useState<SubjectCategory>('all');
+
+  const activeCategory = propCategory !== undefined ? propCategory : internalCategory;
+
+  const handleCategorySelect = (cat: SubjectCategory) => {
+    if (onSelectCategory) {
+      onSelectCategory(cat);
+    } else {
+      setInternalCategory(cat);
+    }
+  };
 
   const filteredTools = ALL_TOOLS.filter(
     (tool) => activeCategory === 'all' || tool.subject === activeCategory
@@ -415,7 +422,7 @@ export const ToolboxHome: React.FC<ToolboxHomeProps> = ({
         </div>
       </div>
 
-      {/* 学科分类选项卡：语数英、历史、化学、其他工具，分类按钮色彩严格对应 */}
+      {/* 学科分类选项卡：语文、英语、历史、化学、其他工具，分类按钮色彩严格对应 */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
         {CATEGORY_CONFIG.map((cat) => {
           const isActive = activeCategory === cat.key;
@@ -423,7 +430,7 @@ export const ToolboxHome: React.FC<ToolboxHomeProps> = ({
             <button
               key={cat.key}
               type="button"
-              onClick={() => setActiveCategory(cat.key)}
+              onClick={() => handleCategorySelect(cat.key)}
               className={`px-4 py-2 rounded-xl text-sm font-sans font-bold transition-all whitespace-nowrap cursor-pointer border ${
                 isActive ? cat.activeClass : cat.inactiveClass
               }`}

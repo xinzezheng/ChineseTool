@@ -13,15 +13,32 @@ import { HistoricalSystemTool } from './components/HistoricalSystemTool';
 import { HistoryContextTimeline } from './components/HistoryContextTimeline';
 import { HistoryKnowledgeSummary } from './components/HistoryKnowledgeSummary';
 import { DecibelDetector } from './components/DecibelDetector';
-import { QuadraticFunctionVisualizer } from './components/QuadraticFunctionVisualizer';
 import { InstantTranslator } from './components/InstantTranslator';
 import { EnglishResourcesViewer } from './components/EnglishResourcesViewer';
 import { DictationCenter } from './components/DictationCenter';
 import { AncientPoetryTool } from './components/AncientPoetryTool';
 import { ChemicalMassCalculator } from './components/ChemicalMassCalculator';
 import { PeriodicTableTool } from './components/PeriodicTableTool';
-import { ToolType } from './components/ToolboxHome';
+import { PomodoroTimer } from './components/PomodoroTimer';
+import { ToolType, SubjectCategory } from './components/ToolboxHome';
 import { Smartphone, Monitor, CheckCircle2, RotateCcw, ArrowLeft } from 'lucide-react';
+
+const TOOL_SUBJECT_MAP: Record<ToolType, SubjectCategory> = {
+  'wenyan': 'chinese',
+  'gushi': 'chinese',
+  'english': 'english',
+  'english-resources': 'english',
+  'timeline': 'history',
+  'history-territory': 'history',
+  'history-system': 'history',
+  'history-context': 'history',
+  'history-summary': 'history',
+  'chemistry-mass': 'chemistry',
+  'periodic-table': 'chemistry',
+  'dictation-sheet': 'other',
+  'decibel': 'other',
+  'pomodoro': 'other',
+};
 
 export function App() {
   // 设备版型选择状态：'mobile' (手机版) | 'desktop' (电脑版)
@@ -43,8 +60,47 @@ export function App() {
     setShowModeSelectorModal(false);
   };
 
-  // 当前处于哪一个子工具：'toolbox' | 'wenyan' | 'timeline' | 'history-territory' | 'history-system' | 'history-context' | 'decibel' | 'quadratic' | 'english' | 'english-resources' | 'dictation-sheet'
+  // 当前处于哪一个子工具：'toolbox' | 'wenyan' | 'timeline' | 'history-territory' | 'history-system' | 'history-context' | 'decibel' | 'english' | 'english-resources' | 'dictation-sheet'
   const [currentTool, setCurrentTool] = useState<ToolType | 'toolbox'>('toolbox');
+
+  // 记录当前或返回时的学科分类，确保从工具返回工具箱时停留在该科目，不返回到全部/大主页
+  const [activeSubjectCategory, setActiveSubjectCategory] = useState<SubjectCategory>(() => {
+    const saved = localStorage.getItem('app_active_subject');
+    if (saved && ['all', 'chinese', 'english', 'history', 'chemistry', 'other'].includes(saved)) {
+      return saved as SubjectCategory;
+    }
+    return 'all';
+  });
+
+  const handleSelectCategory = (cat: SubjectCategory) => {
+    setActiveSubjectCategory(cat);
+    localStorage.setItem('app_active_subject', cat);
+  };
+
+  // 点击进入工具时自动锁定该工具的所属科目，方便返回时直接回到对应科目
+  const handleSelectTool = (tool: ToolType) => {
+    const subject = TOOL_SUBJECT_MAP[tool];
+    if (subject) {
+      setActiveSubjectCategory(subject);
+      localStorage.setItem('app_active_subject', subject);
+    }
+    setCurrentTool(tool);
+  };
+
+  // 统一的返回工具箱处理函数
+  const handleBackToToolbox = (subject?: SubjectCategory) => {
+    if (subject) {
+      setActiveSubjectCategory(subject);
+      localStorage.setItem('app_active_subject', subject);
+    } else if (currentTool !== 'toolbox') {
+      const toolSub = TOOL_SUBJECT_MAP[currentTool as ToolType];
+      if (toolSub) {
+        setActiveSubjectCategory(toolSub);
+        localStorage.setItem('app_active_subject', toolSub);
+      }
+    }
+    setCurrentTool('toolbox');
+  };
 
   // 从古诗或文言文页面点击“打印默写表”直达默写表的数据传递
   const [initialDictationData, setInitialDictationData] = useState<{
@@ -54,6 +110,7 @@ export function App() {
 
   const handleNavigateToDictation = (item: { type: 'poem' | 'wenyan'; data: any }) => {
     setInitialDictationData(item);
+    setActiveSubjectCategory('other');
     setCurrentTool('dictation-sheet');
   };
 
@@ -173,7 +230,7 @@ export function App() {
               setSelectedArticleId(null);
               setTargetSentenceIndex(null);
             } else {
-              setCurrentTool('toolbox');
+              handleBackToToolbox();
             }
           }}
           className="fixed top-2.5 left-2.5 z-[100] w-9 h-9 rounded-full bg-white hover:bg-[#FAF7F0] text-[#1F1C18] border border-[#E3D8C8] shadow-md flex items-center justify-center transition-transform active:scale-95 cursor-pointer"
@@ -194,7 +251,7 @@ export function App() {
           onBackToToolbox={() => {
             setSelectedArticleId(null);
             setTargetSentenceIndex(null);
-            setCurrentTool('toolbox');
+            handleBackToToolbox('chinese');
           }}
         />
       )}
@@ -204,16 +261,18 @@ export function App() {
         {/* 1. 工具箱大首页 */}
         {currentTool === 'toolbox' && (
           <ToolboxHome
-            onSelectTool={(tool) => setCurrentTool(tool)}
+            onSelectTool={handleSelectTool}
             deviceMode={deviceMode}
             onSelectDeviceMode={handleSelectDeviceMode}
+            activeCategory={activeSubjectCategory}
+            onSelectCategory={handleSelectCategory}
           />
         )}
 
         {/* 2. 历史时间轴 */}
         {currentTool === 'timeline' && (
           <HistoryTimeline
-            onBack={() => setCurrentTool('toolbox')}
+            onBack={() => handleBackToToolbox('history')}
             deviceMode={deviceMode}
           />
         )}
@@ -221,7 +280,7 @@ export function App() {
         {/* 3. 历史版图（独立新工具） */}
         {currentTool === 'history-territory' && (
           <HistoricalTerritoryTool
-            onBack={() => setCurrentTool('toolbox')}
+            onBack={() => handleBackToToolbox('history')}
             deviceMode={deviceMode}
           />
         )}
@@ -229,23 +288,23 @@ export function App() {
         {/* 4. 历史制度（独立新工具） */}
         {currentTool === 'history-system' && (
           <HistoricalSystemTool
-            onBack={() => setCurrentTool('toolbox')}
+            onBack={() => handleBackToToolbox('history')}
             deviceMode={deviceMode}
           />
         )}
 
-        {/* 5. 历史脉络（全新工具：时间顺序、核心逻辑常亮置顶、国内/国外分类） */}
+        {/* 5. 历史脉络（时间顺序、核心逻辑常亮置顶、国内/国外分类） */}
         {currentTool === 'history-context' && (
           <HistoryContextTimeline
-            onBack={() => setCurrentTool('toolbox')}
+            onBack={() => handleBackToToolbox('history')}
             deviceMode={deviceMode}
           />
         )}
 
-        {/* 5.1 历史知识点汇总（新工具：表格/文字原汁原味整理、色彩区分、生动考点） */}
+        {/* 5.1 历史知识点汇总（表格/文字原汁原味整理、色彩区分、生动考点） */}
         {currentTool === 'history-summary' && (
           <HistoryKnowledgeSummary
-            onBack={() => setCurrentTool('toolbox')}
+            onBack={() => handleBackToToolbox('history')}
             deviceMode={deviceMode}
           />
         )}
@@ -253,73 +312,73 @@ export function App() {
         {/* 6. 分贝检测工具 */}
         {currentTool === 'decibel' && (
           <DecibelDetector
-            onBack={() => setCurrentTool('toolbox')}
+            onBack={() => handleBackToToolbox('other')}
             deviceMode={deviceMode}
           />
         )}
 
-        {/* 7. 二次函数模拟图像 */}
-        {currentTool === 'quadratic' && (
-          <QuadraticFunctionVisualizer
-            onBack={() => setCurrentTool('toolbox')}
-            deviceMode={deviceMode}
-          />
-        )}
-
-        {/* 8. 秒级中英双向翻译器 */}
+        {/* 7. 秒级中英双向翻译器 */}
         {currentTool === 'english' && (
           <InstantTranslator
-            onBack={() => setCurrentTool('toolbox')}
+            onBack={() => handleBackToToolbox('english')}
             deviceMode={deviceMode}
           />
         )}
 
-        {/* 9. 英语资料分类中心 */}
+        {/* 8. 英语资料分类中心 */}
         {currentTool === 'english-resources' && (
           <EnglishResourcesViewer
-            onBack={() => setCurrentTool('toolbox')}
+            onBack={() => handleBackToToolbox('english')}
             deviceMode={deviceMode}
           />
         )}
 
-        {/* 10. 默写表（点进去再次分为英语默写表和语文默写表两大工具框架） */}
+        {/* 9. 默写表（点进去再次分为英语默写表和语文默写表两大工具框架） */}
         {currentTool === 'dictation-sheet' && (
           <DictationCenter
             onBack={() => {
               setInitialDictationData(null);
-              setCurrentTool('toolbox');
+              handleBackToToolbox('other');
             }}
             deviceMode={deviceMode}
             initialDictationData={initialDictationData}
           />
         )}
 
-        {/* 11. 古诗研习工具 */}
+        {/* 10. 古诗研习工具 */}
         {currentTool === 'gushi' && (
           <AncientPoetryTool
-            onBack={() => setCurrentTool('toolbox')}
+            onBack={() => handleBackToToolbox('chinese')}
             deviceMode={deviceMode}
             onNavigateToDictation={handleNavigateToDictation}
           />
         )}
 
-        {/* 12. 化学质量运算工具 */}
+        {/* 11. 化学质量运算工具 */}
         {currentTool === 'chemistry-mass' && (
           <ChemicalMassCalculator
-            onBack={() => setCurrentTool('toolbox')}
+            onBack={() => handleBackToToolbox('chemistry')}
             deviceMode={deviceMode}
           />
         )}
 
-        {/* 13. 元素周期表工具 */}
+        {/* 12. 元素周期表工具 */}
         {currentTool === 'periodic-table' && (
           <PeriodicTableTool
-            onBack={() => setCurrentTool('toolbox')}
+            onBack={() => handleBackToToolbox('chemistry')}
             deviceMode={deviceMode}
           />
         )}
 
-        {/* 14. 文言文工具 */}
+        {/* 13. 专注番茄钟 */}
+        {currentTool === 'pomodoro' && (
+          <PomodoroTimer
+            onBack={() => handleBackToToolbox('other')}
+            deviceMode={deviceMode}
+          />
+        )}
+
+        {/* 15. 文言文工具 */}
         {currentTool === 'wenyan' && (
           <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 flex-1 flex flex-col">
             {selectedArticle ? (
@@ -359,7 +418,7 @@ export function App() {
         )}
       </main>
 
-      {currentTool !== 'timeline' && currentTool !== 'history-context' && currentTool !== 'history-summary' && currentTool !== 'history-territory' && currentTool !== 'history-system' && currentTool !== 'decibel' && currentTool !== 'quadratic' && currentTool !== 'english' && currentTool !== 'dictation-sheet' && currentTool !== 'chemistry-mass' && currentTool !== 'periodic-table' && (
+      {currentTool !== 'timeline' && currentTool !== 'history-context' && currentTool !== 'history-summary' && currentTool !== 'history-territory' && currentTool !== 'history-system' && currentTool !== 'decibel' && currentTool !== 'quadratic' && currentTool !== 'english' && currentTool !== 'dictation-sheet' && currentTool !== 'chemistry-mass' && currentTool !== 'periodic-table' && currentTool !== 'physics-lab' && currentTool !== 'pomodoro' && (
         <footer className="w-full mt-auto py-2.5 px-4 flex flex-col items-center justify-center border-t border-[#E5DACB] bg-[#FAF7F0]/80 shrink-0">
           <div className="text-[11px] text-[#7A6E5E] font-serif tracking-wider">
             Mr.Zheng制作
