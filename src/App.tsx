@@ -12,6 +12,7 @@ import { HistoricalTerritoryTool } from './components/HistoricalTerritoryTool';
 import { HistoricalSystemTool } from './components/HistoricalSystemTool';
 import { HistoryContextTimeline } from './components/HistoryContextTimeline';
 import { HistoryKnowledgeSummary } from './components/HistoryKnowledgeSummary';
+import { HistoryTemplateTool } from './components/HistoryTemplateTool';
 import { DecibelDetector } from './components/DecibelDetector';
 import { InstantTranslator } from './components/InstantTranslator';
 import { EnglishResourcesViewer } from './components/EnglishResourcesViewer';
@@ -33,6 +34,7 @@ const TOOL_SUBJECT_MAP: Record<ToolType, SubjectCategory> = {
   'history-system': 'history',
   'history-context': 'history',
   'history-summary': 'history',
+  'history-template': 'history',
   'chemistry-mass': 'chemistry',
   'periodic-table': 'chemistry',
   'dictation-sheet': 'other',
@@ -309,6 +311,14 @@ export function App() {
           />
         )}
 
+        {/* 5.2 历史答题模板 */}
+        {currentTool === 'history-template' && (
+          <HistoryTemplateTool
+            onBack={() => handleBackToToolbox('history')}
+            deviceMode={deviceMode}
+          />
+        )}
+
         {/* 6. 分贝检测工具 */}
         {currentTool === 'decibel' && (
           <DecibelDetector
@@ -418,7 +428,7 @@ export function App() {
         )}
       </main>
 
-      {currentTool !== 'timeline' && currentTool !== 'history-context' && currentTool !== 'history-summary' && currentTool !== 'history-territory' && currentTool !== 'history-system' && currentTool !== 'decibel' && currentTool !== 'quadratic' && currentTool !== 'english' && currentTool !== 'dictation-sheet' && currentTool !== 'chemistry-mass' && currentTool !== 'periodic-table' && currentTool !== 'physics-lab' && currentTool !== 'pomodoro' && (
+      {currentTool !== 'timeline' && currentTool !== 'history-context' && currentTool !== 'history-summary' && currentTool !== 'history-template' && currentTool !== 'history-territory' && currentTool !== 'history-system' && currentTool !== 'decibel' && currentTool !== 'quadratic' && currentTool !== 'english' && currentTool !== 'dictation-sheet' && currentTool !== 'chemistry-mass' && currentTool !== 'periodic-table' && currentTool !== 'physics-lab' && currentTool !== 'pomodoro' && (
         <footer className="w-full mt-auto py-2.5 px-4 flex flex-col items-center justify-center border-t border-[#E5DACB] bg-[#FAF7F0]/80 shrink-0">
           <div className="text-[11px] text-[#7A6E5E] font-serif tracking-wider">
             Mr.Zheng制作

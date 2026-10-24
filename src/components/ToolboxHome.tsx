@@ -17,7 +17,8 @@ import {
   BookmarkCheck,
   Scale,
   Atom,
-  Timer
+  Timer,
+  FileCheck
 } from 'lucide-react';
 
 export type ToolType =
@@ -30,6 +31,7 @@ export type ToolType =
   | 'history-system'
   | 'history-context'
   | 'history-summary'
+  | 'history-template'
   | 'chemistry-mass'
   | 'periodic-table'
   | 'dictation-sheet'
@@ -206,6 +208,22 @@ const ALL_TOOLS: ToolDefinition[] = [
     subjectName: '历史',
     actionText: '查阅汇总',
     icon: BookmarkCheck,
+    accentColor: {
+      bg: 'bg-amber-50',
+      border: 'border-amber-200',
+      text: 'text-amber-700',
+      hoverBorder: 'hover:border-amber-500',
+      badge: 'bg-amber-50 text-amber-700 border-amber-200',
+      actionText: 'text-amber-700 group-hover:text-amber-800',
+    },
+  },
+  {
+    id: 'history-template',
+    title: '历史答题模板',
+    subject: 'history',
+    subjectName: '历史',
+    actionText: '查看模板',
+    icon: FileCheck,
     accentColor: {
       bg: 'bg-amber-50',
       border: 'border-amber-200',
