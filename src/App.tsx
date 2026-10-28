@@ -13,9 +13,9 @@ import { HistoricalSystemTool } from './components/HistoricalSystemTool';
 import { HistoryContextTimeline } from './components/HistoryContextTimeline';
 import { HistoryKnowledgeSummary } from './components/HistoryKnowledgeSummary';
 import { HistoryTemplateTool } from './components/HistoryTemplateTool';
+import { DaofaKnowledgeCategoryTool } from './components/DaofaKnowledgeCategoryTool';
 import { DecibelDetector } from './components/DecibelDetector';
 import { InstantTranslator } from './components/InstantTranslator';
-import { EnglishResourcesViewer } from './components/EnglishResourcesViewer';
 import { DictationCenter } from './components/DictationCenter';
 import { AncientPoetryTool } from './components/AncientPoetryTool';
 import { ChemicalMassCalculator } from './components/ChemicalMassCalculator';
@@ -28,13 +28,13 @@ const TOOL_SUBJECT_MAP: Record<ToolType, SubjectCategory> = {
   'wenyan': 'chinese',
   'gushi': 'chinese',
   'english': 'english',
-  'english-resources': 'english',
   'timeline': 'history',
   'history-territory': 'history',
   'history-system': 'history',
   'history-context': 'history',
   'history-summary': 'history',
   'history-template': 'history',
+  'daofa-category': 'daofa',
   'chemistry-mass': 'chemistry',
   'periodic-table': 'chemistry',
   'dictation-sheet': 'other',
@@ -68,7 +68,7 @@ export function App() {
   // 记录当前或返回时的学科分类，确保从工具返回工具箱时停留在该科目，不返回到全部/大主页
   const [activeSubjectCategory, setActiveSubjectCategory] = useState<SubjectCategory>(() => {
     const saved = localStorage.getItem('app_active_subject');
-    if (saved && ['all', 'chinese', 'english', 'history', 'chemistry', 'other'].includes(saved)) {
+    if (saved && ['all', 'chinese', 'english', 'history', 'daofa', 'chemistry', 'other'].includes(saved)) {
       return saved as SubjectCategory;
     }
     return 'all';
@@ -319,6 +319,14 @@ export function App() {
           />
         )}
 
+        {/* 5.3 道法：大题类型知识点分类 */}
+        {currentTool === 'daofa-category' && (
+          <DaofaKnowledgeCategoryTool
+            onBack={() => handleBackToToolbox('daofa')}
+            deviceMode={deviceMode}
+          />
+        )}
+
         {/* 6. 分贝检测工具 */}
         {currentTool === 'decibel' && (
           <DecibelDetector
@@ -330,14 +338,6 @@ export function App() {
         {/* 7. 秒级中英双向翻译器 */}
         {currentTool === 'english' && (
           <InstantTranslator
-            onBack={() => handleBackToToolbox('english')}
-            deviceMode={deviceMode}
-          />
-        )}
-
-        {/* 8. 英语资料分类中心 */}
-        {currentTool === 'english-resources' && (
-          <EnglishResourcesViewer
             onBack={() => handleBackToToolbox('english')}
             deviceMode={deviceMode}
           />
@@ -428,7 +428,7 @@ export function App() {
         )}
       </main>
 
-      {currentTool !== 'timeline' && currentTool !== 'history-context' && currentTool !== 'history-summary' && currentTool !== 'history-template' && currentTool !== 'history-territory' && currentTool !== 'history-system' && currentTool !== 'decibel' && currentTool !== 'quadratic' && currentTool !== 'english' && currentTool !== 'dictation-sheet' && currentTool !== 'chemistry-mass' && currentTool !== 'periodic-table' && currentTool !== 'physics-lab' && currentTool !== 'pomodoro' && (
+      {currentTool !== 'timeline' && currentTool !== 'history-context' && currentTool !== 'history-summary' && currentTool !== 'history-template' && currentTool !== 'daofa-category' && currentTool !== 'history-territory' && currentTool !== 'history-system' && currentTool !== 'decibel' && currentTool !== 'quadratic' && currentTool !== 'english' && currentTool !== 'dictation-sheet' && currentTool !== 'chemistry-mass' && currentTool !== 'periodic-table' && currentTool !== 'physics-lab' && currentTool !== 'pomodoro' && (
         <footer className="w-full mt-auto py-2.5 px-4 flex flex-col items-center justify-center border-t border-[#E5DACB] bg-[#FAF7F0]/80 shrink-0">
           <div className="text-[11px] text-[#7A6E5E] font-serif tracking-wider">
             Mr.Zheng制作

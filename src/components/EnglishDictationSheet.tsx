@@ -9,11 +9,14 @@ import {
   Check,
   Eye,
   Printer,
+  BookOpen
 } from 'lucide-react';
 import { COMPREHENSIVE_CORE_VOCAB } from '../data/comprehensiveCoreVocab';
 import { EXPANDED_VOCAB_DB } from '../data/expandedVocab';
 import { BUILTIN_ENGLISH_DICTIONARY } from '../data/englishDictionary';
 import { RAW_UNIT_WORDS } from '../data/unitWordsData';
+import { EnglishWordSelector } from './EnglishWordSelector';
+import { WordEntry } from '../data/juniorEnglishVocabData';
 
 export interface DictationItem {
   id: string;
@@ -176,9 +179,8 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
   // 4. 单词列表：初始为空的 6 个空位
   const [items, setItems] = useState<DictationItem[]>(createInitialEmptyItems);
 
-  // 5. 批量粘贴模态窗
-  const [showBatchModal, setShowBatchModal] = useState<boolean>(false);
-  const [batchInputText, setBatchInputText] = useState<string>('');
+  // 5. 选择单词/短语独立全新页面状态
+  const [isWordSelectorOpen, setIsWordSelectorOpen] = useState<boolean>(false);
 
   // 6. 生成与导出状态
   const [hasGenerated, setHasGenerated] = useState<boolean>(false);
@@ -271,23 +273,22 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
     });
   };
 
-  // 批量粘贴导入
-  const handleApplyBatchText = () => {
-    if (!batchInputText.trim()) return;
-    const lines = batchInputText.split('\n').filter((l) => l.trim().length > 0);
-    const newItems: DictationItem[] = lines.map((line, idx) => {
-      const parsed = parseInputLine(line);
-      return {
-        id: `item_${Date.now()}_${idx}`,
-        word: parsed.word,
-        pos: includePos ? parsed.pos : '',
-        meaning: parsed.meaning,
-      };
-    });
+  // 选择单词/短语完成回调：自动填入快速编辑列表并生成对应默写表
+  const handleApplySelectedWords = (selectedWords: WordEntry[], titleSuggestion: string) => {
+    const newItems: DictationItem[] = selectedWords.map((w, idx) => ({
+      id: `word_${Date.now()}_${idx}`,
+      word: w.word,
+      pos: includePos ? w.pos : '',
+      meaning: w.meaning,
+    }));
 
     setItems(newItems);
-    setShowBatchModal(false);
-    setBatchInputText('');
+    if (titleSuggestion) {
+      setTitle(titleSuggestion);
+    }
+    setIsWordSelectorOpen(false);
+    setHasGenerated(true);
+    setCurrentPage(1);
   };
 
   // 清空所有内容重置为 6 个空行
@@ -591,6 +592,15 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
     }, 100);
   };
 
+  if (isWordSelectorOpen) {
+    return (
+      <EnglishWordSelector
+        onBack={() => setIsWordSelectorOpen(false)}
+        onSelectWords={handleApplySelectedWords}
+      />
+    );
+  }
+
   return (
     <div className="max-w-6xl w-full mx-auto px-2 sm:px-4 lg:px-6 py-4 flex-1 flex flex-col space-y-4">
       {/* 隐藏 Canvas 用于渲染 4K 高清图片 */}
@@ -728,15 +738,16 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
           <div className="flex items-center gap-2.5">
             <button
               type="button"
-              onClick={() => setShowBatchModal(true)}
-              className="px-4 py-2 rounded-xl bg-[#F0F5FA] hover:bg-[#E2EDF7] border border-[#C5D8EA] text-xs sm:text-sm font-bold text-[#1C4573] transition-all cursor-pointer"
+              onClick={() => setIsWordSelectorOpen(true)}
+              className="px-4 py-2 rounded-xl bg-black hover:bg-neutral-800 border border-black text-xs sm:text-sm font-bold text-white transition-all cursor-pointer flex items-center gap-1.5 shadow-xs hover:shadow"
             >
-              批量粘贴/导入单词
+              <BookOpen className="w-4 h-4" />
+              <span>选择单词/短语</span>
             </button>
             <button
               type="button"
               onClick={handleAddRow}
-              className="px-4 py-2 rounded-xl bg-black text-white hover:bg-neutral-800 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs hover:shadow"
+              className="px-4 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-300 text-neutral-800 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs hover:shadow"
             >
               <Plus className="w-4 h-4" />
               <span>添加单词/短语</span>
@@ -1108,45 +1119,6 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
             {/* 实时页码（微软雅黑） */}
             <div className="text-center text-xs sm:text-sm pt-4 tracking-widest text-black">
               共{totalPages}页，第{currentPage}页
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 批量粘贴模态弹窗 */}
-      {showBatchModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl p-6 max-w-lg w-full space-y-4 shadow-2xl border border-[#DDD0BC]">
-            <div>
-              <h3 className="text-base font-bold text-[#1E1B17]">批量粘贴单词或短语</h3>
-              <p className="text-xs text-[#7A6D5E] mt-1">
-                支持中英文写在同一行（如：<code className="bg-neutral-100 px-1 py-0.5 rounded text-black">environment 环境</code>），系统将自动把中文分离到右侧并自动推导英文词性！
-              </p>
-            </div>
-
-            <textarea
-              value={batchInputText}
-              onChange={(e) => setBatchInputText(e.target.value)}
-              rows={10}
-              placeholder="例如：&#10;environment 环境&#10;knowledge 知识&#10;experience 经验；经历&#10;opportunity 机会&#10;achievement 成就&#10;communication 交流"
-              className="w-full p-3 rounded-xl border border-[#D5C8B4] focus:outline-none focus:border-black font-['Microsoft_YaHei','微软雅黑',sans-serif] text-sm resize-none"
-            />
-
-            <div className="flex items-center justify-end gap-2.5">
-              <button
-                type="button"
-                onClick={() => setShowBatchModal(false)}
-                className="px-4 py-2 rounded-xl bg-[#FAF5EE] hover:bg-[#F0E6D8] text-xs font-bold text-[#554A3D] cursor-pointer"
-              >
-                取消
-              </button>
-              <button
-                type="button"
-                onClick={handleApplyBatchText}
-                className="px-4 py-2 rounded-xl bg-black text-white hover:bg-neutral-800 text-xs font-bold cursor-pointer"
-              >
-                确认导入并智能拆分
-              </button>
             </div>
           </div>
         </div>
