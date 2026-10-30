@@ -19,7 +19,8 @@ import {
   Atom,
   Timer,
   FileCheck,
-  Shield
+  Shield,
+  FlaskConical
 } from 'lucide-react';
 
 export type ToolType =
@@ -35,6 +36,7 @@ export type ToolType =
   | 'daofa-category'
   | 'chemistry-mass'
   | 'periodic-table'
+  | 'chemical-formula'
   | 'dictation-sheet'
   | 'decibel'
   | 'pomodoro';
@@ -261,6 +263,22 @@ const ALL_TOOLS: ToolDefinition[] = [
     subjectName: '化学',
     actionText: '全景操作',
     icon: Atom,
+    accentColor: {
+      bg: 'bg-purple-50',
+      border: 'border-purple-200',
+      text: 'text-purple-700',
+      hoverBorder: 'hover:border-purple-600',
+      badge: 'bg-purple-50 text-purple-700 border-purple-200',
+      actionText: 'text-purple-700 group-hover:text-purple-800',
+    },
+  },
+  {
+    id: 'chemical-formula',
+    title: '化学式',
+    subject: 'chemistry',
+    subjectName: '化学',
+    actionText: '查方程式',
+    icon: FlaskConical,
     accentColor: {
       bg: 'bg-purple-50',
       border: 'border-purple-200',

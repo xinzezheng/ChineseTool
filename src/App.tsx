@@ -20,6 +20,7 @@ import { DictationCenter } from './components/DictationCenter';
 import { AncientPoetryTool } from './components/AncientPoetryTool';
 import { ChemicalMassCalculator } from './components/ChemicalMassCalculator';
 import { PeriodicTableTool } from './components/PeriodicTableTool';
+import { ChemicalFormulaTool } from './components/ChemicalFormulaTool';
 import { PomodoroTimer } from './components/PomodoroTimer';
 import { ToolType, SubjectCategory } from './components/ToolboxHome';
 import { Smartphone, Monitor, CheckCircle2, RotateCcw, ArrowLeft } from 'lucide-react';
@@ -37,6 +38,7 @@ const TOOL_SUBJECT_MAP: Record<ToolType, SubjectCategory> = {
   'daofa-category': 'daofa',
   'chemistry-mass': 'chemistry',
   'periodic-table': 'chemistry',
+  'chemical-formula': 'chemistry',
   'dictation-sheet': 'other',
   'decibel': 'other',
   'pomodoro': 'other',
@@ -380,6 +382,14 @@ export function App() {
           />
         )}
 
+        {/* 12.1 化学式速查工具 */}
+        {currentTool === 'chemical-formula' && (
+          <ChemicalFormulaTool
+            onBack={() => handleBackToToolbox('chemistry')}
+            deviceMode={deviceMode}
+          />
+        )}
+
         {/* 13. 专注番茄钟 */}
         {currentTool === 'pomodoro' && (
           <PomodoroTimer
@@ -428,7 +438,7 @@ export function App() {
         )}
       </main>
 
-      {currentTool !== 'timeline' && currentTool !== 'history-context' && currentTool !== 'history-summary' && currentTool !== 'history-template' && currentTool !== 'daofa-category' && currentTool !== 'history-territory' && currentTool !== 'history-system' && currentTool !== 'decibel' && currentTool !== 'quadratic' && currentTool !== 'english' && currentTool !== 'dictation-sheet' && currentTool !== 'chemistry-mass' && currentTool !== 'periodic-table' && currentTool !== 'physics-lab' && currentTool !== 'pomodoro' && (
+      {currentTool !== 'timeline' && currentTool !== 'history-context' && currentTool !== 'history-summary' && currentTool !== 'history-template' && currentTool !== 'daofa-category' && currentTool !== 'history-territory' && currentTool !== 'history-system' && currentTool !== 'decibel' && currentTool !== 'quadratic' && currentTool !== 'english' && currentTool !== 'dictation-sheet' && currentTool !== 'chemistry-mass' && currentTool !== 'periodic-table' && currentTool !== 'chemical-formula' && currentTool !== 'physics-lab' && currentTool !== 'pomodoro' && (
         <footer className="w-full mt-auto py-2.5 px-4 flex flex-col items-center justify-center border-t border-[#E5DACB] bg-[#FAF7F0]/80 shrink-0">
           <div className="text-[11px] text-[#7A6E5E] font-serif tracking-wider">
             Mr.Zheng制作
