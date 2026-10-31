@@ -242,211 +242,214 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
 
       </div>
 
-      {/* Main Reading & Knowledge Split Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      {/* 篇章主旨 -> 考点精析 -> 逐字对译/原文全览 大版图 上下单列垂直分布 */}
+      <div className="space-y-4">
         
-        {/* Left: Classical Text Reading Pane (7 cols on desktop, full width on mobile/tablet) */}
-        <div className="lg:col-span-7 space-y-4">
-          
-          {/* Article Context / Intro Card —— 显眼加粗主旨大意卡片 */}
-          <div className="bg-[#FAF5EB] border-2 border-[#E2D4BD] rounded-xl p-3.5 sm:p-5 shadow-xs relative overflow-hidden">
-            <div className="flex items-center gap-2 mb-2">
-              <span className="w-6 h-6 rounded bg-[#8A5A2B] text-white flex items-center justify-center text-xs font-classical font-bold border border-white/30 shrink-0">
-                旨
-              </span>
-              <h3 className="font-classical font-bold text-base sm:text-lg text-[#472D14] tracking-wide">
-                【篇章主旨大意与写作背景】
-              </h3>
-            </div>
-            <p className="text-sm sm:text-base text-[#1F1C18] font-content font-bold leading-relaxed text-left classical-paragraph pl-1">
-              {article.intro}
-            </p>
+        {/* 1. 最上方：篇章主旨大意与写作背景 */}
+        <div className="bg-[#FAF5EB] border-2 border-[#E2D4BD] rounded-xl p-3.5 sm:p-5 shadow-xs relative overflow-hidden">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="w-6 h-6 rounded bg-[#8A5A2B] text-white flex items-center justify-center text-xs font-classical font-bold border border-white/30 shrink-0">
+              旨
+            </span>
+            <h3 className="font-classical font-bold text-base sm:text-lg text-[#472D14] tracking-wide">
+              【篇章主旨大意与写作背景】
+            </h3>
           </div>
+          <p className="text-sm sm:text-base text-[#1F1C18] font-content font-bold leading-relaxed text-left classical-paragraph pl-1">
+            {article.intro}
+          </p>
+        </div>
 
-          {/* Selected keyword annotation tooltip if clicked */}
-          {selectedAnnotation && (
-            <div className="bg-[#FFFDF9] border-2 border-[#A33526]/40 p-3.5 rounded-lg shadow-sm flex items-start justify-between gap-3 transition-all animate-in fade-in">
-              <div className="text-xs sm:text-sm space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="font-classical font-bold text-sm sm:text-base text-[#A33526]">
-                    批注释疑：“{selectedAnnotation.keyword}”
-                  </span>
-                  <span className="px-2 py-0.5 rounded text-[10px] bg-[#FAF1F0] text-[#A33526] border border-[#E9CEC8] font-classical font-bold">
-                    文言精析
-                  </span>
-                </div>
-                <p className="text-[#3E3831] font-content leading-relaxed font-bold">
-                  {selectedAnnotation.explanation}
-                </p>
+        {/* 2. 中间：考点精析（位于主旨下方、大版图上方，内部小框限制高度最多展示2个知识框，可上下滑动） */}
+        <KnowledgeSevenCategories
+          knowledge={article.knowledge}
+          articleTitle={article.title}
+        />
+
+        {/* 3. 批注释疑提示（若有） */}
+        {selectedAnnotation && (
+          <div className="bg-[#FFFDF9] border-2 border-[#A33526]/40 p-3.5 rounded-lg shadow-sm flex items-start justify-between gap-3 transition-all animate-in fade-in">
+            <div className="text-xs sm:text-sm space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="font-classical font-bold text-sm sm:text-base text-[#A33526]">
+                  批注释疑：“{selectedAnnotation.keyword}”
+                </span>
+                <span className="px-2 py-0.5 rounded text-[10px] bg-[#FAF1F0] text-[#A33526] border border-[#E9CEC8] font-classical font-bold">
+                  文言精析
+                </span>
               </div>
+              <p className="text-[#3E3831] font-content leading-relaxed font-bold">
+                {selectedAnnotation.explanation}
+              </p>
+            </div>
+            <button
+              onClick={() => setSelectedAnnotation(null)}
+              className="text-gray-400 hover:text-gray-600 text-xs px-1.5 py-0.5 rounded hover:bg-gray-100 cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
+        )}
+
+        {/* 4. 最下方：逐字对译 / 原文全览 / 重点背诵 / 译文全览 / 背诵自测 大版图 */}
+        <div className="bg-[#FDFCFA] border border-[#E4DCCE] rounded-xl p-3.5 sm:p-5 shadow-sm space-y-5 relative overflow-hidden">
+          
+          {/* 文章顶部控制头：模式选择区 (原逐字对译处) + 右上角白色方形注音开关 */}
+          <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 pb-3 border-b border-[#EFE7DA]">
+            
+            {/* 核心模式选择区 */}
+            <div className="flex items-center gap-1 min-w-0 flex-1 max-w-full overflow-hidden">
               <button
-                onClick={() => setSelectedAnnotation(null)}
-                className="text-gray-400 hover:text-gray-600 text-xs px-1.5 py-0.5 rounded hover:bg-gray-100 cursor-pointer"
+                type="button"
+                onClick={(e) => {
+                  const container = e.currentTarget.nextElementSibling as HTMLElement;
+                  if (container) container.scrollLeft -= 130;
+                }}
+                className="hidden sm:flex items-center justify-center w-5 h-8 text-[#7A6F62] hover:text-[#1F1C18] hover:bg-[#E5DCD0] rounded cursor-pointer shrink-0 transition-colors text-xs font-bold"
+                title="向左滑动模式"
               >
-                ✕
+                ‹
+              </button>
+
+              <div
+                onWheel={(e) => {
+                  if (e.deltaY) {
+                    e.currentTarget.scrollLeft += e.deltaY;
+                  }
+                }}
+                className="flex items-center bg-[#F1EBE0] p-1 rounded-lg border border-[#DDD4C5] text-xs font-classical min-w-0 flex-1 overflow-x-auto classical-scroll-x pb-1 scroll-smooth"
+              >
+                <button
+                  id="mode-btn-parallel"
+                  onClick={() => setDisplayMode('parallel')}
+                  className={`flex-1 sm:flex-none flex items-center justify-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-md transition-all whitespace-nowrap cursor-pointer shrink-0 ${
+                    displayMode === 'parallel'
+                      ? 'bg-white text-[#231F1B] font-bold shadow-xs border border-[#D5C7B5]'
+                      : 'text-[#6B6154] hover:text-[#231F1B]'
+                  }`}
+                  title="原文与译文逐句对照研读"
+                >
+                  <Columns2 className="w-3.5 h-3.5 text-[#A33526]" />
+                  <span>逐字对译</span>
+                </button>
+
+                <button
+                  id="mode-btn-original"
+                  onClick={() => setDisplayMode('original')}
+                  className={`flex-1 sm:flex-none flex items-center justify-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-md transition-all whitespace-nowrap cursor-pointer shrink-0 ${
+                    displayMode === 'original'
+                      ? 'bg-white text-[#231F1B] font-bold shadow-xs border border-[#D5C7B5]'
+                      : 'text-[#6B6154] hover:text-[#231F1B]'
+                  }`}
+                  title="纯净古典原文排版与生字注音"
+                >
+                  <FileText className="w-3.5 h-3.5 text-[#2B5E52]" />
+                  <span>原文全览</span>
+                </button>
+
+                <button
+                  id="mode-btn-key-sentences"
+                  onClick={() => setDisplayMode('keySentences')}
+                  className={`flex-1 sm:flex-none flex items-center justify-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-md transition-all whitespace-nowrap cursor-pointer shrink-0 ${
+                    displayMode === 'keySentences'
+                      ? 'bg-white text-[#A33526] font-bold shadow-xs border border-[#D5C7B5]'
+                      : 'text-[#6B6154] hover:text-[#231F1B]'
+                  }`}
+                  title="重点背诵句子精选研读"
+                >
+                  <BookmarkCheck className="w-3.5 h-3.5 text-[#A33526]" />
+                  <span>重点背诵</span>
+                  {keySentences.length > 0 && (
+                    <span
+                      className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold leading-none ${
+                        displayMode === 'keySentences'
+                          ? 'bg-[#A33526]/15 text-[#A33526]'
+                          : 'bg-[#E3D8C8] text-[#6E6152]'
+                      }`}
+                    >
+                      {keySentences.length}
+                    </span>
+                  )}
+                </button>
+
+                <button
+                  id="mode-btn-translation"
+                  onClick={() => setDisplayMode('translationOnly')}
+                  className={`flex-1 sm:flex-none flex items-center justify-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-md transition-all whitespace-nowrap cursor-pointer shrink-0 ${
+                    displayMode === 'translationOnly'
+                      ? 'bg-white text-[#231F1B] font-bold shadow-xs border border-[#D5C7B5]'
+                      : 'text-[#6B6154] hover:text-[#231F1B]'
+                  }`}
+                  title="现代白话通释通读"
+                >
+                  <Languages className="w-3.5 h-3.5 text-[#8A5A2B]" />
+                  <span>译文全览</span>
+                </button>
+
+                <button
+                  id="mode-btn-recite"
+                  onClick={() => {
+                    setDisplayMode('recite');
+                    const allMasked: Record<string, boolean> = {};
+                    article.sentencePairs.forEach((s) => {
+                      allMasked[s.id] = true;
+                    });
+                    setHiddenTranslations(allMasked);
+                    setIsAllHidden(true);
+                  }}
+                  className={`flex-1 sm:flex-none flex items-center justify-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-md transition-all whitespace-nowrap cursor-pointer shrink-0 ${
+                    displayMode === 'recite'
+                      ? 'bg-[#A33526] text-white font-bold shadow-xs'
+                      : 'text-[#6B6154] hover:text-[#231F1B]'
+                  }`}
+                  title="翻牌式背诵与理解自测"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5 text-current" />
+                  <span>背诵自测</span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  const container = e.currentTarget.previousElementSibling as HTMLElement;
+                  if (container) container.scrollLeft += 130;
+                }}
+                className="hidden sm:flex items-center justify-center w-5 h-8 text-[#7A6F62] hover:text-[#1F1C18] hover:bg-[#E5DCD0] rounded cursor-pointer shrink-0 transition-colors text-xs font-bold"
+                title="向右滑动模式"
+              >
+                ›
               </button>
             </div>
-          )}
 
-          {/* 文章卡片主体：包含模式选择区与右上角可点击的白色方形快捷开关（设置 overflow-hidden 绝不突出来） */}
-          <div className="bg-[#FDFCFA] border border-[#E4DCCE] rounded-xl p-3.5 sm:p-5 shadow-sm space-y-5 relative overflow-hidden">
-            
-            {/* 文章顶部控制头：模式选择区 (原逐字对译处) + 右上角白色方形注音开关 */}
-            <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 pb-3 border-b border-[#EFE7DA]">
-              
-              {/* 核心模式选择区（带电脑端滑动条、滚轮横向滑动与左右光标按钮，容器设置 min-w-0 弹性收缩） */}
-              <div className="flex items-center gap-1 min-w-0 flex-1 max-w-full overflow-hidden">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    const container = e.currentTarget.nextElementSibling as HTMLElement;
-                    if (container) container.scrollLeft -= 130;
-                  }}
-                  className="hidden sm:flex items-center justify-center w-5 h-8 text-[#7A6F62] hover:text-[#1F1C18] hover:bg-[#E5DCD0] rounded cursor-pointer shrink-0 transition-colors text-xs font-bold"
-                  title="向左滑动模式"
-                >
-                  ‹
-                </button>
-
-                <div
-                  onWheel={(e) => {
-                    if (e.deltaY) {
-                      e.currentTarget.scrollLeft += e.deltaY;
-                    }
-                  }}
-                  className="flex items-center bg-[#F1EBE0] p-1 rounded-lg border border-[#DDD4C5] text-xs font-classical min-w-0 flex-1 overflow-x-auto classical-scroll-x pb-1 scroll-smooth"
-                >
-                  <button
-                    id="mode-btn-parallel"
-                    onClick={() => setDisplayMode('parallel')}
-                    className={`flex-1 sm:flex-none flex items-center justify-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-md transition-all whitespace-nowrap cursor-pointer shrink-0 ${
-                      displayMode === 'parallel'
-                        ? 'bg-white text-[#231F1B] font-bold shadow-xs border border-[#D5C7B5]'
-                        : 'text-[#6B6154] hover:text-[#231F1B]'
-                    }`}
-                    title="原文与译文逐句对照研读"
-                  >
-                    <Columns2 className="w-3.5 h-3.5 text-[#A33526]" />
-                    <span>逐字对译</span>
-                  </button>
-
-                  <button
-                    id="mode-btn-original"
-                    onClick={() => setDisplayMode('original')}
-                    className={`flex-1 sm:flex-none flex items-center justify-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-md transition-all whitespace-nowrap cursor-pointer shrink-0 ${
-                      displayMode === 'original'
-                        ? 'bg-white text-[#231F1B] font-bold shadow-xs border border-[#D5C7B5]'
-                        : 'text-[#6B6154] hover:text-[#231F1B]'
-                    }`}
-                    title="纯净古典原文排版与生字注音"
-                  >
-                    <FileText className="w-3.5 h-3.5 text-[#2B5E52]" />
-                    <span>原文全览</span>
-                  </button>
-
-                  <button
-                    id="mode-btn-key-sentences"
-                    onClick={() => setDisplayMode('keySentences')}
-                    className={`flex-1 sm:flex-none flex items-center justify-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-md transition-all whitespace-nowrap cursor-pointer shrink-0 ${
-                      displayMode === 'keySentences'
-                        ? 'bg-white text-[#A33526] font-bold shadow-xs border border-[#D5C7B5]'
-                        : 'text-[#6B6154] hover:text-[#231F1B]'
-                    }`}
-                    title="重点背诵句子精选研读"
-                  >
-                    <BookmarkCheck className="w-3.5 h-3.5 text-[#A33526]" />
-                    <span>重点背诵</span>
-                    {keySentences.length > 0 && (
-                      <span
-                        className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold leading-none ${
-                          displayMode === 'keySentences'
-                            ? 'bg-[#A33526]/15 text-[#A33526]'
-                            : 'bg-[#E3D8C8] text-[#6E6152]'
-                        }`}
-                      >
-                        {keySentences.length}
-                      </span>
-                    )}
-                  </button>
-
-                  <button
-                    id="mode-btn-translation"
-                    onClick={() => setDisplayMode('translationOnly')}
-                    className={`flex-1 sm:flex-none flex items-center justify-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-md transition-all whitespace-nowrap cursor-pointer shrink-0 ${
-                      displayMode === 'translationOnly'
-                        ? 'bg-white text-[#231F1B] font-bold shadow-xs border border-[#D5C7B5]'
-                        : 'text-[#6B6154] hover:text-[#231F1B]'
-                    }`}
-                    title="现代白话通释通读"
-                  >
-                    <Languages className="w-3.5 h-3.5 text-[#8A5A2B]" />
-                    <span>译文全览</span>
-                  </button>
-
-                  <button
-                    id="mode-btn-recite"
-                    onClick={() => {
-                      setDisplayMode('recite');
-                      const allMasked: Record<string, boolean> = {};
-                      article.sentencePairs.forEach((s) => {
-                        allMasked[s.id] = true;
-                      });
-                      setHiddenTranslations(allMasked);
-                      setIsAllHidden(true);
-                    }}
-                    className={`flex-1 sm:flex-none flex items-center justify-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-md transition-all whitespace-nowrap cursor-pointer shrink-0 ${
-                      displayMode === 'recite'
-                        ? 'bg-[#A33526] text-white font-bold shadow-xs'
-                        : 'text-[#6B6154] hover:text-[#231F1B]'
-                    }`}
-                    title="翻牌式背诵与理解自测"
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5 text-current" />
-                    <span>背诵自测</span>
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    const container = e.currentTarget.previousElementSibling as HTMLElement;
-                    if (container) container.scrollLeft += 130;
-                  }}
-                  className="hidden sm:flex items-center justify-center w-5 h-8 text-[#7A6F62] hover:text-[#1F1C18] hover:bg-[#E5DCD0] rounded cursor-pointer shrink-0 transition-colors text-xs font-bold"
-                  title="向右滑动模式"
-                >
-                  ›
-                </button>
-              </div>
-
-              {/* 用户指定：在 ArticleReader 组件的右上角添加一个可点击的白色方形快捷开关 */}
-              <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
-                <span className="text-xs text-[#8A7D6E] font-classical hidden md:inline">
-                  生词注音：
-                </span>
-                <button
-                  id="btn-toggle-ruby-pinyin-square"
-                  onClick={() => setShowPinyin((prev) => !prev)}
-                  className={`w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-white border ${
-                    showPinyin
-                      ? 'border-[#C5221F] ring-2 ring-[#C5221F]/15 shadow-sm'
-                      : 'border-[#D6CBB8] hover:border-[#8A7E70] shadow-2xs'
-                  } flex flex-col items-center justify-center cursor-pointer transition-all hover:scale-105 active:scale-95 group shrink-0`}
-                  title={`点击切换文章中生词的红色注音显隐状态（当前：${showPinyin ? '开启' : '关闭'}）`}
-                >
-                  <div className="flex items-center gap-0.5">
-                    <span className={`text-[11px] font-sans font-bold leading-none ${showPinyin ? 'text-[#C5221F]' : 'text-[#7A6E5E]'}`}>
-                      pīn
-                    </span>
-                    <span className={`w-1.5 h-1.5 rounded-full ${showPinyin ? 'bg-[#C5221F] animate-pulse' : 'bg-[#C2B5A2]'}`} />
-                  </div>
-                  <span className={`text-[10px] font-classical font-bold leading-tight ${showPinyin ? 'text-[#C5221F]' : 'text-[#5E5244]'}`}>
-                    {showPinyin ? '注音·开' : '注音·关'}
+            {/* 注音开关 */}
+            <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
+              <span className="text-xs text-[#8A7D6E] font-classical hidden md:inline">
+                生词注音：
+              </span>
+              <button
+                id="btn-toggle-ruby-pinyin-square"
+                onClick={() => setShowPinyin((prev) => !prev)}
+                className={`w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-white border ${
+                  showPinyin
+                    ? 'border-[#C5221F] ring-2 ring-[#C5221F]/15 shadow-sm'
+                    : 'border-[#D6CBB8] hover:border-[#8A7E70] shadow-2xs'
+                } flex flex-col items-center justify-center cursor-pointer transition-all hover:scale-105 active:scale-95 group shrink-0`}
+                title={`点击切换文章中生词的红色注音显隐状态（当前：${showPinyin ? '开启' : '关闭'}）`}
+              >
+                <div className="flex items-center gap-0.5">
+                  <span className={`text-[11px] font-sans font-bold leading-none ${showPinyin ? 'text-[#C5221F]' : 'text-[#7A6E5E]'}`}>
+                    pīn
                   </span>
-                </button>
-              </div>
-
+                  <span className={`w-1.5 h-1.5 rounded-full ${showPinyin ? 'bg-[#C5221F] animate-pulse' : 'bg-[#C2B5A2]'}`} />
+                </div>
+                <span className={`text-[10px] font-classical font-bold leading-tight ${showPinyin ? 'text-[#C5221F]' : 'text-[#5E5244]'}`}>
+                  {showPinyin ? '注音·开' : '注音·关'}
+                </span>
+              </button>
             </div>
+
+          </div>
 
             {/* 模式 1：逐句/逐字对译 (Parallel Sentence-by-Sentence with ruby pronunciation) */}
             {displayMode === 'parallel' && (
@@ -583,6 +586,25 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
                       </p>
                     </div>
                   </div>
+
+                  {/* 直达文言文默写表按钮 */}
+                  {onNavigateToDictation && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onNavigateToDictation({
+                          type: 'wenyan',
+                          mode: 'translation',
+                          data: article,
+                        })
+                      }
+                      className="px-3.5 py-2 rounded-xl bg-[#A33526] hover:bg-[#8A2B1E] active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer transition-all shrink-0 font-classical"
+                      title="直达文言文默写（生成两列译文默写表试卷）"
+                    >
+                      <Printer className="w-4 h-4 text-amber-200" />
+                      <span>直达文言文默写</span>
+                    </button>
+                  )}
                 </div>
 
                 {keySentences.length > 0 ? (
@@ -779,16 +801,6 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
             )}
 
           </div>
-
-        </div>
-
-        {/* Right: Knowledge Categories Pane (5 cols on desktop, responsive below text on mobile/tablet) */}
-        <div className="lg:col-span-5 space-y-4">
-          <KnowledgeSevenCategories
-            knowledge={article.knowledge}
-            articleTitle={article.title}
-          />
-        </div>
 
       </div>
 

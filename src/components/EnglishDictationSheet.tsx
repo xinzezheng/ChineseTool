@@ -946,11 +946,12 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
             </div>
           )}
 
-          {/* 模拟白底黑字黑框 A4 试卷（全套微软雅黑，英文单词字号大幅加大） */}
-          <div
-            className="bg-white text-black border-2 border-black shadow-2xl p-6 sm:p-10 w-full max-w-[850px] min-h-[1180px] flex flex-col justify-between"
-            style={{ fontFamily: '"Microsoft YaHei", "微软雅黑", sans-serif' }}
-          >
+          {/* 模拟白底黑字黑框 A4 试卷（全套微软雅黑，固定 820px 宽度保证手机/竖屏与电脑/导出 4K 图片 100% 毫无变形） */}
+          <div className="w-full overflow-x-auto flex justify-center">
+            <div
+              className="bg-white text-black border-2 border-black shadow-2xl p-8 w-[820px] min-h-[1180px] flex flex-col justify-between shrink-0"
+              style={{ fontFamily: '"Microsoft YaHei", "微软雅黑", sans-serif' }}
+            >
             <div className="flex-1 flex flex-col justify-between">
               <div>
                 {/* 大标题 */}
@@ -1120,6 +1121,7 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
             <div className="text-center text-xs sm:text-sm pt-4 tracking-widest text-black">
               共{totalPages}页，第{currentPage}页
             </div>
+          </div>
           </div>
         </div>
       )}

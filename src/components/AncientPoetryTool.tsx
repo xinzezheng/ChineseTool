@@ -461,6 +461,45 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
             {/* 4. 重点句与考点精析 */}
             {displayMode === 'keySentences' && (
               <div className="space-y-4">
+                <div className="bg-[#FAF4E8] border border-[#E8DCBF] rounded-xl p-3.5 sm:p-4 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-7 h-7 rounded-lg bg-[#963826] text-white flex items-center justify-center font-serif font-bold text-sm shadow-2xs shrink-0">
+                      诵
+                    </span>
+                    <div>
+                      <h3 className="text-base sm:text-lg font-serif font-bold text-[#1F1C18] flex items-center gap-2">
+                        <span>《{selectedPoem.title}》· 重点名句背诵</span>
+                        {currentKeySentences.length > 0 && (
+                          <span className="text-xs font-normal text-[#8A5A2B] bg-[#F1E8D8] px-2 py-0.5 rounded-full font-serif">
+                            共 {currentKeySentences.length} 句
+                          </span>
+                        )}
+                      </h3>
+                      <p className="text-xs text-[#7A6B5A] font-sans mt-0.5">
+                        中考必背经典名句精选，直击考点默写
+                      </p>
+                    </div>
+                  </div>
+
+                  {onNavigateToDictation && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onNavigateToDictation({
+                          type: 'poem',
+                          mode: 'translation',
+                          data: selectedPoem,
+                        })
+                      }
+                      className="px-3.5 py-2 rounded-xl bg-[#963826] hover:bg-[#802D1E] active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer transition-all shrink-0 font-serif"
+                      title="直达古诗默写表（生成两列译文默写试卷）"
+                    >
+                      <Printer className="w-4 h-4 text-amber-200" />
+                      <span>直达古诗默写</span>
+                    </button>
+                  )}
+                </div>
+
                 {/* 重点句列表 */}
                 {currentKeySentences && currentKeySentences.length > 0 ? (
                   <div className="space-y-3.5 sm:space-y-4">

@@ -132,8 +132,8 @@ export const KnowledgeSevenCategories: React.FC<KnowledgeSevenCategoriesProps> =
         </button>
       </div>
 
-      {/* Tab Content Body (字体适度放大，增强高对比度与易读性) */}
-      <div className="p-4 sm:p-5 flex-1 overflow-y-auto max-h-[640px] space-y-4">
+      {/* Tab Content Body (可上下滑动的知识框容器) */}
+      <div className="p-3.5 sm:p-4 flex-1 overflow-y-auto max-h-[350px] sm:max-h-[420px] space-y-3.5">
         
         {/* Category Description Banner */}
         <div className="bg-[#F9F5EC] border border-[#E9DFCF] rounded p-2.5 text-xs sm:text-sm text-[#5B5043] font-serif flex items-center justify-between">
