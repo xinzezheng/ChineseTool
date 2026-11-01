@@ -1,6 +1,6 @@
 import React from 'react';
 import { Article } from '../types';
-import { ArrowRight, Feather, BookOpen, Layers, Sparkles } from 'lucide-react';
+import { ArrowRight, Feather, BookOpen, Layers, Sparkles, Check } from 'lucide-react';
 import { GRADE_CONFIGS, VOLUME_CONFIGS } from '../data/defaultArticles';
 import { displayBookTitle } from '../utils/format';
 
@@ -10,6 +10,9 @@ interface ArticleCardListProps {
   onSelectArticle: (article: Article, targetSentenceIndex?: number) => void;
   searchQuery?: string;
   viewMode?: 'grid' | 'list';
+  isBatchMode?: boolean;
+  selectedArticleIds?: string[];
+  onToggleSelectArticle?: (article: Article) => void;
 }
 
 export const ArticleCardList: React.FC<ArticleCardListProps> = ({
@@ -18,6 +21,9 @@ export const ArticleCardList: React.FC<ArticleCardListProps> = ({
   onSelectArticle,
   searchQuery = '',
   viewMode = 'grid',
+  isBatchMode = false,
+  selectedArticleIds = [],
+  onToggleSelectArticle,
 }) => {
   const getGradeLabel = (g: string) => {
     return GRADE_CONFIGS.find((c) => c.key === g)?.label || g;
@@ -127,24 +133,24 @@ export const ArticleCardList: React.FC<ArticleCardListProps> = ({
       <div className="my-4 space-y-3 view-mode-transition">
         {articles.map((article) => {
           const isSelected = selectedArticleId === article.id;
+          const isBatchChecked = isBatchMode && selectedArticleIds.includes(article.id);
           const matchingSentences = targetChar ? getMatchingSentences(article, targetChar) : [];
-          const totalPoints =
-            article.knowledge.tongjia.length +
-            article.knowledge.gujin.length +
-            article.knowledge.yiciDuoyi.length +
-            article.knowledge.cileiHuoyong.length +
-            article.knowledge.wenyanXuci.length +
-            article.knowledge.teshuJushi.length +
-            article.knowledge.gudingJiegou.length +
-            (article.knowledge.shengciZhuyin?.length || 0);
 
           return (
             <div
               key={article.id}
               id={`article-list-item-${article.id}`}
-              onClick={() => onSelectArticle(article)}
+              onClick={() => {
+                if (isBatchMode) {
+                  onToggleSelectArticle?.(article);
+                } else {
+                  onSelectArticle(article);
+                }
+              }}
               className={`bg-[#FDFCFA] hover:bg-white border rounded-xl p-3.5 sm:p-4 transition-all duration-200 hover:shadow-md cursor-pointer ${
-                isSelected
+                isBatchChecked
+                  ? 'border-[#8C2E22] ring-2 ring-[#8C2E22]/30 bg-[#FAF1F0]'
+                  : isSelected
                   ? 'border-[#A33526] ring-1 ring-[#A33526]/40'
                   : 'border-[#E4DCCE] hover:border-[#BFB19E]'
               }`}
@@ -152,9 +158,21 @@ export const ArticleCardList: React.FC<ArticleCardListProps> = ({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 {/* 篇名与标签 */}
                 <div className="flex items-center gap-3 flex-wrap">
-                  <div className="w-7 h-7 rounded-md bg-[#FAF3F2] border border-[#EED7D4] text-[#A33526] flex items-center justify-center font-classical font-bold text-sm shrink-0">
-                    文
-                  </div>
+                  {isBatchMode ? (
+                    <div
+                      className={`w-6 h-6 rounded-md flex items-center justify-center border transition-all shrink-0 ${
+                        isBatchChecked
+                          ? 'bg-[#8C2E22] border-[#8C2E22] text-white shadow-xs'
+                          : 'border-[#C5BBAA] bg-white'
+                      }`}
+                    >
+                      {isBatchChecked && <Check className="w-4 h-4 stroke-[3]" />}
+                    </div>
+                  ) : (
+                    <div className="w-7 h-7 rounded-md bg-[#FAF3F2] border border-[#EED7D4] text-[#A33526] flex items-center justify-center font-classical font-bold text-sm shrink-0">
+                      文
+                    </div>
+                  )}
                   <h3 className="text-base sm:text-lg font-classical font-bold text-[#1F1C18] hover:text-[#A33526] transition-colors">
                     {displayBookTitle(article.title)}
                   </h3>
@@ -171,17 +189,29 @@ export const ArticleCardList: React.FC<ArticleCardListProps> = ({
 
                 {/* 进入按钮 */}
                 <div className="flex items-center gap-3 self-end sm:self-auto shrink-0">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onSelectArticle(article);
-                    }}
-                    className="inline-flex items-center gap-1 px-3 py-1 rounded bg-[#F5EFE4] hover:bg-[#EAE1D3] text-xs font-classical font-bold text-[#A33526] transition-colors cursor-pointer"
-                  >
-                    <span>进入精研</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+                  {isBatchMode ? (
+                    <span
+                      className={`text-xs font-bold px-2.5 py-1 rounded-lg border ${
+                        isBatchChecked
+                          ? 'bg-[#8C2E22] text-white border-[#722319]'
+                          : 'bg-white text-[#7C2D12] border-[#ECCDC7]'
+                      }`}
+                    >
+                      {isBatchChecked ? '已选中背诵' : '点击勾选'}
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onSelectArticle(article);
+                      }}
+                      className="inline-flex items-center gap-1 px-3 py-1 rounded bg-[#F5EFE4] hover:bg-[#EAE1D3] text-xs font-classical font-bold text-[#A33526] transition-colors cursor-pointer"
+                    >
+                      <span>进入精研</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -215,38 +245,53 @@ export const ArticleCardList: React.FC<ArticleCardListProps> = ({
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 my-4 sm:my-6 view-mode-transition">
       {articles.map((article) => {
         const isSelected = selectedArticleId === article.id;
+        const isBatchChecked = isBatchMode && selectedArticleIds.includes(article.id);
         const matchingSentences = targetChar ? getMatchingSentences(article, targetChar) : [];
-        const tjCount = article.knowledge.tongjia.length;
-        const gjCount = article.knowledge.gujin.length;
-        const ydCount = article.knowledge.yiciDuoyi.length;
-        const chCount = article.knowledge.cileiHuoyong.length;
-        const wxCount = article.knowledge.wenyanXuci.length;
-        const tsCount = article.knowledge.teshuJushi.length;
-        const gdCount = article.knowledge.gudingJiegou.length;
-        const zyCount = article.knowledge.shengciZhuyin?.length || 0;
-        const totalPoints = tjCount + gjCount + ydCount + chCount + wxCount + tsCount + gdCount + zyCount;
 
         return (
           <div
             key={article.id}
             id={`article-card-${article.id}`}
-            onClick={() => onSelectArticle(article)}
+            onClick={() => {
+              if (isBatchMode) {
+                onToggleSelectArticle?.(article);
+              } else {
+                onSelectArticle(article);
+              }
+            }}
             className={`cursor-pointer group relative bg-[#FDFCFA] border rounded-xl p-4 sm:p-5 transition-all duration-200 hover:shadow-md flex flex-col justify-between ${
-              isSelected
+              isBatchChecked
+                ? 'border-[#8C2E22] ring-2 ring-[#8C2E22]/30 bg-[#FAF1F0]'
+                : isSelected
                 ? 'border-[#A33526] ring-1 ring-[#A33526]/50 bg-[#FFFDFB]'
                 : 'border-[#E4DCCE] hover:border-[#BFB19E] hover:bg-white'
             }`}
           >
             {/* Top metadata tags */}
             <div>
-              {/* 第一行：年级分册标签与体裁标签 */}
+              {/* 第一行：年级分册标签与体裁标签 + 多选 Checkbox */}
               <div className="flex items-center justify-between gap-2 mb-2">
                 <span className="text-[11px] px-2 py-0.5 rounded bg-[#F1ECE1] text-[#695E50] border border-[#DDD4C5] font-serif font-medium whitespace-nowrap">
                   {getGradeLabel(article.grade)} · {getVolumeLabel(article.volume)}
                 </span>
-                <span className="text-[11px] px-2 py-0.5 rounded bg-[#EDE7F2]/60 text-[#6B4B7D] border border-[#DDD0E6] font-serif whitespace-nowrap">
-                  {article.genre}
-                </span>
+
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[11px] px-2 py-0.5 rounded bg-[#EDE7F2]/60 text-[#6B4B7D] border border-[#DDD0E6] font-serif whitespace-nowrap">
+                    {article.genre}
+                  </span>
+
+                  {isBatchMode && (
+                    <div
+                      className={`w-5 h-5 rounded flex items-center justify-center border transition-all ${
+                        isBatchChecked
+                          ? 'bg-[#8C2E22] border-[#8C2E22] text-white shadow-xs'
+                          : 'border-[#C5BBAA] bg-white'
+                      }`}
+                    >
+                      {isBatchChecked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                    </div>
+                  )}
+                </div>
               </div>
 
               {/* 第二行：标题整行独立 */}
@@ -285,12 +330,24 @@ export const ArticleCardList: React.FC<ArticleCardListProps> = ({
               )}
             </div>
 
-            {/* 卡片底栏：简洁典雅的进入研习按钮（已按要求移除下方的考点徽章栏） */}
+            {/* 卡片底栏：简洁典雅的进入研习按钮 */}
             <div className="pt-3 border-t border-[#EFE7DA] flex items-center justify-end">
-              <span className="inline-flex items-center gap-1 text-xs font-classical text-[#A33526] font-bold group-hover:translate-x-1 transition-transform">
-                <span>进入精研模式</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </span>
+              {isBatchMode ? (
+                <span
+                  className={`text-xs font-bold px-2.5 py-1 rounded-lg border transition-all ${
+                    isBatchChecked
+                      ? 'bg-[#8C2E22] text-white border-[#722319]'
+                      : 'bg-[#FAF4EA] text-[#8C2E22] border-[#E8DCCB]'
+                  }`}
+                >
+                  {isBatchChecked ? '✓ 已选中' : '+ 勾选此篇'}
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 text-xs font-classical text-[#A33526] font-bold group-hover:translate-x-1 transition-transform">
+                  <span>进入精研模式</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </span>
+              )}
             </div>
 
           </div>

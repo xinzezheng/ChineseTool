@@ -23,7 +23,7 @@ import { PeriodicTableTool } from './components/PeriodicTableTool';
 import { ChemicalFormulaTool } from './components/ChemicalFormulaTool';
 import { PomodoroTimer } from './components/PomodoroTimer';
 import { ToolType, SubjectCategory } from './components/ToolboxHome';
-import { Smartphone, Monitor, CheckCircle2, RotateCcw, ArrowLeft } from 'lucide-react';
+import { Smartphone, Monitor, CheckCircle2, RotateCcw, ArrowLeft, Check } from 'lucide-react';
 
 const TOOL_SUBJECT_MAP: Record<ToolType, SubjectCategory> = {
   'wenyan': 'chinese',
@@ -107,12 +107,9 @@ export function App() {
   };
 
   // 从古诗或文言文页面点击“打印默写表”直达默写表的数据传递
-  const [initialDictationData, setInitialDictationData] = useState<{
-    type: 'poem' | 'wenyan';
-    data: any;
-  } | null>(null);
+  const [initialDictationData, setInitialDictationData] = useState<any | null>(null);
 
-  const handleNavigateToDictation = (item: { type: 'poem' | 'wenyan'; data: any }) => {
+  const handleNavigateToDictation = (item: any) => {
     setInitialDictationData(item);
     setActiveSubjectCategory('other');
     setCurrentTool('dictation-sheet');
@@ -131,6 +128,30 @@ export function App() {
   const [selectedGenre, setSelectedGenre] = useState<string>('all');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [searchQuery, setSearchQuery] = useState<string>('');
+
+  // 多选批量背诵/默写模式状态
+  const [isBatchMode, setIsBatchMode] = useState<boolean>(false);
+  const [selectedBatchArticleIds, setSelectedBatchArticleIds] = useState<string[]>([]);
+
+  const handleToggleSelectArticleForBatch = (article: Article) => {
+    setSelectedBatchArticleIds((prev) =>
+      prev.includes(article.id)
+        ? prev.filter((id) => id !== article.id)
+        : [...prev, article.id]
+    );
+  };
+
+  const handleStartBatchRecitation = () => {
+    const selectedArticles = articles.filter((a) => selectedBatchArticleIds.includes(a.id));
+    if (selectedArticles.length === 0) return;
+    handleNavigateToDictation({
+      type: 'batch_wenyan',
+      mode: 'recitation_twocol',
+      articles: selectedArticles,
+    });
+    setIsBatchMode(false);
+    setSelectedBatchArticleIds([]);
+  };
 
   // 目标高亮句子下标（从单字搜索结果直接跳转定位时使用）
   const [targetSentenceIndex, setTargetSentenceIndex] = useState<number | null>(null);
@@ -400,7 +421,7 @@ export function App() {
 
         {/* 15. 文言文工具 */}
         {currentTool === 'wenyan' && (
-          <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 flex-1 flex flex-col">
+          <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 flex-1 flex flex-col relative">
             {selectedArticle ? (
               <ArticleReader
                 article={selectedArticle}
@@ -423,6 +444,11 @@ export function App() {
                   onSelectGenre={setSelectedGenre}
                   viewMode={viewMode}
                   onViewModeChange={setViewMode}
+                  isBatchMode={isBatchMode}
+                  onToggleBatchMode={() => {
+                    setIsBatchMode((prev) => !prev);
+                    setSelectedBatchArticleIds([]);
+                  }}
                 />
 
                 <ArticleCardList
@@ -431,7 +457,25 @@ export function App() {
                   onSelectArticle={handleSelectArticle}
                   searchQuery={searchQuery}
                   viewMode={viewMode}
+                  isBatchMode={isBatchMode}
+                  selectedArticleIds={selectedBatchArticleIds}
+                  onToggleSelectArticle={handleToggleSelectArticleForBatch}
                 />
+
+                {/* 仅在多选模式且已选篇目大于 0 时在右下角悬浮显示打勾按钮直达背诵表 */}
+                {isBatchMode && selectedBatchArticleIds.length > 0 && (
+                  <div className="fixed bottom-8 right-8 z-[80] animate-bounce">
+                    <button
+                      type="button"
+                      onClick={handleStartBatchRecitation}
+                      className="px-5 py-3 rounded-full bg-[#8C2E22] hover:bg-[#722319] active:scale-95 text-white font-bold text-sm shadow-2xl flex items-center gap-2 border-2 border-[#ECCDC7] cursor-pointer transition-all"
+                      title="点击直接生成选定篇目的背诵表"
+                    >
+                      <Check className="w-5 h-5 stroke-[3]" />
+                      <span>生成背诵表 ({selectedBatchArticleIds.length})</span>
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>

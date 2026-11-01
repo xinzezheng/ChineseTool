@@ -12,6 +12,8 @@ interface GradeVolumeSelectorProps {
   onSelectGenre: (genre: ArticleGenre | 'all') => void;
   viewMode: 'grid' | 'list';
   onViewModeChange: (mode: 'grid' | 'list') => void;
+  isBatchMode?: boolean;
+  onToggleBatchMode?: () => void;
 }
 
 const ALL_GENRES: ArticleGenre[] = [
@@ -34,6 +36,8 @@ export const GradeVolumeSelector: React.FC<GradeVolumeSelectorProps> = ({
   onSelectGenre,
   viewMode,
   onViewModeChange,
+  isBatchMode = false,
+  onToggleBatchMode,
 }) => {
   const handleHorizontalWheel = (e: React.WheelEvent<HTMLDivElement>) => {
     if (e.deltaY) {
@@ -127,7 +131,7 @@ export const GradeVolumeSelector: React.FC<GradeVolumeSelectorProps> = ({
 
       </div>
 
-      {/* Bottom row: Genre filters on the left, View mode (表格/列表) on the right */}
+      {/* Bottom row: Genre filters on the left, View mode & Batch recitation button on the right */}
       <div className="pt-1.5 border-t border-[#EDE4D6] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         
         {/* Left: Genre list */}
@@ -169,41 +173,58 @@ export const GradeVolumeSelector: React.FC<GradeVolumeSelectorProps> = ({
           })}
         </div>
 
-        {/* Right (空白位置): 排列方式【表格】与【列表】切换 */}
-        <div className="flex items-center gap-1 shrink-0 self-end md:self-auto bg-[#F0EAE0] p-1 rounded-lg border border-[#DDD2C0]">
-          <span className="text-[11px] text-[#7A6F62] font-classical px-1 font-bold whitespace-nowrap">
-            排列：
-          </span>
-          
-          {/* 表格按钮 */}
-          <button
-            id="btn-view-mode-grid"
-            onClick={() => onViewModeChange('grid')}
-            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-classical font-bold transition-all cursor-pointer ${
-              viewMode === 'grid'
-                ? 'bg-[#A33526] text-white shadow-xs'
-                : 'text-[#5C5347] hover:bg-[#E5DCD0]'
-            }`}
-            title="以表格/网格卡片排列"
-          >
-            <LayoutGrid className="w-3.5 h-3.5" />
-            <span>表格</span>
-          </button>
+        {/* Right (右侧): 排列方式【表格】与【列表】切换 + 【选择背诵】按钮 */}
+        <div className="flex items-center gap-2 shrink-0 self-end md:self-auto">
+          {onToggleBatchMode && (
+            <button
+              type="button"
+              onClick={onToggleBatchMode}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-serif font-bold transition-all cursor-pointer shadow-2xs border ${
+                isBatchMode
+                  ? 'bg-[#8C2E22] text-white border-[#722319] ring-2 ring-[#8C2E22]/20'
+                  : 'bg-white text-[#7C2D12] hover:bg-[#FAF1F0] border-[#ECCDC7]'
+              }`}
+              title="勾选多篇文言文直接合并输出背诵译文表"
+            >
+              <span>{isBatchMode ? '退出多选' : '选择背诵'}</span>
+            </button>
+          )}
 
-          {/* 列表按钮 */}
-          <button
-            id="btn-view-mode-list"
-            onClick={() => onViewModeChange('list')}
-            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-classical font-bold transition-all cursor-pointer ${
-              viewMode === 'list'
-                ? 'bg-[#A33526] text-white shadow-xs'
-                : 'text-[#5C5347] hover:bg-[#E5DCD0]'
-            }`}
-            title="以紧凑列表行排列"
-          >
-            <List className="w-3.5 h-3.5" />
-            <span>列表</span>
-          </button>
+          <div className="flex items-center gap-1 bg-[#F0EAE0] p-1 rounded-lg border border-[#DDD2C0]">
+            <span className="text-[11px] text-[#7A6F62] font-classical px-1 font-bold whitespace-nowrap">
+              排列：
+            </span>
+            
+            {/* 表格按钮 */}
+            <button
+              id="btn-view-mode-grid"
+              onClick={() => onViewModeChange('grid')}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-classical font-bold transition-all cursor-pointer ${
+                viewMode === 'grid'
+                  ? 'bg-[#A33526] text-white shadow-xs'
+                  : 'text-[#5C5347] hover:bg-[#E5DCD0]'
+              }`}
+              title="以表格/网格卡片排列"
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+              <span>表格</span>
+            </button>
+
+            {/* 列表按钮 */}
+            <button
+              id="btn-view-mode-list"
+              onClick={() => onViewModeChange('list')}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-classical font-bold transition-all cursor-pointer ${
+                viewMode === 'list'
+                  ? 'bg-[#A33526] text-white shadow-xs'
+                  : 'text-[#5C5347] hover:bg-[#E5DCD0]'
+              }`}
+              title="以紧凑列表行排列"
+            >
+              <List className="w-3.5 h-3.5" />
+              <span>列表</span>
+            </button>
+          </div>
         </div>
 
       </div>
