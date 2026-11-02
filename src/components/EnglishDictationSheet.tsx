@@ -603,11 +603,80 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
 
   return (
     <div className="max-w-6xl w-full mx-auto px-2 sm:px-4 lg:px-6 py-4 flex-1 flex flex-col space-y-4">
+      <style>{`
+        :root {
+          color-scheme: light !important;
+        }
+        .print-paper,
+        .dictation-paper,
+        [data-dictation-paper] {
+          color-scheme: light !important;
+          forced-color-adjust: none !important;
+          -webkit-forced-color-adjust: none !important;
+          background-color: #ffffff !important;
+          background: #ffffff !important;
+          color: #000000 !important;
+          border-color: #000000 !important;
+        }
+        .print-paper *,
+        .dictation-paper *,
+        [data-dictation-paper] * {
+          color-scheme: light !important;
+          forced-color-adjust: none !important;
+          -webkit-forced-color-adjust: none !important;
+        }
+        @media print {
+          @page {
+            size: A4 portrait;
+            margin: 8mm;
+          }
+          body {
+            background: white !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            color-scheme: light !important;
+          }
+          .no-print {
+            display: none !important;
+          }
+          .print-page-wrapper {
+            background: white !important;
+            border: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            gap: 0 !important;
+            display: block !important;
+          }
+          .print-paper,
+          .dictation-paper,
+          [data-dictation-paper] {
+            box-shadow: none !important;
+            border: 2px solid black !important;
+            margin: 0 auto !important;
+            padding: 16mm 14mm !important;
+            width: 100% !important;
+            max-width: 190mm !important;
+            min-height: 275mm !important;
+            box-sizing: border-box !important;
+            page-break-after: always !important;
+            break-after: page !important;
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+            background-color: #ffffff !important;
+            background: #ffffff !important;
+            color: #000000 !important;
+            color-scheme: light !important;
+            forced-color-adjust: none !important;
+            -webkit-forced-color-adjust: none !important;
+          }
+        }
+      `}</style>
+
       {/* 隐藏 Canvas 用于渲染 4K 高清图片 */}
       <canvas ref={canvasRef} className="hidden" />
 
       {/* 顶栏 */}
-      <div className="flex items-center justify-between bg-white p-3.5 sm:p-4 rounded-2xl border border-[#E2D8C8] shadow-xs">
+      <div className="flex items-center justify-between bg-white p-3.5 sm:p-4 rounded-2xl border border-[#E2D8C8] shadow-xs no-print">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -633,7 +702,7 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
       </div>
 
       {/* 核心第一区域：填写区域 */}
-      <div className="bg-white p-5 sm:p-7 rounded-2xl border border-[#E2D8C8] shadow-xs space-y-6">
+      <div className="bg-white p-5 sm:p-7 rounded-2xl border border-[#E2D8C8] shadow-xs space-y-6 no-print">
         {/* 顶部标题与模式设置 */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-end">
           {/* 默写表大标题 */}
@@ -920,11 +989,11 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
       {hasGenerated && (
         <div
           ref={previewContainerRef}
-          className="bg-[#EBE7DF] p-3 sm:p-8 rounded-2xl border border-[#D8CEBF] flex flex-col items-center justify-center space-y-4 shadow-sm"
+          className="bg-[#EBE7DF] p-3 sm:p-8 rounded-2xl border border-[#D8CEBF] flex flex-col items-center justify-center space-y-4 shadow-sm print-page-wrapper"
         >
           {/* 页码切换栏（如多于 1 页） */}
           {totalPages > 1 && (
-            <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-xl border border-[#D5C8B4] shadow-xs">
+            <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-xl border border-[#D5C8B4] shadow-xs no-print">
               <span className="text-xs font-bold text-[#554A3D]">切换页面：</span>
               {Array.from({ length: totalPages }).map((_, pIdx) => {
                 const pNum = pIdx + 1;
@@ -946,11 +1015,21 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
             </div>
           )}
 
-          {/* 模拟白底黑字黑框 A4 试卷（全套微软雅黑，固定 820px 宽度保证手机/竖屏与电脑/导出 4K 图片 100% 毫无变形） */}
+          {/* 模拟白底黑字黑框 A4 试卷（全套微软雅黑，无论何种深浅模式均绝对锁定白底黑字黑线） */}
           <div className="w-full overflow-x-auto flex justify-center">
             <div
-              className="bg-white text-black border-2 border-black shadow-2xl p-8 w-[820px] min-h-[1180px] flex flex-col justify-between shrink-0"
-              style={{ fontFamily: '"Microsoft YaHei", "微软雅黑", sans-serif' }}
+              data-dictation-paper="true"
+              data-dictation-sheet="english"
+              className="print-paper dictation-paper bg-white text-black border-2 border-black shadow-2xl p-8 w-[820px] min-h-[1180px] flex flex-col justify-between shrink-0"
+              style={{
+                colorScheme: 'light',
+                forcedColorAdjust: 'none',
+                WebkitForcedColorAdjust: 'none' as any,
+                backgroundColor: '#ffffff',
+                color: '#000000',
+                borderColor: '#000000',
+                fontFamily: '"Microsoft YaHei", "微软雅黑", sans-serif',
+              }}
             >
             <div className="flex-1 flex flex-col justify-between">
               <div>

@@ -16,6 +16,7 @@ import {
   Check,
   BookmarkCheck,
   Printer,
+  Edit3,
 } from 'lucide-react';
 
 interface AncientPoetryToolProps {
@@ -39,6 +40,33 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
   const [selectedVolume, setSelectedVolume] = useState<VolumeType | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+
+  // 多选批量上下句默写模式状态
+  const [isBatchMode, setIsBatchMode] = useState<boolean>(false);
+  const [selectedBatchPoemIds, setSelectedBatchPoemIds] = useState<string[]>([]);
+
+  const handleToggleSelectPoemForBatch = (poem: AncientPoem) => {
+    setSelectedBatchPoemIds((prev) =>
+      prev.includes(poem.id)
+        ? prev.filter((id) => id !== poem.id)
+        : [...prev, poem.id]
+    );
+  };
+
+  const handleStartBatchPoemDictation = () => {
+    const selectedPoems = ANCIENT_POEMS.filter((p) =>
+      selectedBatchPoemIds.includes(p.id)
+    );
+    if (selectedPoems.length === 0) return;
+    onNavigateToDictation?.({
+      type: 'batch_poem',
+      mode: 'fill_blank',
+      shuffle: true,
+      poems: selectedPoems,
+    });
+    setIsBatchMode(false);
+    setSelectedBatchPoemIds([]);
+  };
 
   // 篇章字号小中大控制：'normal' | 'large' | 'huge'
   const [fontSize, setFontSize] = useState<'normal' | 'large' | 'huge'>('large');
@@ -267,14 +295,16 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
                   onClick={() =>
                     onNavigateToDictation({
                       type: 'poem',
+                      mode: 'fill_blank',
+                      shuffle: true,
                       data: selectedPoem,
                     })
                   }
-                  className="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer transition-all shrink-0"
-                  title="直接制作并打印该诗的默写表"
+                  className="px-3 py-1.5 rounded-xl bg-[#963826] hover:bg-[#802D1E] active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer transition-all shrink-0"
+                  title="直接制作并打印该诗的上下句乱序默写表"
                 >
                   <Printer className="w-3.5 h-3.5" />
-                  <span>打印默写表</span>
+                  <span>打印上下句默写表</span>
                 </button>
               )}
             </div>
@@ -645,8 +675,8 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
                 </button>
               </div>
 
-              {/* 分册选择 & 视图模式 */}
-              <div className="flex items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 pt-1.5 sm:pt-0 border-[#EFE7DA]">
+              {/* 分册选择 & 选择默写按钮 & 视图模式 */}
+              <div className="flex items-center justify-between sm:justify-end gap-2.5 border-t sm:border-t-0 pt-1.5 sm:pt-0 border-[#EFE7DA] flex-wrap">
                 {/* 册别 */}
                 <div className="flex items-center gap-1.5">
                   <span className="text-xs font-serif text-[#786E63] flex items-center gap-1 font-bold px-0.5 whitespace-nowrap shrink-0">
@@ -688,32 +718,51 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
                   </button>
                 </div>
 
-                {/* 视图切换 (网格 / 列表) */}
-                <div className="flex items-center bg-[#EDE4D5] p-0.5 rounded-lg border border-[#DDD0BE]">
+                {/* 右侧：选择默写按钮 + 视图切换 */}
+                <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
-                    onClick={() => setViewMode('grid')}
-                    className={`p-1 rounded cursor-pointer transition-colors ${
-                      viewMode === 'grid'
-                        ? 'bg-white text-[#963826] shadow-2xs'
-                        : 'text-[#6B5F50] hover:text-[#2C2825]'
+                    onClick={() => {
+                      setIsBatchMode((prev) => !prev);
+                      setSelectedBatchPoemIds([]);
+                    }}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-serif font-bold transition-all cursor-pointer shadow-2xs border ${
+                      isBatchMode
+                        ? 'bg-[#963826] text-white border-[#802D1E] ring-2 ring-[#963826]/20'
+                        : 'bg-white text-[#963826] hover:bg-[#FAF1F0] border-[#ECCDC7]'
                     }`}
-                    title="网格视图"
+                    title="勾选多篇古诗词直接合并输出上下句乱序默写表"
                   >
-                    <LayoutGrid className="w-3.5 h-3.5" />
+                    <Edit3 className="w-3.5 h-3.5" />
+                    <span>{isBatchMode ? '退出多选' : '选择默写'}</span>
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('list')}
-                    className={`p-1 rounded cursor-pointer transition-colors ${
-                      viewMode === 'list'
-                        ? 'bg-white text-[#963826] shadow-2xs'
-                        : 'text-[#6B5F50] hover:text-[#2C2825]'
-                    }`}
-                    title="列表视图"
-                  >
-                    <ListIcon className="w-3.5 h-3.5" />
-                  </button>
+
+                  <div className="flex items-center bg-[#EDE4D5] p-0.5 rounded-lg border border-[#DDD0BE]">
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('grid')}
+                      className={`p-1 rounded cursor-pointer transition-colors ${
+                        viewMode === 'grid'
+                          ? 'bg-white text-[#963826] shadow-2xs'
+                          : 'text-[#6B5F50] hover:text-[#2C2825]'
+                      }`}
+                      title="网格视图"
+                    >
+                      <LayoutGrid className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('list')}
+                      className={`p-1 rounded cursor-pointer transition-colors ${
+                        viewMode === 'list'
+                          ? 'bg-white text-[#963826] shadow-2xs'
+                          : 'text-[#6B5F50] hover:text-[#2C2825]'
+                      }`}
+                      title="列表视图"
+                    >
+                      <ListIcon className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -735,84 +784,175 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
           ) : viewMode === 'grid' ? (
             /* 网格视图 */
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
-              {filteredPoems.map((poem) => (
-                <div
-                  key={poem.id}
-                  onClick={() => handleSelectPoem(poem)}
-                  className="bg-[#FCFAF6] hover:bg-[#FFFDF9] border border-[#E3D8C8] hover:border-[#963826] rounded-xl p-4 transition-all duration-200 shadow-2xs hover:shadow-md cursor-pointer flex flex-col justify-between group"
-                >
-                  <div className="space-y-2">
-                    {/* 头部信息 */}
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <h3 className="font-serif font-bold text-base sm:text-lg text-[#231F1B] group-hover:text-[#963826] transition-colors">
-                          《{poem.title}》
-                        </h3>
-                        <p className="text-xs text-[#7A6E5E] font-serif mt-0.5">
-                          [{poem.dynasty}] {poem.author}
-                        </p>
-                      </div>
-                      <span className="text-[11px] px-2 py-0.5 rounded bg-[#F4EEE2] text-[#695B4A] border border-[#DFD5C5] font-serif shrink-0">
-                        {getGradeLabel(poem.grade)}
-                        {getVolumeLabel(poem.volume)}
-                      </span>
-                    </div>
-
-                    {/* 诗句预览 */}
-                    <div className="pt-2 border-t border-[#EFE7DA] space-y-1">
-                      <p className="text-xs sm:text-sm font-serif text-[#4A4035] line-clamp-2 leading-relaxed">
-                        {poem.lines.slice(0, 2).join(' ')}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* 底部进入研读指引 */}
-                  <div className="mt-3 pt-2 border-t border-[#F2ECE1] flex items-center justify-between text-xs text-[#8C7A68]">
-                    <span>共 {poem.lines.length} 句诗</span>
-                    <span className="text-[#963826] font-bold group-hover:underline">
-                      研习本篇 →
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            /* 列表视图 */
-            <div className="space-y-2.5">
-              {filteredPoems.map((poem, pIdx) => (
-                <div
-                  key={poem.id}
-                  onClick={() => handleSelectPoem(poem)}
-                  className="bg-[#FCFAF6] hover:bg-[#FFFDF9] border border-[#E3D8C8] hover:border-[#963826] rounded-xl p-3 sm:p-4 transition-all shadow-2xs hover:shadow-md cursor-pointer flex items-center justify-between gap-3 group"
-                >
-                  <div className="flex items-center gap-3 flex-1 min-w-0">
-                    <span className="w-6 h-6 rounded-full bg-[#EFE7DA] text-[#6E5E4C] text-xs font-serif font-bold flex items-center justify-center shrink-0">
-                      {pIdx + 1}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="font-serif font-bold text-sm sm:text-base text-[#231F1B] group-hover:text-[#963826] transition-colors">
-                          《{poem.title}》
-                        </h3>
-                        <span className="text-xs text-[#7A6E5E] font-serif">
-                          [{poem.dynasty}] {poem.author}
-                        </span>
-                        <span className="text-[10px] px-2 py-0.5 rounded bg-[#F4EEE2] text-[#695B4A] border border-[#DFD5C5] font-serif">
+              {filteredPoems.map((poem) => {
+                const isBatchChecked = isBatchMode && selectedBatchPoemIds.includes(poem.id);
+                return (
+                  <div
+                    key={poem.id}
+                    onClick={() => {
+                      if (isBatchMode) {
+                        handleToggleSelectPoemForBatch(poem);
+                      } else {
+                        handleSelectPoem(poem);
+                      }
+                    }}
+                    className={`border rounded-xl p-4 transition-all duration-200 cursor-pointer flex flex-col justify-between group ${
+                      isBatchChecked
+                        ? 'border-[#963826] ring-2 ring-[#963826]/30 bg-[#FAF1F0] shadow-md'
+                        : 'bg-[#FCFAF6] hover:bg-[#FFFDF9] border-[#E3D8C8] hover:border-[#963826] shadow-2xs hover:shadow-md'
+                    }`}
+                  >
+                    <div className="space-y-2">
+                      {/* 头部信息 */}
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-2.5">
+                          {isBatchMode && (
+                            <div
+                              className={`w-5 h-5 rounded flex items-center justify-center border transition-all shrink-0 ${
+                                isBatchChecked
+                                  ? 'bg-[#963826] border-[#963826] text-white shadow-xs'
+                                  : 'border-[#C5BBAA] bg-white'
+                              }`}
+                            >
+                              {isBatchChecked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                            </div>
+                          )}
+                          <div>
+                            <h3 className="font-serif font-bold text-base sm:text-lg text-[#231F1B] group-hover:text-[#963826] transition-colors">
+                              《{poem.title}》
+                            </h3>
+                            <p className="text-xs text-[#7A6E5E] font-serif mt-0.5">
+                              [{poem.dynasty}] {poem.author}
+                            </p>
+                          </div>
+                        </div>
+                        <span className="text-[11px] px-2 py-0.5 rounded bg-[#F4EEE2] text-[#695B4A] border border-[#DFD5C5] font-serif shrink-0">
                           {getGradeLabel(poem.grade)}
                           {getVolumeLabel(poem.volume)}
                         </span>
                       </div>
-                      <p className="text-xs text-[#6B5E4F] font-serif truncate mt-0.5">
-                        {poem.lines.slice(0, 2).join(' ')}
-                      </p>
+
+                      {/* 诗句预览 */}
+                      <div className="pt-2 border-t border-[#EFE7DA] space-y-1">
+                        <p className="text-xs sm:text-sm font-serif text-[#4A4035] line-clamp-2 leading-relaxed">
+                          {poem.lines.slice(0, 2).join(' ')}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* 底部进入研读指引或勾选提示 */}
+                    <div className="mt-3 pt-2 border-t border-[#F2ECE1] flex items-center justify-between text-xs text-[#8C7A68]">
+                      <span>共 {poem.lines.length} 句诗</span>
+                      {isBatchMode ? (
+                        <span
+                          className={`font-bold text-xs px-2.5 py-0.5 rounded-md border ${
+                            isBatchChecked
+                              ? 'bg-[#963826] text-white border-[#802D1E]'
+                              : 'bg-white text-[#963826] border-[#ECCDC7]'
+                          }`}
+                        >
+                          {isBatchChecked ? '已勾选默写' : '点击勾选'}
+                        </span>
+                      ) : (
+                        <span className="text-[#963826] font-bold group-hover:underline">
+                          研习本篇 →
+                        </span>
+                      )}
                     </div>
                   </div>
+                );
+              })}
+            </div>
+          ) : (
+            /* 列表视图 */
+            <div className="space-y-2.5">
+              {filteredPoems.map((poem, pIdx) => {
+                const isBatchChecked = isBatchMode && selectedBatchPoemIds.includes(poem.id);
+                return (
+                  <div
+                    key={poem.id}
+                    onClick={() => {
+                      if (isBatchMode) {
+                        handleToggleSelectPoemForBatch(poem);
+                      } else {
+                        handleSelectPoem(poem);
+                      }
+                    }}
+                    className={`border rounded-xl p-3 sm:p-4 transition-all duration-200 cursor-pointer flex items-center justify-between gap-3 group ${
+                      isBatchChecked
+                        ? 'border-[#963826] ring-2 ring-[#963826]/30 bg-[#FAF1F0] shadow-md'
+                        : 'bg-[#FCFAF6] hover:bg-[#FFFDF9] border-[#E3D8C8] hover:border-[#963826] shadow-2xs hover:shadow-md'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 flex-1 min-w-0">
+                      {isBatchMode ? (
+                        <div
+                          className={`w-6 h-6 rounded flex items-center justify-center border transition-all shrink-0 ${
+                            isBatchChecked
+                              ? 'bg-[#963826] border-[#963826] text-white shadow-xs'
+                              : 'border-[#C5BBAA] bg-white'
+                          }`}
+                        >
+                          {isBatchChecked && <Check className="w-4 h-4 stroke-[3]" />}
+                        </div>
+                      ) : (
+                        <span className="w-6 h-6 rounded-full bg-[#EFE7DA] text-[#6E5E4C] text-xs font-serif font-bold flex items-center justify-center shrink-0">
+                          {pIdx + 1}
+                        </span>
+                      )}
 
-                  <span className="text-xs font-serif font-bold text-[#963826] shrink-0 group-hover:underline">
-                    研习 →
-                  </span>
-                </div>
-              ))}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h3 className="font-serif font-bold text-sm sm:text-base text-[#231F1B] group-hover:text-[#963826] transition-colors">
+                            《{poem.title}》
+                          </h3>
+                          <span className="text-xs text-[#7A6E5E] font-serif">
+                            [{poem.dynasty}] {poem.author}
+                          </span>
+                          <span className="text-[10px] px-2 py-0.5 rounded bg-[#F4EEE2] text-[#695B4A] border border-[#DFD5C5] font-serif">
+                            {getGradeLabel(poem.grade)}
+                            {getVolumeLabel(poem.volume)}
+                          </span>
+                        </div>
+                        <p className="text-xs text-[#6B5E4F] font-serif truncate mt-0.5">
+                          {poem.lines.slice(0, 2).join(' ')}
+                        </p>
+                      </div>
+                    </div>
+
+                    {isBatchMode ? (
+                      <span
+                        className={`text-xs font-bold px-2.5 py-1 rounded-lg border shrink-0 ${
+                          isBatchChecked
+                            ? 'bg-[#963826] text-white border-[#802D1E]'
+                            : 'bg-white text-[#963826] border-[#ECCDC7]'
+                        }`}
+                      >
+                        {isBatchChecked ? '已勾选' : '点击勾选'}
+                      </span>
+                    ) : (
+                      <span className="text-xs font-serif font-bold text-[#963826] shrink-0 group-hover:underline">
+                        研习 →
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* 仅在多选模式且已选篇目大于 0 时在右下角悬浮显示打勾按钮直达上下句默写表 */}
+          {isBatchMode && selectedBatchPoemIds.length > 0 && (
+            <div className="fixed bottom-8 right-8 z-[80] animate-bounce">
+              <button
+                type="button"
+                onClick={handleStartBatchPoemDictation}
+                className="px-5 py-3 rounded-full bg-[#963826] hover:bg-[#802D1E] active:scale-95 text-white font-bold text-sm shadow-2xl flex items-center gap-2 border-2 border-[#ECCDC7] cursor-pointer transition-all"
+                title="点击直接生成选定古诗的上下句乱序默写表"
+              >
+                <Check className="w-5 h-5 stroke-[3]" />
+                <span>生成上下句默写表 ({selectedBatchPoemIds.length})</span>
+              </button>
             </div>
           )}
         </div>

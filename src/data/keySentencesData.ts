@@ -517,8 +517,12 @@ export const KEY_SENTENCES_DATA: Record<string, KeySentence[]> = {
       translation: '看了自然景物而触发的感情，恐怕会有所不同吧？',
     },
     {
-      original: '去国怀乡，忧谗畏讥。',
-      translation: '离开国都，怀念家乡，担心被说坏话，惧怕被批评指责。',
+      original: '则有去国怀乡，忧谗畏讥，满目萧然，感极而悲者矣。',
+      translation: '就会产生离开国都、怀念家乡，担心被说坏话、害怕被讥讽的心情，满眼萧条景象，感慨到极点而十分悲伤了。',
+    },
+    {
+      original: '予尝求古仁人之心，或异二者之为，何哉？',
+      translation: '我曾经探求古代品德高尚的人的心思，或许不同于以上两种表现，为什么呢？',
     },
     {
       original: '不以物喜，不以己悲。',
@@ -541,6 +545,14 @@ export const KEY_SENTENCES_DATA: Record<string, KeySentence[]> = {
   // （二）《醉翁亭记》 -> g9-v1-02 醉翁亭记
   'g9-v1-02': [
     {
+      original: '望之蔚然而深秀者，琅琊也。',
+      translation: '远远望去树木茂盛、幽深秀丽的，是琅琊山。',
+    },
+    {
+      original: '峰回路转，有亭翼然临于泉上者，醉翁亭也。',
+      translation: '山势回环，路也跟着转弯，有一座亭子像鸟张开翅膀一样高踞在泉水之上，那就是醉翁亭。',
+    },
+    {
       original: '醉翁之意不在酒，在乎山水之间也。',
       translation: '醉翁的情趣不在于喝酒，而在于山水之间。',
     },
@@ -557,8 +569,20 @@ export const KEY_SENTENCES_DATA: Record<string, KeySentence[]> = {
       translation: '野花开放，有一股清幽的香味；好的树木枝繁叶茂，形成一片浓密的绿荫。',
     },
     {
+      original: '宴酣之乐，非丝非竹。',
+      translation: '宴会喝酒的乐趣，不在于音乐。',
+    },
+    {
+      original: '苍颜白发，颓然乎其间者，太守醉也。',
+      translation: '脸色苍老、头发花白，醉醺醺地坐在众人中间的，是太守喝醉了。',
+    },
+    {
       original: '人知从太守游而乐，而不知太守之乐其乐也。',
       translation: '人们只知道跟着太守游玩的乐趣，却不知道太守以游人的快乐为快乐。',
+    },
+    {
+      original: '醉能同其乐，醒能述以文者，太守也。',
+      translation: '醉了能够同大家一起欢乐，醒来能够用文章记述这件事的人，是太守。',
     },
   ],
 
@@ -569,8 +593,16 @@ export const KEY_SENTENCES_DATA: Record<string, KeySentence[]> = {
       translation: '大雪接连下了三天，湖中行人、飞鸟的声音都消失了。',
     },
     {
+      original: '是日更定矣，余拿一小舟，拥毳衣炉火，独往湖心亭看雪。',
+      translation: '这一天晚上八时左右，我撑着一叶小舟，穿着毛皮衣，带着火炉，独自前往湖心亭看雪。',
+    },
+    {
       original: '雾凇沆砀，天与云与山与水，上下一白。',
       translation: '冰花周围弥漫着白汽，天与云与山与水，浑然一体，白茫茫一片。',
+    },
+    {
+      original: '湖中焉得更有此人。',
+      translation: '湖中哪能还有这样的人。',
     },
     {
       original: '莫说相公痴，更有痴似相公者！',
