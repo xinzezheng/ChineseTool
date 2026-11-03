@@ -343,12 +343,12 @@ export const GRADE9_VOL1_ARTICLES: Article[] = [
       {
         id: 'zwt-7',
         original: '宴酣之乐，非丝非竹，射者中，弈者胜，觥筹交错，起坐而喧哗者，众宾欢也。苍颜白发，颓然乎其间者，太守醉也。',
-        translation: '尽情宴饮的乐趣，不在于管弦乐器，投壶的射中了，下棋的获胜了，酒杯和酒筹交互错杂，站起坐下大声喧哗的，是众宾客欢乐的场面。面容苍老、满头白发，醉醺醺地倒在众人中间的，是太守喝醉了。',
+        translation: '尽情宴饮的乐趣，不在于管弦乐器，投壶的射中了，下棋的获胜了，酒杯和酒筹交互错杂，站起坐下大声喧哗的，是众宾客欢乐的场面。面容苍老、满头白发，醉倒在众人中间的，是太守喝醉了。',
         annotations: [
           { keyword: '丝/竹', category: 'gujin', explanation: '古义：弦乐器和管乐器；今义：丝线与竹子。' },
           { keyword: '弈', category: 'shengciZhuyin', explanation: 'yì，下棋。' },
           { keyword: '觥筹', category: 'shengciZhuyin', explanation: 'gōng chóu，酒杯与酒筹。' },
-          { keyword: '颓然', category: 'shengciZhuyin', explanation: 'tuí，醉醺醺的样子。' }
+          { keyword: '颓然', category: 'shengciZhuyin', explanation: 'tuí，醉倒的样子。' }
         ]
       },
       {
@@ -373,14 +373,14 @@ export const GRADE9_VOL1_ARTICLES: Article[] = [
         { id: 'zwt-zy-7', word: '弈者胜', pinyin: 'yì', note: '弈 yì：下棋' },
         { id: 'zwt-zy-8', word: '觥筹交错', pinyin: 'gōng chóu', note: '觥 gōng（酒杯），筹 chóu（酒筹）' },
         { id: 'zwt-zy-9', word: '树林阴翳', pinyin: 'yì', note: '翳 yì：遮蔽' },
-        { id: 'zwt-zy-10', word: '颓然乎其间者', pinyin: 'tuí', note: '颓 tuí：醉醺醺的样子' }
+        { id: 'zwt-zy-10', word: '颓然乎其间者', pinyin: 'tuí', note: '颓 tuí：醉倒的样子（醉倒在众人中间）' }
       ],
       tongjia: [],
       gujin: [
         { id: 'zwt-gj-1', word: '意', ancientMeaning: '意趣、情趣', modernMeaning: '意思、意义', sentence: '醉翁之意不在酒' },
         { id: 'zwt-gj-2', word: '芳', ancientMeaning: '花', modernMeaning: '芳香', sentence: '野芳发而幽香' },
         { id: 'zwt-gj-3', word: '秀', ancientMeaning: '茂盛', modernMeaning: '清秀', sentence: '佳木秀而繁阴' },
-        { id: 'zwt-gj-4', word: '颓然', ancientMeaning: '醉醺醺的样子', modernMeaning: '颓废的样子', sentence: '颓然乎其间者' },
+        { id: 'zwt-gj-4', word: '颓然', ancientMeaning: '醉倒的样子', modernMeaning: '颓废的样子', sentence: '颓然乎其间者' },
         { id: 'zwt-gj-5', word: '丝/竹', ancientMeaning: '弦乐器、管乐器', modernMeaning: '丝线、竹子', sentence: '非丝非竹' }
       ],
       yiciDuoyi: [

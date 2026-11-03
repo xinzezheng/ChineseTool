@@ -282,7 +282,10 @@ export function App() {
       )}
 
       {/* Main Container */}
-      <main className="flex-1 w-full mx-auto flex flex-col">
+      <main
+        key={currentTool + (selectedArticleId ? `-${selectedArticleId}` : '')}
+        className="flex-1 w-full mx-auto flex flex-col page-enter"
+      >
         {/* 1. 工具箱大首页 */}
         {currentTool === 'toolbox' && (
           <ToolboxHome

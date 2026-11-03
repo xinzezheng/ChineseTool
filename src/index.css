@@ -379,4 +379,80 @@ rt, ruby rt, .ruby-rt {
   animation: chaosBounce 0.7s infinite linear;
 }
 
+/* ================= 高性能轻量页面与卡片切换动效 ================= */
+@keyframes pageEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cardPop {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.008);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.page-enter {
+  animation: pageEnter 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, transform;
+}
+
+.animate-card-pop {
+  animation: cardPop 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.15) both;
+  will-change: opacity, transform;
+}
+
+/* 阶梯递进微延迟（保证弹出的层次感与流畅度） */
+.stagger-1 { animation-delay: 0.02s; }
+.stagger-2 { animation-delay: 0.05s; }
+.stagger-3 { animation-delay: 0.08s; }
+.stagger-4 { animation-delay: 0.11s; }
+.stagger-5 { animation-delay: 0.14s; }
+.stagger-6 { animation-delay: 0.17s; }
+.stagger-7 { animation-delay: 0.20s; }
+.stagger-8 { animation-delay: 0.23s; }
+.stagger-9 { animation-delay: 0.26s; }
+.stagger-10 { animation-delay: 0.29s; }
+.stagger-11 { animation-delay: 0.32s; }
+.stagger-12 { animation-delay: 0.35s; }
+
+/* 纯 GPU 硬件加速的卡片交互浮起与点击微回弹 */
+.card-interactive {
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s ease;
+  will-change: transform;
+}
+
+.card-interactive:hover {
+  transform: translateY(-3px) scale(1.008);
+}
+
+.card-interactive:active {
+  transform: translateY(0px) scale(0.985);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .animate-card-pop,
+  .card-interactive {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+
 

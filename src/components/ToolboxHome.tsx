@@ -488,13 +488,14 @@ export const ToolboxHome: React.FC<ToolboxHomeProps> = ({
 
       {/* 工具卡片列表网格 */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
-        {filteredTools.map((tool) => {
+        {filteredTools.map((tool, index) => {
           const Icon = tool.icon;
+          const staggerClass = `stagger-${Math.min(index + 1, 12)}`;
           return (
             <div
               key={tool.id}
               onClick={() => onSelectTool(tool.id)}
-              className={`group bg-white rounded-2xl border-2 ${tool.accentColor.border} ${tool.accentColor.hoverBorder} p-5 flex flex-col justify-between hover:shadow-lg transition-all duration-300 cursor-pointer space-y-4`}
+              className={`group bg-white rounded-2xl border-2 ${tool.accentColor.border} ${tool.accentColor.hoverBorder} p-5 flex flex-col justify-between hover:shadow-lg transition-all duration-300 cursor-pointer space-y-4 animate-card-pop card-interactive ${staggerClass}`}
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between">

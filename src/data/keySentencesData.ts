@@ -574,7 +574,7 @@ export const KEY_SENTENCES_DATA: Record<string, KeySentence[]> = {
     },
     {
       original: '苍颜白发，颓然乎其间者，太守醉也。',
-      translation: '脸色苍老、头发花白，醉醺醺地坐在众人中间的，是太守喝醉了。',
+      translation: '脸色苍老、头发花白，醉倒在众人中间的，是太守喝醉了。',
     },
     {
       original: '人知从太守游而乐，而不知太守之乐其乐也。',

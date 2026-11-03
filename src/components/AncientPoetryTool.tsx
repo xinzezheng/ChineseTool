@@ -784,8 +784,9 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
           ) : viewMode === 'grid' ? (
             /* 网格视图 */
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
-              {filteredPoems.map((poem) => {
+              {filteredPoems.map((poem, index) => {
                 const isBatchChecked = isBatchMode && selectedBatchPoemIds.includes(poem.id);
+                const staggerClass = `stagger-${Math.min(index + 1, 12)}`;
                 return (
                   <div
                     key={poem.id}
@@ -796,7 +797,7 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
                         handleSelectPoem(poem);
                       }
                     }}
-                    className={`border rounded-xl p-4 transition-all duration-200 cursor-pointer flex flex-col justify-between group ${
+                    className={`border rounded-xl p-4 transition-all duration-200 cursor-pointer flex flex-col justify-between group animate-card-pop card-interactive ${staggerClass} ${
                       isBatchChecked
                         ? 'border-[#963826] ring-2 ring-[#963826]/30 bg-[#FAF1F0] shadow-md'
                         : 'bg-[#FCFAF6] hover:bg-[#FFFDF9] border-[#E3D8C8] hover:border-[#963826] shadow-2xs hover:shadow-md'
@@ -868,6 +869,7 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
             <div className="space-y-2.5">
               {filteredPoems.map((poem, pIdx) => {
                 const isBatchChecked = isBatchMode && selectedBatchPoemIds.includes(poem.id);
+                const staggerClass = `stagger-${Math.min(pIdx + 1, 12)}`;
                 return (
                   <div
                     key={poem.id}
@@ -878,7 +880,7 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
                         handleSelectPoem(poem);
                       }
                     }}
-                    className={`border rounded-xl p-3 sm:p-4 transition-all duration-200 cursor-pointer flex items-center justify-between gap-3 group ${
+                    className={`border rounded-xl p-3 sm:p-4 transition-all duration-200 cursor-pointer flex items-center justify-between gap-3 group animate-card-pop card-interactive ${staggerClass} ${
                       isBatchChecked
                         ? 'border-[#963826] ring-2 ring-[#963826]/30 bg-[#FAF1F0] shadow-md'
                         : 'bg-[#FCFAF6] hover:bg-[#FFFDF9] border-[#E3D8C8] hover:border-[#963826] shadow-2xs hover:shadow-md'

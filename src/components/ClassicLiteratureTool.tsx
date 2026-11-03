@@ -155,25 +155,27 @@ export const ClassicLiteratureTool: React.FC<ClassicLiteratureToolProps> = ({
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {/* ================= 视图 1：学期书籍卡片列表（两个框） ================= */}
         {!activeBookId && (
-          <div className="space-y-6">
+          <div className="space-y-6 page-enter">
             <div className="flex items-center justify-between border-b border-[#E8DFC9] pb-3">
               <div>
                 <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1E1B18]">
                   {currentSemester.label}
                 </h2>
                 <p className="text-sm text-[#7A6959] mt-1 font-serif">
-                  请选择下方要研读的名著，点击卡片即可进入大字详细内容研读：
+                  请选择下方要研读的名著，点击卡片即可进入详细内容研读：
                 </p>
               </div>
             </div>
 
-            {/* 两个书籍框（小工具卡片） */}
+            {/* 两个书籍框（小工具卡片，弹起动效） */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 pt-2">
-              {currentSemesterBooks.map((book) => (
+              {currentSemesterBooks.map((book, index) => (
                 <div
                   key={book.id}
                   onClick={() => setActiveBookId(book.id)}
-                  className="group bg-white rounded-2xl p-6 sm:p-7 border-2 border-[#DDD0BE] hover:border-[#8C2E22] shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer flex flex-col justify-between"
+                  className={`group bg-white rounded-2xl p-6 sm:p-7 border-2 border-[#DDD0BE] hover:border-[#8C2E22] shadow-sm hover:shadow-md cursor-pointer flex flex-col justify-between animate-card-pop card-interactive ${
+                    index === 0 ? 'stagger-1' : 'stagger-2'
+                  }`}
                 >
                   <div className="space-y-4">
                     <div className="flex items-start justify-between gap-3">
@@ -212,23 +214,23 @@ export const ClassicLiteratureTool: React.FC<ClassicLiteratureToolProps> = ({
           </div>
         )}
 
-        {/* ================= 视图 2：名著大字详细内容视图 ================= */}
+        {/* ================= 视图 2：名著详细内容视图（适中舒适字体） ================= */}
         {currentBook && (
-          <div className="space-y-8 animate-fadeIn">
+          <div className="space-y-6 page-enter">
             {/* 书籍信息大标题区 */}
-            <div className="bg-white rounded-2xl p-6 sm:p-8 border border-[#DDD0BE] shadow-xs">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E8DFC9] pb-6">
+            <div className="bg-white rounded-2xl p-5 sm:p-7 border border-[#DDD0BE] shadow-xs animate-card-pop stagger-1">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E8DFC9] pb-4">
                 <div>
-                  <span className="text-sm font-serif font-bold text-[#8C2E22] bg-[#FAF1F0] px-3 py-1 rounded-full border border-[#ECCDC7]">
+                  <span className="text-xs font-serif font-bold text-[#8C2E22] bg-[#FAF1F0] px-2.5 py-0.5 rounded-full border border-[#ECCDC7]">
                     {currentBook.gradeLabel}
                   </span>
-                  <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#1E1B18] mt-3 tracking-tight">
+                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1E1B18] mt-2 tracking-tight">
                     {currentBook.title}
                   </h2>
                 </div>
 
                 <div className="text-right sm:text-right">
-                  <div className="text-lg sm:text-xl font-medium text-[#5C4A3A]">
+                  <div className="text-base sm:text-lg font-medium text-[#5C4A3A]">
                     <span className="text-[#8C7A68]">{currentBook.authorLabel}：</span>
                     <span className="font-serif font-bold text-[#1E1B18]">{currentBook.author}</span>
                   </div>
@@ -236,42 +238,42 @@ export const ClassicLiteratureTool: React.FC<ClassicLiteratureToolProps> = ({
               </div>
 
               {/* 主要人物 */}
-              <div className="mt-6 bg-[#FAF7F0] rounded-xl p-4 sm:p-5 border border-[#E8DFC9]">
-                <div className="flex items-center gap-2 text-base font-serif font-bold text-[#8C2E22] mb-1.5">
+              <div className="mt-4 bg-[#FAF7F0] rounded-xl p-3.5 sm:p-4 border border-[#E8DFC9]">
+                <div className="flex items-center gap-1.5 text-sm font-serif font-bold text-[#8C2E22] mb-1">
                   <Users className="w-4 h-4" />
                   <span>主要人物</span>
                 </div>
-                <div className="text-lg sm:text-xl text-[#2C2520] font-sans leading-relaxed">
+                <div className="text-[15px] sm:text-base text-[#2C2520] font-sans leading-relaxed">
                   {currentBook.characters}
                 </div>
               </div>
             </div>
 
-            {/* 主要事件板块（字体大、适宜人类阅读、无多余的自造核心考点词条） */}
-            <div className="bg-white rounded-2xl p-6 sm:p-8 border border-[#DDD0BE] shadow-xs space-y-6">
-              <div className="flex items-center gap-2 border-b-2 border-[#8C2E22] pb-3">
-                <BookOpen className="w-6 h-6 text-[#8C2E22]" />
-                <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#1E1B18]">
+            {/* 主要事件板块（字体适中舒适、易读流畅） */}
+            <div className="bg-white rounded-2xl p-5 sm:p-7 border border-[#DDD0BE] shadow-xs space-y-4 animate-card-pop stagger-2">
+              <div className="flex items-center gap-2 border-b-2 border-[#8C2E22] pb-2.5">
+                <BookOpen className="w-5 h-5 text-[#8C2E22]" />
+                <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#1E1B18]">
                   主要事件
                 </h3>
               </div>
 
-              <div className="space-y-6">
+              <div className="space-y-4">
                 {currentBook.events.map((event, index) => (
                   <div
                     key={index}
-                    className="p-5 sm:p-6 rounded-xl bg-[#FAF8F5] border border-[#EADFCB] hover:border-[#D5C2A5] transition-all"
+                    className={`p-4 sm:p-5 rounded-xl bg-[#FAF8F5] border border-[#EADFCB] hover:border-[#D5C2A5] animate-card-pop card-interactive stagger-${Math.min(index + 1, 8)}`}
                   >
-                    <div className="flex items-baseline gap-2 mb-3">
-                      <span className="w-7 h-7 rounded-lg bg-[#8C2E22] text-white flex items-center justify-center font-bold text-sm shrink-0">
+                    <div className="flex items-baseline gap-2 mb-2">
+                      <span className="w-6 h-6 rounded-md bg-[#8C2E22] text-white flex items-center justify-center font-bold text-xs shrink-0">
                         {index + 1}
                       </span>
-                      <h4 className="text-xl sm:text-2xl font-serif font-bold text-[#8C2E22] tracking-tight">
+                      <h4 className="text-base sm:text-lg font-serif font-bold text-[#8C2E22] tracking-tight">
                         {event.title}
                       </h4>
                     </div>
-                    {/* 舒适大字正文 */}
-                    <p className="text-lg sm:text-xl text-[#241E19] leading-relaxed font-sans pl-1">
+                    {/* 舒适适中正文字体 */}
+                    <p className="text-[15px] sm:text-base text-[#241E19] leading-relaxed font-sans pl-0.5">
                       {event.content}
                     </p>
                   </div>
@@ -279,28 +281,28 @@ export const ClassicLiteratureTool: React.FC<ClassicLiteratureToolProps> = ({
               </div>
             </div>
 
-            {/* 主旨板块（100% 忠实原版用户输入，无额外自造核心） */}
-            <div className="bg-white rounded-2xl p-6 sm:p-8 border border-[#DDD0BE] shadow-xs">
-              <div className="flex items-center gap-2 border-b-2 border-[#8C2E22] pb-3 mb-4">
-                <Feather className="w-6 h-6 text-[#8C2E22]" />
-                <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#1E1B18]">
+            {/* 主旨板块 */}
+            <div className="bg-white rounded-2xl p-5 sm:p-7 border border-[#DDD0BE] shadow-xs animate-card-pop stagger-3">
+              <div className="flex items-center gap-2 border-b-2 border-[#8C2E22] pb-2.5 mb-3">
+                <Feather className="w-5 h-5 text-[#8C2E22]" />
+                <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#1E1B18]">
                   主旨
                 </h3>
               </div>
 
-              <div className="p-5 sm:p-6 rounded-xl bg-[#FAF1F0]/70 border border-[#ECCDC7]">
-                <p className="text-lg sm:text-xl text-[#241E19] leading-relaxed font-sans font-medium">
+              <div className="p-4 sm:p-5 rounded-xl bg-[#FAF1F0]/70 border border-[#ECCDC7]">
+                <p className="text-[15px] sm:text-base text-[#241E19] leading-relaxed font-sans font-medium">
                   {currentBook.theme}
                 </p>
               </div>
             </div>
 
             {/* 底部返回与快速切换按钮 */}
-            <div className="flex items-center justify-between pt-4">
+            <div className="flex items-center justify-between pt-2">
               <button
                 type="button"
                 onClick={() => setActiveBookId(null)}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-[#F3EFE6] text-[#8C2E22] border border-[#DDD0BE] font-serif font-bold text-base transition-all shadow-xs cursor-pointer active:scale-95"
+                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-[#F3EFE6] text-[#8C2E22] border border-[#DDD0BE] font-serif font-bold text-sm sm:text-base transition-all shadow-xs cursor-pointer active:scale-95"
               >
                 <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
                 <span>返回{currentSemester.label}书目</span>

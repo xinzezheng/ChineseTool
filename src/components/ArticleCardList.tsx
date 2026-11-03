@@ -131,10 +131,11 @@ export const ArticleCardList: React.FC<ArticleCardListProps> = ({
   if (viewMode === 'list') {
     return (
       <div className="my-4 space-y-3 view-mode-transition">
-        {articles.map((article) => {
+        {articles.map((article, index) => {
           const isSelected = selectedArticleId === article.id;
           const isBatchChecked = isBatchMode && selectedArticleIds.includes(article.id);
           const matchingSentences = targetChar ? getMatchingSentences(article, targetChar) : [];
+          const staggerClass = `stagger-${Math.min(index + 1, 12)}`;
 
           return (
             <div
@@ -147,7 +148,7 @@ export const ArticleCardList: React.FC<ArticleCardListProps> = ({
                   onSelectArticle(article);
                 }
               }}
-              className={`bg-[#FDFCFA] hover:bg-white border rounded-xl p-3.5 sm:p-4 transition-all duration-200 hover:shadow-md cursor-pointer ${
+              className={`bg-[#FDFCFA] hover:bg-white border rounded-xl p-3.5 sm:p-4 transition-all duration-200 hover:shadow-md cursor-pointer animate-card-pop card-interactive ${staggerClass} ${
                 isBatchChecked
                   ? 'border-[#8C2E22] ring-2 ring-[#8C2E22]/30 bg-[#FAF1F0]'
                   : isSelected
@@ -243,10 +244,11 @@ export const ArticleCardList: React.FC<ArticleCardListProps> = ({
   /* ---------------------------------------------------- */
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 my-4 sm:my-6 view-mode-transition">
-      {articles.map((article) => {
+      {articles.map((article, index) => {
         const isSelected = selectedArticleId === article.id;
         const isBatchChecked = isBatchMode && selectedArticleIds.includes(article.id);
         const matchingSentences = targetChar ? getMatchingSentences(article, targetChar) : [];
+        const staggerClass = `stagger-${Math.min(index + 1, 12)}`;
 
         return (
           <div
@@ -259,7 +261,7 @@ export const ArticleCardList: React.FC<ArticleCardListProps> = ({
                 onSelectArticle(article);
               }
             }}
-            className={`cursor-pointer group relative bg-[#FDFCFA] border rounded-xl p-4 sm:p-5 transition-all duration-200 hover:shadow-md flex flex-col justify-between ${
+            className={`cursor-pointer group relative bg-[#FDFCFA] border rounded-xl p-4 sm:p-5 transition-all duration-200 hover:shadow-md flex flex-col justify-between animate-card-pop card-interactive ${staggerClass} ${
               isBatchChecked
                 ? 'border-[#8C2E22] ring-2 ring-[#8C2E22]/30 bg-[#FAF1F0]'
                 : isSelected
