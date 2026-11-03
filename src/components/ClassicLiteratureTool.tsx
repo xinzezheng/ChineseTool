@@ -1,0 +1,314 @@
+import React, { useState, useMemo } from 'react';
+import {
+  ArrowLeft,
+  BookOpen,
+  Users,
+  Feather,
+  Copy,
+  Check,
+  ChevronRight
+} from 'lucide-react';
+import { CLASSIC_BOOKS, SEMESTERS, GradeKey, ClassicBook } from '../data/classicLiteratureData';
+
+interface ClassicLiteratureToolProps {
+  onBack: () => void;
+  deviceMode?: 'mobile' | 'desktop';
+}
+
+export const ClassicLiteratureTool: React.FC<ClassicLiteratureToolProps> = ({
+  onBack,
+  deviceMode = 'desktop',
+}) => {
+  // 当前选中的学期（严格默认从七年级上册开始）
+  const [activeGradeKey, setActiveGradeKey] = useState<GradeKey>('grade7-vol1');
+
+  // 当前点击进入查看详细内容的名著 ID（为 null 时展示当前学期的两本书籍卡片框）
+  const [activeBookId, setActiveBookId] = useState<string | null>(null);
+
+  // 复制反馈提示
+  const [copied, setCopied] = useState<boolean>(false);
+
+  // 当前学期下的所有名著（通常为两本）
+  const currentSemesterBooks = useMemo(() => {
+    return CLASSIC_BOOKS.filter((b) => b.gradeKey === activeGradeKey);
+  }, [activeGradeKey]);
+
+  // 当前正在研读查看详情的名著对象
+  const currentBook = useMemo(() => {
+    if (!activeBookId) return null;
+    return CLASSIC_BOOKS.find((b) => b.id === activeBookId) || null;
+  }, [activeBookId]);
+
+  // 当前学期的信息
+  const currentSemester = useMemo(() => {
+    return SEMESTERS.find((s) => s.key === activeGradeKey) || SEMESTERS[0];
+  }, [activeGradeKey]);
+
+  // 一键复制名著完整研读内容
+  const handleCopyBook = (book: ClassicBook) => {
+    const text = [
+      `${book.title}`,
+      `${book.authorLabel}：${book.author}`,
+      `主要人物：${book.characters}`,
+      '',
+      '主要事件：',
+      ...book.events.map((e, idx) => `${idx + 1}. 【${e.title}】\n${e.content}`),
+      '',
+      `主旨：${book.theme}`,
+    ].join('\n');
+
+    navigator.clipboard.writeText(text).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  };
+
+  return (
+    <div className="min-h-screen bg-[#FAF7F0] text-[#1E1B18] font-sans antialiased pb-20">
+      {/* 顶部导航顶栏 */}
+      <header className="sticky top-0 z-40 bg-[#FAF7F0]/95 backdrop-blur-md border-b border-[#E8DFC9] shadow-xs">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                if (activeBookId) {
+                  // 如果处于书籍详情页，返回当前学期的书籍列表
+                  setActiveBookId(null);
+                } else {
+                  // 返回语文工具中心
+                  onBack();
+                }
+              }}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#F3EFE6] text-[#8C2E22] border border-[#DDD0BE] font-medium text-sm transition-all shadow-xs cursor-pointer active:scale-95"
+              title={activeBookId ? `返回${currentSemester.label}` : '返回语文科目'}
+            >
+              <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
+              <span>{activeBookId ? `返回${currentSemester.shortLabel}` : '返回语文'}</span>
+            </button>
+
+            <div className="h-4 w-px bg-[#DDD0BE] hidden sm:block" />
+
+            <div className="flex items-baseline gap-2">
+              <h1 className="text-xl sm:text-2xl font-serif font-bold text-[#1E1B18] tracking-tight">
+                名著
+              </h1>
+              {currentBook && (
+                <span className="text-sm font-serif text-[#8C2E22] font-semibold">
+                  · {currentBook.cleanTitle}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* 右侧：若在详情页提供复制按钮 */}
+          {currentBook && (
+            <button
+              type="button"
+              onClick={() => handleCopyBook(currentBook)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-[#F3EFE6] text-[#5C4A3A] border border-[#DDD0BE] text-xs sm:text-sm font-medium transition-all shadow-xs cursor-pointer active:scale-95"
+              title="复制全文研读内容"
+            >
+              {copied ? (
+                <>
+                  <Check className="w-4 h-4 text-emerald-600" />
+                  <span className="text-emerald-700 font-semibold">已复制</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-4 h-4 text-[#8C2E22]" />
+                  <span>复制研读书目</span>
+                </>
+              )}
+            </button>
+          )}
+        </div>
+
+        {/* 学期选择栏：严格按 七上、七下、八上、八下、九上、九下 排列（仅在非详情或详情页均清晰可见/支持快速切换） */}
+        <div className="bg-[#F4EFE6] border-t border-[#E8DFC9] px-4">
+          <div className="max-w-6xl mx-auto flex items-center gap-2 overflow-x-auto py-2.5 no-scrollbar">
+            {SEMESTERS.map((semester) => {
+              const isActive = activeGradeKey === semester.key;
+              return (
+                <button
+                  key={semester.key}
+                  type="button"
+                  onClick={() => {
+                    setActiveGradeKey(semester.key);
+                    setActiveBookId(null); // 切换学期时回到该学期的两本书籍卡片
+                  }}
+                  className={`px-4 py-2 rounded-xl text-sm sm:text-base font-serif font-bold transition-all whitespace-nowrap cursor-pointer ${
+                    isActive
+                      ? 'bg-[#8C2E22] text-white shadow-sm'
+                      : 'bg-white/80 hover:bg-white text-[#5C4A3A] hover:text-[#1E1B18] border border-[#DDD0BE]'
+                  }`}
+                >
+                  {semester.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </header>
+
+      {/* 主体内容区域 */}
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        {/* ================= 视图 1：学期书籍卡片列表（两个框） ================= */}
+        {!activeBookId && (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between border-b border-[#E8DFC9] pb-3">
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1E1B18]">
+                  {currentSemester.label}
+                </h2>
+                <p className="text-sm text-[#7A6959] mt-1 font-serif">
+                  请选择下方要研读的名著，点击卡片即可进入大字详细内容研读：
+                </p>
+              </div>
+            </div>
+
+            {/* 两个书籍框（小工具卡片） */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 pt-2">
+              {currentSemesterBooks.map((book) => (
+                <div
+                  key={book.id}
+                  onClick={() => setActiveBookId(book.id)}
+                  className="group bg-white rounded-2xl p-6 sm:p-7 border-2 border-[#DDD0BE] hover:border-[#8C2E22] shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer flex flex-col justify-between"
+                >
+                  <div className="space-y-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <span className="inline-block text-xs font-serif font-semibold text-[#8C2E22] px-2.5 py-0.5 rounded-full bg-[#FAF1F0] border border-[#ECCDC7] mb-2">
+                          {currentSemester.shortLabel}必读
+                        </span>
+                        <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#1E1B18] group-hover:text-[#8C2E22] transition-colors">
+                          {book.title}
+                        </h3>
+                      </div>
+                      <div className="w-11 h-11 rounded-xl bg-[#FAF7F0] border border-[#E8DFC9] flex items-center justify-center text-[#8C2E22] group-hover:bg-[#8C2E22] group-hover:text-white transition-all">
+                        <BookOpen className="w-5 h-5" />
+                      </div>
+                    </div>
+
+                    <div className="pt-1 space-y-2 border-t border-[#F2ECE1]">
+                      <div className="text-base sm:text-lg text-[#3E3228]">
+                        <span className="font-semibold text-[#7A6959]">{book.authorLabel}：</span>
+                        <span className="font-bold text-[#1E1B18]">{book.author}</span>
+                      </div>
+                      <div className="text-sm sm:text-base text-[#5C4A3A] line-clamp-2 leading-relaxed">
+                        <span className="font-semibold text-[#7A6959]">主要人物：</span>
+                        {book.characters}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 pt-4 border-t border-[#F2ECE1] flex items-center justify-between text-[#8C2E22] font-semibold text-base">
+                    <span>进入研读详细内容</span>
+                    <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ================= 视图 2：名著大字详细内容视图 ================= */}
+        {currentBook && (
+          <div className="space-y-8 animate-fadeIn">
+            {/* 书籍信息大标题区 */}
+            <div className="bg-white rounded-2xl p-6 sm:p-8 border border-[#DDD0BE] shadow-xs">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E8DFC9] pb-6">
+                <div>
+                  <span className="text-sm font-serif font-bold text-[#8C2E22] bg-[#FAF1F0] px-3 py-1 rounded-full border border-[#ECCDC7]">
+                    {currentBook.gradeLabel}
+                  </span>
+                  <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#1E1B18] mt-3 tracking-tight">
+                    {currentBook.title}
+                  </h2>
+                </div>
+
+                <div className="text-right sm:text-right">
+                  <div className="text-lg sm:text-xl font-medium text-[#5C4A3A]">
+                    <span className="text-[#8C7A68]">{currentBook.authorLabel}：</span>
+                    <span className="font-serif font-bold text-[#1E1B18]">{currentBook.author}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* 主要人物 */}
+              <div className="mt-6 bg-[#FAF7F0] rounded-xl p-4 sm:p-5 border border-[#E8DFC9]">
+                <div className="flex items-center gap-2 text-base font-serif font-bold text-[#8C2E22] mb-1.5">
+                  <Users className="w-4 h-4" />
+                  <span>主要人物</span>
+                </div>
+                <div className="text-lg sm:text-xl text-[#2C2520] font-sans leading-relaxed">
+                  {currentBook.characters}
+                </div>
+              </div>
+            </div>
+
+            {/* 主要事件板块（字体大、适宜人类阅读、无多余的自造核心考点词条） */}
+            <div className="bg-white rounded-2xl p-6 sm:p-8 border border-[#DDD0BE] shadow-xs space-y-6">
+              <div className="flex items-center gap-2 border-b-2 border-[#8C2E22] pb-3">
+                <BookOpen className="w-6 h-6 text-[#8C2E22]" />
+                <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#1E1B18]">
+                  主要事件
+                </h3>
+              </div>
+
+              <div className="space-y-6">
+                {currentBook.events.map((event, index) => (
+                  <div
+                    key={index}
+                    className="p-5 sm:p-6 rounded-xl bg-[#FAF8F5] border border-[#EADFCB] hover:border-[#D5C2A5] transition-all"
+                  >
+                    <div className="flex items-baseline gap-2 mb-3">
+                      <span className="w-7 h-7 rounded-lg bg-[#8C2E22] text-white flex items-center justify-center font-bold text-sm shrink-0">
+                        {index + 1}
+                      </span>
+                      <h4 className="text-xl sm:text-2xl font-serif font-bold text-[#8C2E22] tracking-tight">
+                        {event.title}
+                      </h4>
+                    </div>
+                    {/* 舒适大字正文 */}
+                    <p className="text-lg sm:text-xl text-[#241E19] leading-relaxed font-sans pl-1">
+                      {event.content}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* 主旨板块（100% 忠实原版用户输入，无额外自造核心） */}
+            <div className="bg-white rounded-2xl p-6 sm:p-8 border border-[#DDD0BE] shadow-xs">
+              <div className="flex items-center gap-2 border-b-2 border-[#8C2E22] pb-3 mb-4">
+                <Feather className="w-6 h-6 text-[#8C2E22]" />
+                <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#1E1B18]">
+                  主旨
+                </h3>
+              </div>
+
+              <div className="p-5 sm:p-6 rounded-xl bg-[#FAF1F0]/70 border border-[#ECCDC7]">
+                <p className="text-lg sm:text-xl text-[#241E19] leading-relaxed font-sans font-medium">
+                  {currentBook.theme}
+                </p>
+              </div>
+            </div>
+
+            {/* 底部返回与快速切换按钮 */}
+            <div className="flex items-center justify-between pt-4">
+              <button
+                type="button"
+                onClick={() => setActiveBookId(null)}
+                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-[#F3EFE6] text-[#8C2E22] border border-[#DDD0BE] font-serif font-bold text-base transition-all shadow-xs cursor-pointer active:scale-95"
+              >
+                <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
+                <span>返回{currentSemester.label}书目</span>
+              </button>
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+};

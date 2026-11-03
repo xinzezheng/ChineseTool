@@ -14,10 +14,10 @@ import { HistoryContextTimeline } from './components/HistoryContextTimeline';
 import { HistoryKnowledgeSummary } from './components/HistoryKnowledgeSummary';
 import { HistoryTemplateTool } from './components/HistoryTemplateTool';
 import { DaofaKnowledgeCategoryTool } from './components/DaofaKnowledgeCategoryTool';
-import { DecibelDetector } from './components/DecibelDetector';
 import { InstantTranslator } from './components/InstantTranslator';
 import { DictationCenter } from './components/DictationCenter';
 import { AncientPoetryTool } from './components/AncientPoetryTool';
+import { ClassicLiteratureTool } from './components/ClassicLiteratureTool';
 import { ChemicalMassCalculator } from './components/ChemicalMassCalculator';
 import { PeriodicTableTool } from './components/PeriodicTableTool';
 import { ChemicalFormulaTool } from './components/ChemicalFormulaTool';
@@ -28,6 +28,7 @@ import { Smartphone, Monitor, CheckCircle2, RotateCcw, ArrowLeft, Check } from '
 const TOOL_SUBJECT_MAP: Record<ToolType, SubjectCategory> = {
   'wenyan': 'chinese',
   'gushi': 'chinese',
+  'mingzhu': 'chinese',
   'english': 'english',
   'timeline': 'history',
   'history-territory': 'history',
@@ -40,7 +41,6 @@ const TOOL_SUBJECT_MAP: Record<ToolType, SubjectCategory> = {
   'periodic-table': 'chemistry',
   'chemical-formula': 'chemistry',
   'dictation-sheet': 'other',
-  'decibel': 'other',
   'pomodoro': 'other',
 };
 
@@ -350,14 +350,6 @@ export function App() {
           />
         )}
 
-        {/* 6. 分贝检测工具 */}
-        {currentTool === 'decibel' && (
-          <DecibelDetector
-            onBack={() => handleBackToToolbox('other')}
-            deviceMode={deviceMode}
-          />
-        )}
-
         {/* 7. 秒级中英双向翻译器 */}
         {currentTool === 'english' && (
           <InstantTranslator
@@ -384,6 +376,14 @@ export function App() {
             onBack={() => handleBackToToolbox('chinese')}
             deviceMode={deviceMode}
             onNavigateToDictation={handleNavigateToDictation}
+          />
+        )}
+
+        {/* 10.1 名著研读工具 */}
+        {currentTool === 'mingzhu' && (
+          <ClassicLiteratureTool
+            onBack={() => handleBackToToolbox('chinese')}
+            deviceMode={deviceMode}
           />
         )}
 

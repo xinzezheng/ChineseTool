@@ -3,7 +3,6 @@ import {
   ArrowRight,
   BookOpen,
   Clock,
-  Mic2,
   TrendingUp,
   Languages,
   FolderArchive,
@@ -20,12 +19,14 @@ import {
   Timer,
   FileCheck,
   Shield,
-  FlaskConical
+  FlaskConical,
+  BookMarked
 } from 'lucide-react';
 
 export type ToolType =
   | 'wenyan'
   | 'gushi'
+  | 'mingzhu'
   | 'english'
   | 'timeline'
   | 'history-territory'
@@ -38,7 +39,6 @@ export type ToolType =
   | 'periodic-table'
   | 'chemical-formula'
   | 'dictation-sheet'
-  | 'decibel'
   | 'pomodoro';
 
 export type SubjectCategory = 'all' | 'chinese' | 'english' | 'history' | 'daofa' | 'chemistry' | 'other';
@@ -95,6 +95,22 @@ const ALL_TOOLS: ToolDefinition[] = [
     subjectName: '语文',
     actionText: '进入研习',
     icon: Feather,
+    accentColor: {
+      bg: 'bg-red-50',
+      border: 'border-red-200',
+      text: 'text-red-700',
+      hoverBorder: 'hover:border-red-600',
+      badge: 'bg-red-50 text-red-700 border-red-200',
+      actionText: 'text-red-700 group-hover:text-red-800',
+    },
+  },
+  {
+    id: 'mingzhu',
+    title: '名著',
+    subject: 'chinese',
+    subjectName: '语文',
+    actionText: '研读名著',
+    icon: BookMarked,
     accentColor: {
       bg: 'bg-red-50',
       border: 'border-red-200',
@@ -297,22 +313,6 @@ const ALL_TOOLS: ToolDefinition[] = [
     subjectName: '其他工具',
     actionText: '制作默写表',
     icon: FileSpreadsheet,
-    accentColor: {
-      bg: 'bg-stone-100',
-      border: 'border-stone-300',
-      text: 'text-stone-900',
-      hoverBorder: 'hover:border-black',
-      badge: 'bg-stone-100 text-stone-900 border-stone-300',
-      actionText: 'text-stone-900 group-hover:text-black',
-    },
-  },
-  {
-    id: 'decibel',
-    title: '分贝检测仪',
-    subject: 'other',
-    subjectName: '其他工具',
-    actionText: '开启检测',
-    icon: Mic2,
     accentColor: {
       bg: 'bg-stone-100',
       border: 'border-stone-300',
