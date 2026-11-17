@@ -610,5 +610,662 @@ export const GRADE9_VOL1_ARTICLES: Article[] = [
         { id: 'hxt-gd-1', structure: '焉得', meaning: '固定结构，可译为“哪能”', sentence: '湖中焉得更有此人' }
       ]
     }
+  },
+
+  // 4. 《曹刿论战》——《左传》
+  {
+    id: 'g9-v1-04',
+    title: '曹刿论战',
+    author: '左丘明（《左传》）',
+    dynasty: '先秦',
+    grade: 'grade9',
+    volume: 'vol1',
+    genre: '历史散文',
+    intro: '本文通过记述弱鲁战胜强齐的长勺之战，以及曹刿战前论战、战后论胜的言行，表现曹刿卓越的政治远见和军事才能，说明只有取信于民、运用正确的战略战术并掌握作战时机，才能取得战争胜利的道理。',
+    paragraphs: [
+      '十年春，齐师伐我。公将战，曹刿请见。其乡人曰：“肉食者谋之，又何间焉？”刿曰：“肉食者鄙，未能远谋。”乃入见。问：“何以战？”公曰：“衣食所安，弗敢专也，必以分人。”对曰：“小惠未徧，民弗从也。”公曰：“牺牲玉帛，弗敢加也，必以信。”对曰：“小信未孚，神弗福也。”公曰：“小大之狱，虽不能察，必以情。”对曰：“忠之属也。可以一战。战则请从。”',
+      '公与之乘，战于长勺。公将鼓之。刿曰：“未可。”齐人三鼓。刿曰：“可矣。”齐师败绩。公将驰之。刿曰：“未可。”下视其辙，登轼而望之，曰：“可矣。”遂逐齐师。',
+      '既克，公问其故。对曰：“夫战，勇气也。一鼓作气，再而衰，三而竭。彼竭我盈，故克之。夫大国，难测也，惧有伏焉。吾视其辙乱，望其旗靡，故逐之。”'
+    ],
+    sentencePairs: [
+      {
+        id: 'g9v1-cglz-1',
+        original: '十年春，齐师伐我。公将战，曹刿请见。其乡人曰：“肉食者谋之，又何间焉？”',
+        translation: '鲁庄公十年的春天，齐国军队攻打鲁国。庄公准备迎战，曹刿请求进见。他的同乡说：“大官们自会谋划这事，你又何必参与呢？”'
+      },
+      {
+        id: 'g9v1-cglz-2',
+        original: '刿曰：“肉食者鄙，未能远谋。”乃入见。问：“何以战？”',
+        translation: '曹刿说：“当权者目光短浅，不能深谋远虑。”于是入朝进见。曹刿问：“您凭什么作战？”'
+      },
+      {
+        id: 'g9v1-cglz-3',
+        original: '公曰：“衣食所安，弗敢专也，必以分人。”对曰：“小惠未徧，民弗从也。”',
+        translation: '庄公说：“衣食这类安身养生的东西，我不敢独自专享，一定把它分给身边的人。”曹刿回答：“这种小恩小惠未能遍及百姓，老百姓是不会听从您的。”'
+      },
+      {
+        id: 'g9v1-cglz-4',
+        original: '公曰：“牺牲玉帛，弗敢加也，必以信。”对曰：“小信未孚，神弗福也。”',
+        translation: '庄公说：“祭祀用的牛羊猪和玉器丝帛，我不敢虚夸数目，一定做到诚信。”曹刿说：“这是小信用，未能使神灵信服，神明是不会赐福保佑您的。”'
+      },
+      {
+        id: 'g9v1-cglz-5',
+        original: '公曰：“小大之狱，虽不能察，必以情。”对曰：“忠之属也。可以一战。战则请从。”',
+        translation: '庄公说：“大大小小的诉讼案件，即使不能一一明察，也一定按照诚心来处理。”曹刿说：“这是尽了本职的一类事情。可以凭这个打一仗。作战时请允许我跟随前去。”'
+      },
+      {
+        id: 'g9v1-cglz-6',
+        original: '公与之乘，战于长勺。公将鼓之。刿曰：“未可。”齐人三鼓。刿曰：“可矣。”齐师败绩。公将驰之。刿曰：“未可。”下视其辙，登轼而望之，曰：“可矣。”遂逐齐师。',
+        translation: '庄公与曹刿同乘一辆战车，在长勺同齐军作战。庄公刚要击鼓进军。曹刿说：“还不行。”齐军擂了三次战鼓。曹刿说：“可以击鼓了。”齐军大败。庄公准备驱车追击。曹刿说：“还不行。”他下车观察齐军车轮印，又登上车前横木瞭望齐军，说：“可以追击了。”于是追击齐军。'
+      },
+      {
+        id: 'g9v1-cglz-7',
+        original: '既克，公问其故。对曰：“夫战，勇气也。一鼓作气，再而衰，三而竭。彼竭我盈，故克之。夫大国，难测也，惧有伏焉。吾视其辙乱，望其旗靡，故逐之。”',
+        translation: '战胜以后，庄公问取胜的原因。曹刿回答：“作战，靠的是勇气。第一次击鼓能够鼓起士气，第二次击鼓士气减弱，第三次击鼓士气已经穷尽了。敌人士气穷尽而我方士气旺盛，所以战胜了他们。大国难以揣测，担心那里有埋伏。我看到他们的车轮印混乱，望见他们的旗帜倒下了，所以追击他们。”'
+      }
+    ],
+    knowledge: {
+      shengciZhuyin: [
+        { id: 'g9v1-cglz-zy-1', word: '曹刿', pinyin: 'guì' },
+        { id: 'g9v1-cglz-zy-2', word: '又何间焉', pinyin: 'jiàn' },
+        { id: 'g9v1-cglz-zy-3', word: '肉食者鄙', pinyin: 'bǐ' },
+        { id: 'g9v1-cglz-zy-4', word: '小惠未徧', pinyin: 'biàn', note: '同“遍”' },
+        { id: 'g9v1-cglz-zy-5', word: '牺牲玉帛', pinyin: 'bó' },
+        { id: 'g9v1-cglz-zy-6', word: '弗敢加也', pinyin: 'fú' },
+        { id: 'g9v1-cglz-zy-7', word: '小信未孚', pinyin: 'fú' },
+        { id: 'g9v1-cglz-zy-8', word: '下视其辙', pinyin: 'zhé' },
+        { id: 'g9v1-cglz-zy-9', word: '登轼而望', pinyin: 'shì' },
+        { id: 'g9v1-cglz-zy-10', word: '彼竭我盈', pinyin: 'jié' },
+        { id: 'g9v1-cglz-zy-11', word: '望其旗靡', pinyin: 'mǐ' }
+      ],
+      tongjia: [
+        { id: 'g9v1-cglz-tj-1', char: '徧', originalChar: '遍', meaning: '遍及、普遍', sentence: '小惠未徧' }
+      ],
+      gujin: [
+        { id: 'g9v1-cglz-gj-1', word: '狱', ancientMeaning: '诉讼案件', modernMeaning: '监狱', sentence: '小大之狱' },
+        { id: 'g9v1-cglz-gj-2', word: '牺牲', ancientMeaning: '祭祀用的纯色全体牲畜', modernMeaning: '为正义舍弃利益', sentence: '牺牲玉帛' },
+        { id: 'g9v1-cglz-gj-3', word: '可以', ancientMeaning: '可以凭借', modernMeaning: '能够、许可', sentence: '可以一战' },
+        { id: 'g9v1-cglz-gj-4', word: '肉食者', ancientMeaning: '居高位、享厚禄的人', modernMeaning: '吃肉的人', sentence: '肉食者' },
+        { id: 'g9v1-cglz-gj-5', word: '间', ancientMeaning: '参与', modernMeaning: '间隔、中间', sentence: '又何间焉' },
+        { id: 'g9v1-cglz-gj-6', word: '情', ancientMeaning: '诚心、实情', modernMeaning: '感情', sentence: '必以情' }
+      ],
+      yiciDuoyi: [
+        {
+          id: 'g9v1-cglz-yc-1',
+          word: '故',
+          meanings: [
+            { meaning: '原因、缘故', sentence: '公问其故', isCurrentArticle: true },
+            { meaning: '所以、因此', sentence: '故逐之', isCurrentArticle: true }
+          ]
+        },
+        {
+          id: 'g9v1-cglz-yc-2',
+          word: '以',
+          meanings: [
+            { meaning: '凭借', sentence: '何以战', isCurrentArticle: true },
+            { meaning: '把', sentence: '必以分人', isCurrentArticle: true },
+            { meaning: '按照', sentence: '必以情', isCurrentArticle: true }
+          ]
+        },
+        {
+          id: 'g9v1-cglz-yc-3',
+          word: '之',
+          meanings: [
+            { meaning: '助词，的', sentence: '小大之狱', isCurrentArticle: true },
+            { meaning: '音节助词，无实义', sentence: '公将鼓之', isCurrentArticle: true },
+            { meaning: '代词，代这件事', sentence: '肉食者谋之', isCurrentArticle: true }
+          ]
+        }
+      ],
+      cileiHuoyong: [
+        { id: 'g9v1-cglz-cl-1', word: '福', type: '名词作动词', usageMeaning: '赐福、保佑', sentence: '神弗福也' },
+        { id: 'g9v1-cglz-cl-2', word: '鼓', type: '名词作动词', usageMeaning: '击鼓进军', sentence: '公将鼓之' }
+      ],
+      wenyanXuci: [
+        {
+          id: 'g9v1-cglz-xc-1',
+          word: '其',
+          functions: [
+            { role: '代词，他的', meaning: '他的', sentence: '其乡人曰' },
+            { role: '代词，其中的', meaning: '其中的', sentence: '公问其故' }
+          ]
+        },
+        {
+          id: 'g9v1-cglz-xc-2',
+          word: '焉',
+          functions: [
+            { role: '兼词，于此', meaning: '兼词，于此，可译为“呢”', sentence: '又何间焉' }
+          ]
+        },
+        {
+          id: 'g9v1-cglz-xc-3',
+          word: '弗',
+          functions: [
+            { role: '副词，不', meaning: '不', sentence: '弗敢专也' }
+          ]
+        }
+      ],
+      teshuJushi: [
+        { id: 'g9v1-cglz-js-1', type: '判断句', sentence: '夫战，勇气也；忠之属也。', analysis: '判断句' },
+        { id: 'g9v1-cglz-js-2', type: '倒装句', subType: '宾语前置', sentence: '何以战？', analysis: '正常语序为“以何战”' },
+        { id: 'g9v1-cglz-js-3', type: '倒装句', subType: '状语后置', sentence: '战于长勺。', analysis: '状语后置' },
+        { id: 'g9v1-cglz-js-4', type: '省略句', sentence: '必以分人', analysis: '“以”后省略宾语“之”' },
+        { id: 'g9v1-cglz-js-5', type: '省略句', sentence: '再而衰', analysis: '“再”后省略动词“鼓”' }
+      ],
+      gudingJiegou: [
+        { id: 'g9v1-cglz-gd-1', structure: '何以', meaning: '可译为“凭什么”“依靠什么”', sentence: '何以战' }
+      ]
+    }
+  },
+
+  // 5. 《邹忌讽齐王纳谏》——《战国策》
+  {
+    id: 'g9-v1-05',
+    title: '邹忌讽齐王纳谏',
+    author: '刘向辑录（《战国策》）',
+    dynasty: '战国 / 西汉',
+    grade: 'grade9',
+    volume: 'vol1',
+    genre: '讽喻散文',
+    intro: '本文通过记叙邹忌以家庭琐事设喻，委婉劝谏齐威王广开言路、修明政治，以及齐威王纳谏后齐国大治的故事，说明国君必须广泛采纳批评建议、兴利除弊，才可以兴国的道理，同时表现邹忌善于进谏的智慧和齐威王勇于纳谏的开明。',
+    paragraphs: [
+      '邹忌修八尺有余，而形貌昳丽。朝服衣冠，窥镜，谓其妻曰：“我孰与城北徐公美？”其妻曰：“君美甚，徐公何能及君也？”城北徐公，齐国之美丽者也。忌不自信，而复问其妾曰：“吾孰与徐公美？”妾曰：“徐公何能及君也？”旦日，客从外来，与坐谈，问之客曰：“吾与徐公孰美？”客曰：“徐公不若君之美也。”明日，徐公来，孰视之，自以为不如；窥镜而自视，又弗如远甚。暮寝而思之，曰：“吾妻之美我者，私我也；妾之美我者，畏我也；客之美我者，欲有求于我也。”',
+      '于是入朝见威王，曰：“臣诚知不如徐公美。臣之妻私臣，臣之妾畏臣，臣之客欲有求于臣，皆以美于徐公。今齐地方千里，百二十城，宫妇左右莫不私王，朝廷之臣莫不畏王，四境之内莫不有求于王：由此观之，王之蔽甚矣。”',
+      '王曰：“善。”乃下令：“群臣吏民能面刺寡人之过者，受上赏；上书谏寡人者，受中赏；能谤讥于市朝，闻寡人之耳者，受下赏。”令初下，群臣进谏，门庭若市；数月之后，时时而间进；期年之后，虽欲言，无可进者。燕、赵、韩、魏闻之，皆朝于齐。此所谓战胜于朝廷。'
+    ],
+    sentencePairs: [
+      {
+        id: 'g9v1-zjf-1',
+        original: '邹忌修八尺有余，而形貌昳丽。朝服衣冠，窥镜，谓其妻曰：“我孰与城北徐公美？”',
+        translation: '邹忌身高八尺多，容貌光彩美丽。早晨穿戴好衣帽，照着镜子，对他的妻子说：“我与城北徐公相比，哪一个美？”'
+      },
+      {
+        id: 'g9v1-zjf-2',
+        original: '明日，徐公来，孰视之，自以为不如；窥镜而自视，又弗如远甚。',
+        translation: '第二天，徐公来了，邹忌仔细地端详他，自己觉得不如徐公美；照着镜子看看自己，更觉得远远不如。'
+      },
+      {
+        id: 'g9v1-zjf-3',
+        original: '暮寝而思之，曰：“吾妻之美我者，私我也；妾之美我者，畏我也；客之美我者，欲有求于我也。”',
+        translation: '晚上躺在床上思考这件事情，说：“我妻子认为我美，是偏爱我；妾认为我美，是害怕我；客人认为我美，是想有求于我。”'
+      },
+      {
+        id: 'g9v1-zjf-4',
+        original: '由此观之，王之蔽甚矣。',
+        translation: '由此看来，大王您所受的蒙蔽很深啦。'
+      },
+      {
+        id: 'g9v1-zjf-5',
+        original: '令初下，群臣进谏，门庭若市；数月之后，时时而间进；期年之后，虽欲言，无可进者。燕、赵、韩、魏闻之，皆朝于齐。',
+        translation: '命令刚下达，群臣都来进谏，门前、院内像集市一样；几个月以后，还偶尔有人进谏；满一年以后，即使有人想说，也没有什么可进谏的了。燕、赵、韩、魏等国听说了这件事，都到齐国朝见。'
+      }
+    ],
+    knowledge: {
+      shengciZhuyin: [
+        { id: 'g9v1-zjf-zy-1', word: '昳丽', pinyin: 'yì' },
+        { id: 'g9v1-zjf-zy-2', word: '窥镜', pinyin: 'kuī' },
+        { id: 'g9v1-zjf-zy-3', word: '孰视之', pinyin: 'shú' },
+        { id: 'g9v1-zjf-zy-4', word: '期年', pinyin: 'jī' },
+        { id: 'g9v1-zjf-zy-5', word: '间进', pinyin: 'jiàn' },
+        { id: 'g9v1-zjf-zy-6', word: '谤讥', pinyin: 'bàng jī' },
+        { id: 'g9v1-zjf-zy-7', word: '市朝', pinyin: 'cháo' },
+        { id: 'g9v1-zjf-zy-8', word: '朝服衣冠', pinyin: 'zhāo guān' },
+        { id: 'g9v1-zjf-zy-9', word: '弗如远甚', pinyin: 'fú' },
+        { id: 'g9v1-zjf-zy-10', word: '暮寝', pinyin: 'qǐn' }
+      ],
+      tongjia: [
+        { id: 'g9v1-zjf-tj-1', char: '孰', originalChar: '熟', meaning: '仔细', sentence: '孰视之' }
+      ],
+      gujin: [
+        { id: 'g9v1-zjf-gj-1', word: '讽', ancientMeaning: '用委婉的话暗示、劝告', modernMeaning: '讽刺、嘲笑', sentence: '讽齐王纳谏' },
+        { id: 'g9v1-zjf-gj-2', word: '修', ancientMeaning: '长，这里指身高', modernMeaning: '修理', sentence: '邹忌修八尺有余' },
+        { id: 'g9v1-zjf-gj-3', word: '明日', ancientMeaning: '第二天', modernMeaning: '将要到来的下一天', sentence: '明日徐公来' },
+        { id: 'g9v1-zjf-gj-4', word: '私 / 左右', ancientMeaning: '私：偏爱；左右：君主身边的近臣', modernMeaning: '私：自私；左右：方位词', sentence: '宫妇左右莫不私王' },
+        { id: 'g9v1-zjf-gj-5', word: '地方', ancientMeaning: '土地方圆', modernMeaning: '地点、处所', sentence: '今齐地方千里' },
+        { id: 'g9v1-zjf-gj-6', word: '刺', ancientMeaning: '指责', modernMeaning: '用尖的东西进入或穿过', sentence: '能面刺寡人之过者' },
+        { id: 'g9v1-zjf-gj-7', word: '谤讥', ancientMeaning: '公开指责、议论', modernMeaning: '诽谤、讥讽', sentence: '谤讥于市朝' }
+      ],
+      yiciDuoyi: [
+        {
+          id: 'g9v1-zjf-yc-1',
+          word: '之',
+          meanings: [
+            { meaning: '助词，取消句子独立性', sentence: '徐公不若君之美也', isCurrentArticle: true },
+            { meaning: '代词，指这种情况', sentence: '由此观之', isCurrentArticle: true },
+            { meaning: '助词，的', sentence: '闻寡人之耳者', isCurrentArticle: true },
+            { meaning: '代词，指齐国政治清明的情况', sentence: '燕、赵、韩、魏闻之', isCurrentArticle: true }
+          ]
+        },
+        {
+          id: 'g9v1-zjf-yc-2',
+          word: '于',
+          meanings: [
+            { meaning: '比', sentence: '皆以美于徐公', isCurrentArticle: true },
+            { meaning: '向', sentence: '欲有求于我也', isCurrentArticle: true },
+            { meaning: '在', sentence: '能谤讥于市朝', isCurrentArticle: true },
+            { meaning: '到', sentence: '皆朝于齐', isCurrentArticle: true }
+          ]
+        },
+        {
+          id: 'g9v1-zjf-yc-3',
+          word: '朝',
+          meanings: [
+            { meaning: 'zhāo，早晨', sentence: '朝服衣冠', isCurrentArticle: true },
+            { meaning: 'cháo，朝廷', sentence: '于是入朝见威王', isCurrentArticle: true },
+            { meaning: 'cháo，朝见', sentence: '皆朝于齐', isCurrentArticle: true }
+          ]
+        }
+      ],
+      cileiHuoyong: [
+        { id: 'g9v1-zjf-cl-1', word: '服', type: '名词作动词', usageMeaning: '穿戴', sentence: '朝服衣冠' },
+        { id: 'g9v1-zjf-cl-2', word: '美', type: '形容词的意动用法', usageMeaning: '认为……美', sentence: '吾妻之美我者' },
+        { id: 'g9v1-zjf-cl-3', word: '面', type: '名词作状语', usageMeaning: '当面', sentence: '能面刺寡人之过者' },
+        { id: 'g9v1-zjf-cl-4', word: '闻', type: '动词的使动用法', usageMeaning: '使……听到', sentence: '闻寡人之耳者' },
+        { id: 'g9v1-zjf-cl-5', word: '私', type: '形容词作动词', usageMeaning: '偏爱', sentence: '臣之妻私臣' },
+        { id: 'g9v1-zjf-cl-6', word: '暮', type: '名词作状语', usageMeaning: '在晚上', sentence: '暮寝而思之' }
+      ],
+      wenyanXuci: [
+        {
+          id: 'g9v1-zjf-xc-1',
+          word: '而',
+          functions: [
+            { role: '连词，表并列', meaning: '表并列', sentence: '而形貌昳丽' },
+            { role: '连词，表承接/修饰', meaning: '表承接/修饰', sentence: '暮寝而思之' },
+            { role: '连词，表修饰', meaning: '表修饰', sentence: '时时而间进' }
+          ]
+        },
+        {
+          id: 'g9v1-zjf-xc-2',
+          word: '莫',
+          functions: [
+            { role: '无定代词，没有谁', meaning: '没有谁', sentence: '宫妇左右莫不私王' }
+          ]
+        }
+      ],
+      teshuJushi: [
+        { id: 'g9v1-zjf-js-1', type: '判断句', sentence: '城北徐公，齐国之美丽者也；此所谓战胜于朝廷。', analysis: '判断句' },
+        { id: 'g9v1-zjf-js-2', type: '倒装句', subType: '宾语前置', sentence: '忌不自信', analysis: '正常语序为“忌不信自”' },
+        { id: 'g9v1-zjf-js-3', type: '倒装句', subType: '状语后置', sentence: '此所谓战胜于朝廷；能谤讥于市朝。', analysis: '状语后置' },
+        { id: 'g9v1-zjf-js-4', type: '省略句', sentence: '（邹忌）朝服衣冠；（邹忌）窥镜。', analysis: '省略主语“邹忌”' }
+      ],
+      gudingJiegou: [
+        { id: 'g9v1-zjf-gd-1', structure: '孰与', meaning: '表比较，可译为“与……相比，谁更……”', sentence: '我孰与城北徐公美？' }
+      ]
+    }
+  },
+
+  // 6. 《陈涉世家》——司马迁
+  {
+    id: 'g9-v1-06',
+    title: '陈涉世家',
+    author: '司马迁',
+    dynasty: '西汉',
+    grade: 'grade9',
+    volume: 'vol1',
+    genre: '历史纪传',
+    intro: '本文记叙陈胜、吴广发动大泽乡起义的全过程，揭示起义的根本原因是“天下苦秦久矣”，直接原因是“失期，法皆斩”，表现陈胜少时胸怀大志、不甘平庸的抱负，以及起义军“王侯将相宁有种乎”的反抗精神，展现我国历史上第一次大规模农民起义的壮阔图景。',
+    paragraphs: [
+      '陈胜者，阳城人也，字涉。吴广者，阳夏人也，字叔。陈涉少时，尝与人佣耕，辍耕之垄上，怅恨久之，曰：“苟富贵，无相忘。”佣者笑而应曰：“若为佣耕，何富贵也？”陈涉太息曰：“嗟乎！燕雀安知鸿鹄之志哉！”',
+      '二世元年七月，发闾左適戍渔阳九百人，屯大泽乡。陈胜、吴广皆次当行，为屯长。会天大雨，道不通，度已失期。失期，法皆斩。陈胜、吴广乃谋曰：“今亡亦死，举大计亦死；等死，死国可乎？”陈胜曰：“天下苦秦久矣。吾闻二世少子也，不当立，当立者乃公子扶苏。扶苏以数谏故，上使外将兵。今或闻无罪，二世杀之。百姓多闻其贤，未知其死也。项燕为楚将，数有功，爱士卒，楚人怜之，或以为死，或以为亡。今诚以吾众诈自称公子扶苏、项燕，为天下唱，宜多应者。”吴广以为然。乃行卜。卜者知其指意，曰：“足下事皆成，有功。然足下卜之鬼乎？”陈胜、吴广喜，念鬼，曰：“此教我先威众耳。”乃丹书帛曰“大楚兴，陈胜王”，置人所罾鱼腹中。卒买鱼烹食，得鱼腹中书，固以怪之矣。又间令吴广之次所旁丛祠中，夜篝火，狐鸣呼曰：“大楚兴，陈胜王。”卒皆夜惊恐。旦日，卒中往往语，皆指目陈胜。',
+      '吴广素爱人，士卒多为用者。将尉醉，广故数言欲亡，忿恚尉，令辱之，以激怒其众。尉果笞广。尉剑挺，广起，夺而杀尉。陈胜佐之，并杀两尉。召令徒属曰：“公等遇雨，皆已失期，失期当斩。藉第令毋斩，而戍死者固十六七。且壮士不死即已，死即举大名耳，王侯将相宁有种乎！”徒属皆曰：“敬受命。”乃诈称公子扶苏、项燕，从民欲也。袒右，称大楚。为坛而盟，祭以尉首。陈胜自立为将军，吴广为都尉。攻大泽乡，收而攻蕲。蕲下，乃令符离人葛婴将兵徇蕲以东，攻铚、酂、苦、柘、谯皆下之。行收兵。比至陈，车六七百乘，骑千余，卒数万人。'
+    ],
+    sentencePairs: [
+      {
+        id: 'g9v1-cssj-1',
+        original: '陈胜者，阳城人也，字涉。吴广者，阳夏人也，字叔。',
+        translation: '陈胜是阳城人，字涉。吴广是阳夏人，字叔。'
+      },
+      {
+        id: 'g9v1-cssj-2',
+        original: '陈涉少时，尝与人佣耕，辍耕之垄上，怅恨久之，曰：“苟富贵，无相忘。”',
+        translation: '陈涉年轻时曾受雇给人耕地，停止耕作走到田埂上，惆怅叹息了很久，说：“如果有谁富贵了，不要互相忘记。”'
+      },
+      {
+        id: 'g9v1-cssj-3',
+        original: '陈涉太息曰：“嗟乎！燕雀安知鸿鹄之志哉！”',
+        translation: '陈涉长叹说：“唉！燕雀怎么能知道鸿鹄的远大志向呢！”'
+      },
+      {
+        id: 'g9v1-cssj-4',
+        original: '会天大雨，道不通，度已失期。失期，法皆斩。',
+        translation: '恰逢天下大雨，道路不通，估计已经误了期限。误了期限，按照法律都要斩首。'
+      },
+      {
+        id: 'g9v1-cssj-5',
+        original: '陈胜曰：“天下苦秦久矣。”',
+        translation: '陈胜说：“天下百姓苦于秦朝的统治已经很久了。”'
+      },
+      {
+        id: 'g9v1-cssj-6',
+        original: '且壮士不死即已，死即举大名耳，王侯将相宁有种乎！',
+        translation: '况且壮士不死便罢，要死就干出一番大事业，王侯将相难道是天生的贵种吗！'
+      }
+    ],
+    knowledge: {
+      shengciZhuyin: [
+        { id: 'g9v1-cssj-zy-1', word: '阳夏', pinyin: 'jiǎ' },
+        { id: 'g9v1-cssj-zy-2', word: '辍耕', pinyin: 'chuò' },
+        { id: 'g9v1-cssj-zy-3', word: '鸿鹄', pinyin: 'hú' },
+        { id: 'g9v1-cssj-zy-4', word: '闾左', pinyin: 'lǘ' },
+        { id: 'g9v1-cssj-zy-5', word: '適戍', pinyin: 'zhé shù' },
+        { id: 'g9v1-cssj-zy-6', word: '当行', pinyin: 'háng' },
+        { id: 'g9v1-cssj-zy-7', word: '度已失期', pinyin: 'duó' },
+        { id: 'g9v1-cssj-zy-8', word: '数谏', pinyin: 'shuò' },
+        { id: 'g9v1-cssj-zy-9', word: '罾', pinyin: 'zēng' },
+        { id: 'g9v1-cssj-zy-10', word: '间令', pinyin: 'jiàn' },
+        { id: 'g9v1-cssj-zy-11', word: '篝火', pinyin: 'gōu' },
+        { id: 'g9v1-cssj-zy-12', word: '忿恚', pinyin: 'fèn huì' },
+        { id: 'g9v1-cssj-zy-13', word: '社稷', pinyin: 'jì' },
+        { id: 'g9v1-cssj-zy-14', word: '被坚执锐', pinyin: 'pī' },
+        { id: 'g9v1-cssj-zy-15', word: '骑千余', pinyin: 'jì' },
+        { id: 'g9v1-cssj-zy-16', word: '车六七百乘', pinyin: 'shèng' },
+        { id: 'g9v1-cssj-zy-17', word: '谯', pinyin: 'qiáo' }
+      ],
+      tongjia: [
+        { id: 'g9v1-cssj-tj-1', char: '適', originalChar: '谪', meaning: '发配、流放', sentence: '適戍渔阳' },
+        { id: 'g9v1-cssj-tj-2', char: '唱', originalChar: '倡', meaning: '倡导、发起', sentence: '为天下唱' },
+        { id: 'g9v1-cssj-tj-3', char: '以', originalChar: '已', meaning: '已经', sentence: '固以怪之矣' },
+        { id: 'g9v1-cssj-tj-4', char: '被', originalChar: '披', meaning: '穿着', sentence: '身被坚执锐' }
+      ],
+      gujin: [
+        { id: 'g9v1-cssj-gj-1', word: '会', ancientMeaning: '适逢、恰巧遇到', modernMeaning: '会议、集会', sentence: '会天大雨' },
+        { id: 'g9v1-cssj-gj-2', word: '亡', ancientMeaning: '逃跑', modernMeaning: '死亡', sentence: '今亡亦死' },
+        { id: 'g9v1-cssj-gj-3', word: '等', ancientMeaning: '同样', modernMeaning: '等待', sentence: '等死' },
+        { id: 'g9v1-cssj-gj-4', word: '怜', ancientMeaning: '爱戴', modernMeaning: '怜悯', sentence: '楚人怜之' },
+        { id: 'g9v1-cssj-gj-5', word: '往往', ancientMeaning: '到处', modernMeaning: '常常', sentence: '卒中往往语' },
+        { id: 'g9v1-cssj-gj-6', word: '间', ancientMeaning: '暗中', modernMeaning: '间隔', sentence: '又间令吴广' },
+        { id: 'g9v1-cssj-gj-7', word: '比', ancientMeaning: '等到', modernMeaning: '比较', sentence: '比至陈' },
+        { id: 'g9v1-cssj-gj-8', word: '身', ancientMeaning: '亲自', modernMeaning: '身体', sentence: '将军身被坚执锐' },
+        { id: 'g9v1-cssj-gj-9', word: '度', ancientMeaning: '估计', modernMeaning: '度过、程度', sentence: '度已失期' }
+      ],
+      yiciDuoyi: [
+        {
+          id: 'g9v1-cssj-yc-1',
+          word: '之',
+          meanings: [
+            { meaning: '动词，去、往', sentence: '辍耕之垄上', isCurrentArticle: true },
+            { meaning: '音节助词，无实义', sentence: '怅恨久之', isCurrentArticle: true },
+            { meaning: '助词，的', sentence: '鸿鹄之志', isCurrentArticle: true },
+            { meaning: '代词，代扶苏', sentence: '二世杀之', isCurrentArticle: true }
+          ]
+        },
+        {
+          id: 'g9v1-cssj-yc-2',
+          word: '以',
+          meanings: [
+            { meaning: '因为', sentence: '扶苏以数谏故', isCurrentArticle: true },
+            { meaning: '把', sentence: '今诚以吾众诈自称', isCurrentArticle: true },
+            { meaning: '同“已”', sentence: '固以怪之矣', isCurrentArticle: true },
+            { meaning: '用', sentence: '祭以尉首', isCurrentArticle: true }
+          ]
+        },
+        {
+          id: 'g9v1-cssj-yc-3',
+          word: '为',
+          meanings: [
+            { meaning: '向、替', sentence: '为天下唱', isCurrentArticle: true },
+            { meaning: '被', sentence: '士卒多为用者', isCurrentArticle: true },
+            { meaning: '做、当', sentence: '乃立为王', isCurrentArticle: true }
+          ]
+        },
+        {
+          id: 'g9v1-cssj-yc-4',
+          word: '故',
+          meanings: [
+            { meaning: '故意', sentence: '广故数言欲亡', isCurrentArticle: true },
+            { meaning: '缘故', sentence: '扶苏以数谏故', isCurrentArticle: true }
+          ]
+        },
+        {
+          id: 'g9v1-cssj-yc-5',
+          word: '数',
+          meanings: [
+            { meaning: 'shuò，屡次', sentence: '广故数言欲亡', isCurrentArticle: true },
+            { meaning: 'shù，几', sentence: '卒数万人', isCurrentArticle: true }
+          ]
+        }
+      ],
+      cileiHuoyong: [
+        { id: 'g9v1-cssj-cl-1', word: '法', type: '名词作状语', usageMeaning: '按照法律', sentence: '失期，法皆斩' },
+        { id: 'g9v1-cssj-cl-2', word: '丹 / 王', type: '名词作状语 / 名词作动词', usageMeaning: '“丹”用朱砂；“王”称王', sentence: '乃丹书帛曰“陈胜王”' },
+        { id: 'g9v1-cssj-cl-3', word: '罾', type: '名词作动词', usageMeaning: '用网捕', sentence: '置人所罾鱼腹中' },
+        { id: 'g9v1-cssj-cl-4', word: '怪', type: '形容词的意动用法', usageMeaning: '以……为怪', sentence: '固以怪之矣' },
+        { id: 'g9v1-cssj-cl-5', word: '夜 / 篝', type: '名词作状语 / 名词作动词', usageMeaning: '“夜”在夜里；“篝”用笼子罩', sentence: '夜篝火' },
+        { id: 'g9v1-cssj-cl-6', word: '狐', type: '名词作状语', usageMeaning: '像狐狸一样', sentence: '狐鸣呼曰' },
+        { id: 'g9v1-cssj-cl-7', word: '忿恚', type: '动词的使动用法', usageMeaning: '使……恼怒', sentence: '忿恚尉' },
+        { id: 'g9v1-cssj-cl-8', word: '坚 / 锐', type: '形容词作名词', usageMeaning: '铁甲、武器', sentence: '身被坚执锐' },
+        { id: 'g9v1-cssj-cl-9', word: '指 / 目', type: '名词作动词', usageMeaning: '指指点点、以目示意', sentence: '皆指目陈胜' },
+        { id: 'g9v1-cssj-cl-10', word: '苦', type: '形容词的意动用法', usageMeaning: '以……为苦', sentence: '天下苦秦久矣' },
+        { id: 'g9v1-cssj-cl-11', word: '笞', type: '名词作动词', usageMeaning: '用鞭、杖或竹板打', sentence: '尉果笞广' }
+      ],
+      wenyanXuci: [
+        {
+          id: 'g9v1-cssj-xc-1',
+          word: '而',
+          functions: [
+            { role: '连词，表修饰', meaning: '表修饰', sentence: '佣者笑而应曰' },
+            { role: '连词，表转折', meaning: '表转折', sentence: '而戍死者固十六七' }
+          ]
+        },
+        {
+          id: 'g9v1-cssj-xc-2',
+          word: '乃',
+          functions: [
+            { role: '副词，于是、就', meaning: '于是、就', sentence: '陈胜、吴广乃谋曰' },
+            { role: '副词，是', meaning: '是', sentence: '当立者乃公子扶苏' }
+          ]
+        },
+        {
+          id: 'g9v1-cssj-xc-3',
+          word: '其',
+          functions: [
+            { role: '代词，他的', meaning: '代词，他的', sentence: '百姓多闻其贤' },
+            { role: '代词，他的', meaning: '代词，他的', sentence: '卜者知其指意' }
+          ]
+        }
+      ],
+      teshuJushi: [
+        { id: 'g9v1-cssj-js-1', type: '判断句', sentence: '①陈胜者，阳城人也；②当立者乃公子扶苏；③此教我先威众耳。', analysis: '判断句' },
+        { id: 'g9v1-cssj-js-2', type: '被动句', sentence: '士卒多为用者。', analysis: '被动句' },
+        { id: 'g9v1-cssj-js-3', type: '倒装句', subType: '状语后置', sentence: '祭以尉首。', analysis: '状语后置' },
+        { id: 'g9v1-cssj-js-4', type: '省略句', sentence: '（陈胜）尝与人佣耕；（陈胜）辍耕之垄上。', analysis: '省略主语“陈胜”' }
+      ],
+      gudingJiegou: []
+    }
+  },
+
+  // 7. 《出师表》——诸葛亮
+  {
+    id: 'g9-v1-07',
+    title: '出师表',
+    author: '诸葛亮',
+    dynasty: '三国·蜀汉',
+    grade: 'grade9',
+    volume: 'vol1',
+    genre: '奏议散文',
+    intro: '本文是诸葛亮出师北伐前给后主刘禅上的表文，劝勉刘禅广开言路、严明赏罚、亲贤远佞，以修明政治、兴复汉室；同时回顾自身经历，表达报答先帝知遇之恩的真挚感情和“北定中原”、忠贞不二的决心。',
+    paragraphs: [
+      '先帝创业未半而中道崩殂，今天下三分，益州疲弊，此诚危急存亡之秋也。然侍卫之臣不懈于内，忠志之士忘身于外者，盖追先帝之殊遇，欲报之于陛下也。诚宜开张圣听，以光先帝遗德，恢弘志士之气，不宜妄自菲薄，引喻失义，以塞忠谏之路也。',
+      '宫中府中，俱为一体，陟罚臧否，不宜异同。若有作奸犯科及为忠善者，宜付有司论其刑赏，以昭陛下平明之理，不宜偏私，使内外异法也。',
+      '侍中、侍郎郭攸之、费祎、董允等，此皆良实，志虑忠纯，是以先帝简拔以遗陛下。愚以为宫中之事，事无大小，悉以咨之，然后施行，必能裨补阙漏，有所广益。将军向宠，性行淑均，晓畅军事，试用于昔日，先帝称之曰能，是以众议举宠为督。愚以为营中之事，悉以咨之，必能使行阵和睦，优劣得所。',
+      '亲贤臣，远小人，此先汉所以兴隆也；亲小人，远贤臣，此后汉所以倾颓也。先帝在时，每与臣论此事，未尝不叹息痛恨于桓、灵也。侍中、尚书、长史、参军，此悉贞良死节之臣，愿陛下亲之信之，则汉室之隆，可计日而待也。',
+      '臣本布衣，躬耕于南阳，苟全性命于乱世，不求闻达于诸侯。先帝不以臣卑鄙，猥自枉屈，三顾臣于草庐之中，咨臣以当世之事，由是感激，遂许先帝以驱驰。后值倾覆，受任于败军之际，奉命于危难之间，尔来二十有一年矣。',
+      '先帝知臣谨慎，故临崩寄臣以大事也。受命以来，夙夜忧叹，恐托付不效，以伤先帝之明，故五月渡泸，深入不毛。今南方已定，兵甲已足，当奖率三军，北定中原，庶竭驽钝，攘除奸凶，兴复汉室，还于旧都。此臣所以报先帝而忠陛下之职分也。至于斟酌损益，进尽忠言，则攸之、祎、允之任也。',
+      '愿陛下托臣以讨贼兴复之效，不效，则治臣之罪，以告先帝之灵。若无兴德之言，则责攸之、祎、允等之慢，以彰其咎；陛下亦宜自谋，以咨诹善道，察纳雅言，深追先帝遗诏。臣不胜受恩感激。今当远离，临表涕零，不知所言。'
+    ],
+    sentencePairs: [
+      {
+        id: 'g9v1-csb-1',
+        original: '先帝创业未半而中道崩殂，今天下三分，益州疲弊，此诚危急存亡之秋也。',
+        translation: '先帝开创帝业还未完成一半，就在半途逝世了。现在天下分裂为三国，蜀汉民力疲惫财力困窘，这确实是危急存亡的关键时刻啊。'
+      },
+      {
+        id: 'g9v1-csb-2',
+        original: '诚宜开张圣听，以光先帝遗德，恢弘志士之气。',
+        translation: '陛下确实应该广泛听取意见，发扬光大先帝遗留下来的美德，发扬志士们的勇气。'
+      },
+      {
+        id: 'g9v1-csb-3',
+        original: '侍中、侍郎郭攸之、费祎、董允等，此皆良实，志虑忠纯，是以先帝简拔以遗陛下。',
+        translation: '侍中郭攸之、费祎，侍郎董允等人，这都是忠良诚实的人，志向心思忠诚纯正，因此先帝选拔出来留给陛下。'
+      },
+      {
+        id: 'g9v1-csb-4',
+        original: '亲贤臣，远小人，此先汉所以兴隆也；亲小人，远贤臣，此后汉所以倾颓也。',
+        translation: '亲近贤臣，远避小人，这是西汉之所以能够兴盛的原因；亲近小人，疏远贤臣，这是后汉之所以衰败的原因。'
+      },
+      {
+        id: 'g9v1-csb-5',
+        original: '臣本布衣，躬耕于南阳，苟全性命于乱世，不求闻达于诸侯。',
+        translation: '我本来是平民，在南阳亲自耕种，在乱世间只求保全性命，不希求诸侯知道我而获得显贵。'
+      },
+      {
+        id: 'g9v1-csb-6',
+        original: '先帝知臣谨慎，故临崩寄臣以大事也。',
+        translation: '先帝深知我做事谨慎，所以在临终前把国家大事托付给我了。'
+      },
+      {
+        id: 'g9v1-csb-7',
+        original: '受任于败军之际，奉命于危难之间，尔来二十有一年矣。',
+        translation: '在兵败溃退的时候接受重任，在危急患难的关头奉命出使，从那时到现在已经有二十一年了。'
+      },
+      {
+        id: 'g9v1-csb-8',
+        original: '当奖率三军，北定中原，庶竭驽钝，攘除奸凶，兴复汉室，还于旧都。此臣所以报先帝而忠陛下之职分也。',
+        translation: '应当激励率领全军将士，向北平定中原，希望竭尽我平庸的才能，铲除奸邪凶恶的敌人，复兴汉室，迁回旧都洛阳。这就是我用来报答先帝并效忠陛下的职责本分啊。'
+      }
+    ],
+    knowledge: {
+      shengciZhuyin: [
+        { id: 'g9v1-csb-zy-1', word: '崩殂', pinyin: 'cú' },
+        { id: 'g9v1-csb-zy-2', word: '疲弊', pinyin: 'bì' },
+        { id: 'g9v1-csb-zy-3', word: '恢弘', pinyin: 'hóng' },
+        { id: 'g9v1-csb-zy-4', word: '妄自菲薄', pinyin: 'fěi bó' },
+        { id: 'g9v1-csb-zy-5', word: '陟罚臧否', pinyin: 'zhì pǐ' },
+        { id: 'g9v1-csb-zy-6', word: '费祎', pinyin: 'yī' },
+        { id: 'g9v1-csb-zy-7', word: '以遗陛下', pinyin: 'wèi' },
+        { id: 'g9v1-csb-zy-8', word: '裨补阙漏', pinyin: 'bì quē' },
+        { id: 'g9v1-csb-zy-9', word: '性行淑均', pinyin: 'xíng' },
+        { id: 'g9v1-csb-zy-10', word: '行阵', pinyin: 'háng' },
+        { id: 'g9v1-csb-zy-11', word: '桓灵', pinyin: 'huán' },
+        { id: 'g9v1-csb-zy-12', word: '猥自枉屈', pinyin: 'wěi' },
+        { id: 'g9v1-csb-zy-13', word: '夙夜', pinyin: 'sù' },
+        { id: 'g9v1-csb-zy-14', word: '渡泸', pinyin: 'lú' },
+        { id: 'g9v1-csb-zy-15', word: '驽钝', pinyin: 'nú' },
+        { id: 'g9v1-csb-zy-16', word: '攘除', pinyin: 'rǎng' },
+        { id: 'g9v1-csb-zy-17', word: '斟酌', pinyin: 'zhēn' },
+        { id: 'g9v1-csb-zy-18', word: '以彰其咎', pinyin: 'jiù' },
+        { id: 'g9v1-csb-zy-19', word: '咨诹', pinyin: 'zōu' }
+      ],
+      tongjia: [
+        { id: 'g9v1-csb-tj-1', char: '阙', originalChar: '缺', meaning: '缺失、疏漏', sentence: '裨补阙漏' },
+        { id: 'g9v1-csb-tj-2', char: '有', originalChar: '又', meaning: '用于整数与零数之间', sentence: '尔来二十有一年矣' }
+      ],
+      gujin: [
+        { id: 'g9v1-csb-gj-1', word: '卑鄙', ancientMeaning: '身份低微、见识短浅', modernMeaning: '品行恶劣', sentence: '先帝不以臣卑鄙' },
+        { id: 'g9v1-csb-gj-2', word: '开张', ancientMeaning: '扩大', modernMeaning: '店铺开业', sentence: '诚宜开张圣听' },
+        { id: 'g9v1-csb-gj-3', word: '义', ancientMeaning: '适宜、恰当', modernMeaning: '正义、意义', sentence: '引喻失义' },
+        { id: 'g9v1-csb-gj-4', word: '秋', ancientMeaning: '时候', modernMeaning: '秋季', sentence: '此诚危急存亡之秋也' },
+        { id: 'g9v1-csb-gj-5', word: '痛恨', ancientMeaning: '痛心遗憾', modernMeaning: '深切憎恨', sentence: '未尝不叹息痛恨于桓、灵也' },
+        { id: 'g9v1-csb-gj-6', word: '布衣', ancientMeaning: '平民', modernMeaning: '粗布衣服', sentence: '臣本布衣' },
+        { id: 'g9v1-csb-gj-7', word: '感激', ancientMeaning: '感奋激发', modernMeaning: '因对方好意而感谢', sentence: '由是感激' }
+      ],
+      yiciDuoyi: [
+        {
+          id: 'g9v1-csb-yc-1',
+          word: '遗',
+          meanings: [
+            { meaning: '遗留', sentence: '以光先帝遗德', isCurrentArticle: true },
+            { meaning: '给予', sentence: '以遗陛下', isCurrentArticle: true }
+          ]
+        },
+        {
+          id: 'g9v1-csb-yc-2',
+          word: '效',
+          meanings: [
+            { meaning: '成效', sentence: '恐托付不效', isCurrentArticle: true },
+            { meaning: '任务', sentence: '讨贼兴复之效', isCurrentArticle: true }
+          ]
+        },
+        {
+          id: 'g9v1-csb-yc-3',
+          word: '所以',
+          meanings: [
+            { meaning: '……的原因', sentence: '此先汉所以兴隆也', isCurrentArticle: true },
+            { meaning: '用来……的', sentence: '此臣所以报先帝而忠陛下之职分也', isCurrentArticle: true }
+          ]
+        },
+        {
+          id: 'g9v1-csb-yc-4',
+          word: '于',
+          meanings: [
+            { meaning: '在', sentence: '躬耕于南阳', isCurrentArticle: true },
+            { meaning: '在', sentence: '不求闻达于诸侯', isCurrentArticle: true },
+            { meaning: '到', sentence: '还于旧都', isCurrentArticle: true }
+          ]
+        },
+        {
+          id: 'g9v1-csb-yc-5',
+          word: '以',
+          meanings: [
+            { meaning: '来', sentence: '以光先帝遗德', isCurrentArticle: true },
+            { meaning: '以致', sentence: '以塞忠谏之路也', isCurrentArticle: true },
+            { meaning: '因为', sentence: '先帝不以臣卑鄙', isCurrentArticle: true }
+          ]
+        }
+      ],
+      cileiHuoyong: [
+        { id: 'g9v1-csb-cl-1', word: '光', type: '名词作动词', usageMeaning: '发扬光大', sentence: '以光先帝遗德' },
+        { id: 'g9v1-csb-cl-2', word: '恢弘', type: '形容词作动词', usageMeaning: '发扬扩大', sentence: '恢弘志士之气' },
+        { id: 'g9v1-csb-cl-3', word: '亲 / 远', type: '形容词作动词', usageMeaning: '亲近、疏远', sentence: '亲贤臣，远小人' },
+        { id: 'g9v1-csb-cl-4', word: '良实', type: '形容词作名词', usageMeaning: '忠良诚实的人', sentence: '此皆良实' },
+        { id: 'g9v1-csb-cl-5', word: '奸凶', type: '形容词作名词', usageMeaning: '奸邪凶恶的人', sentence: '攘除奸凶' },
+        { id: 'g9v1-csb-cl-6', word: '北', type: '名词作状语', usageMeaning: '向北', sentence: '北定中原' }
+      ],
+      wenyanXuci: [
+        {
+          id: 'g9v1-csb-xc-1',
+          word: '之',
+          functions: [
+            { role: '助词，的', meaning: '助词，的', sentence: '危急存亡之秋' },
+            { role: '代词，代贤臣', meaning: '代词，代贤臣', sentence: '愿陛下亲之信之' }
+          ]
+        },
+        {
+          id: 'g9v1-csb-xc-2',
+          word: '而',
+          functions: [
+            { role: '连词，表并列', meaning: '表并列', sentence: '报先帝而忠陛下' },
+            { role: '连词，表修饰', meaning: '表修饰', sentence: '可计日而待也' }
+          ]
+        },
+        {
+          id: 'g9v1-csb-xc-3',
+          word: '则',
+          functions: [
+            { role: '连词，那么', meaning: '那么', sentence: '则汉室之隆' },
+            { role: '连词，就', meaning: '就', sentence: '则责攸之、祎、允等之慢' }
+          ]
+        },
+        {
+          id: 'g9v1-csb-xc-4',
+          word: '以',
+          functions: [
+            { role: '见一词多义', meaning: '“以”字用法见一词多义', sentence: '以光先帝遗德 / 以塞忠谏之路也 / 先帝不以臣卑鄙' }
+          ]
+        }
+      ],
+      teshuJushi: [
+        { id: 'g9v1-csb-js-1', type: '判断句', sentence: '①此诚危急存亡之秋也；②此悉贞良死节之臣。', analysis: '判断句' },
+        { id: 'g9v1-csb-js-2', type: '倒装句', subType: '状语后置', sentence: '①苟全性命于乱世；②故临崩寄臣以大事也；③受任于败军之际，奉命于危难之间。', analysis: '状语后置' },
+        { id: 'g9v1-csb-js-3', type: '倒装句', subType: '宾语前置', sentence: '是以先帝简拔以遗陛下', analysis: '“是以”即“以是”' },
+        { id: 'g9v1-csb-js-4', type: '省略句', sentence: '（陛下）诚宜开张圣听；（臣）躬耕于南阳。', analysis: '分别省略主语“陛下”“臣”' }
+      ],
+      gudingJiegou: [
+        { id: 'g9v1-csb-gd-1', structure: '是以', meaning: '可译为“因此”', sentence: '是以先帝简拔以遗陛下' },
+        { id: 'g9v1-csb-gd-2', structure: '所以', meaning: '……的原因', sentence: '此先汉所以兴隆也' },
+        { id: 'g9v1-csb-gd-3', structure: '所以', meaning: '用来……的', sentence: '此臣所以报先帝而忠陛下之职分也' }
+      ]
+    }
   }
 ];

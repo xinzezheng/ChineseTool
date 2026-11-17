@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, Suspense, lazy } from 'react';
 import { DEFAULT_ARTICLES } from './data/defaultArticles';
 import { Article } from './types';
 import { Header } from './components/Header';
@@ -6,29 +6,41 @@ import { GradeVolumeSelector } from './components/GradeVolumeSelector';
 import { ArticleCardList } from './components/ArticleCardList';
 import { ArticleReader } from './components/ArticleReader';
 import { KnowledgeMatrixModal } from './components/KnowledgeMatrixModal';
-import { ToolboxHome } from './components/ToolboxHome';
-import { HistoryTimeline } from './components/HistoryTimeline';
-import { HistoricalTerritoryTool } from './components/HistoricalTerritoryTool';
-import { HistoricalSystemTool } from './components/HistoricalSystemTool';
-import { HistoryContextTimeline } from './components/HistoryContextTimeline';
-import { HistoryKnowledgeSummary } from './components/HistoryKnowledgeSummary';
-import { HistoryTemplateTool } from './components/HistoryTemplateTool';
-import { DaofaKnowledgeCategoryTool } from './components/DaofaKnowledgeCategoryTool';
-import { InstantTranslator } from './components/InstantTranslator';
-import { DictationCenter } from './components/DictationCenter';
-import { AncientPoetryTool } from './components/AncientPoetryTool';
-import { ClassicLiteratureTool } from './components/ClassicLiteratureTool';
-import { ChemicalMassCalculator } from './components/ChemicalMassCalculator';
-import { PeriodicTableTool } from './components/PeriodicTableTool';
-import { ChemicalFormulaTool } from './components/ChemicalFormulaTool';
-import { PomodoroTimer } from './components/PomodoroTimer';
-import { ToolType, SubjectCategory } from './components/ToolboxHome';
-import { Smartphone, Monitor, CheckCircle2, RotateCcw, ArrowLeft, Check } from 'lucide-react';
+import { ToolboxHome, ToolType, SubjectCategory } from './components/ToolboxHome';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { safeStorage } from './utils/safeStorage';
+import { Smartphone, Monitor, CheckCircle2, RotateCcw, ArrowLeft, Check, Loader2 } from 'lucide-react';
+
+// 动态懒加载大型独立工具模块，极大幅度减小首屏尺寸并杜绝大包阻塞与白屏
+const HistoryTimeline = lazy(() => import('./components/HistoryTimeline').then(m => ({ default: m.HistoryTimeline })));
+const HistoricalTerritoryTool = lazy(() => import('./components/HistoricalTerritoryTool').then(m => ({ default: m.HistoricalTerritoryTool })));
+const HistoricalSystemTool = lazy(() => import('./components/HistoricalSystemTool').then(m => ({ default: m.HistoricalSystemTool })));
+const HistoryContextTimeline = lazy(() => import('./components/HistoryContextTimeline').then(m => ({ default: m.HistoryContextTimeline })));
+const HistoryKnowledgeSummary = lazy(() => import('./components/HistoryKnowledgeSummary').then(m => ({ default: m.HistoryKnowledgeSummary })));
+const HistoryTemplateTool = lazy(() => import('./components/HistoryTemplateTool').then(m => ({ default: m.HistoryTemplateTool })));
+const DaofaKnowledgeCategoryTool = lazy(() => import('./components/DaofaKnowledgeCategoryTool').then(m => ({ default: m.DaofaKnowledgeCategoryTool })));
+const InstantTranslator = lazy(() => import('./components/InstantTranslator').then(m => ({ default: m.InstantTranslator })));
+const DictationCenter = lazy(() => import('./components/DictationCenter').then(m => ({ default: m.DictationCenter })));
+const AncientPoetryTool = lazy(() => import('./components/AncientPoetryTool').then(m => ({ default: m.AncientPoetryTool })));
+const ClassicLiteratureTool = lazy(() => import('./components/ClassicLiteratureTool').then(m => ({ default: m.ClassicLiteratureTool })));
+const GeometrySketchpadTool = lazy(() => import('./components/GeometrySketchpadTool').then(m => ({ default: m.GeometrySketchpadTool })));
+const ChemicalMassCalculator = lazy(() => import('./components/ChemicalMassCalculator').then(m => ({ default: m.ChemicalMassCalculator })));
+const PeriodicTableTool = lazy(() => import('./components/PeriodicTableTool').then(m => ({ default: m.PeriodicTableTool })));
+const ChemicalFormulaTool = lazy(() => import('./components/ChemicalFormulaTool').then(m => ({ default: m.ChemicalFormulaTool })));
+const PomodoroTimer = lazy(() => import('./components/PomodoroTimer').then(m => ({ default: m.PomodoroTimer })));
+
+const ToolLoadingFallback = () => (
+  <div className="flex-1 w-full min-h-[360px] flex flex-col items-center justify-center p-8 space-y-3">
+    <Loader2 className="w-8 h-8 text-[#8C2E22] animate-spin" />
+    <span className="text-xs font-serif text-[#7A6E5E]">正在加载工具组件...</span>
+  </div>
+);
 
 const TOOL_SUBJECT_MAP: Record<ToolType, SubjectCategory> = {
   'wenyan': 'chinese',
   'gushi': 'chinese',
   'mingzhu': 'chinese',
+  'geometry': 'math',
   'english': 'english',
   'timeline': 'history',
   'history-territory': 'history',
@@ -47,20 +59,20 @@ const TOOL_SUBJECT_MAP: Record<ToolType, SubjectCategory> = {
 export function App() {
   // 设备版型选择状态：'mobile' (手机版) | 'desktop' (电脑版)
   const [deviceMode, setDeviceMode] = useState<'mobile' | 'desktop'>(() => {
-    const saved = localStorage.getItem('app_device_mode');
+    const saved = safeStorage.getItem('app_device_mode');
     if (saved === 'mobile' || saved === 'desktop') return saved;
-    return window.innerWidth < 768 ? 'mobile' : 'desktop';
+    return typeof window !== 'undefined' && window.innerWidth < 768 ? 'mobile' : 'desktop';
   });
 
   // 是否显示首次/重新选择设备模式弹窗
   const [showModeSelectorModal, setShowModeSelectorModal] = useState<boolean>(() => {
-    return !localStorage.getItem('app_device_mode');
+    return !safeStorage.getItem('app_device_mode');
   });
 
   // 保存设备版型选择
   const handleSelectDeviceMode = (mode: 'mobile' | 'desktop') => {
     setDeviceMode(mode);
-    localStorage.setItem('app_device_mode', mode);
+    safeStorage.setItem('app_device_mode', mode);
     setShowModeSelectorModal(false);
   };
 
@@ -69,8 +81,8 @@ export function App() {
 
   // 记录当前或返回时的学科分类，确保从工具返回工具箱时停留在该科目，不返回到全部/大主页
   const [activeSubjectCategory, setActiveSubjectCategory] = useState<SubjectCategory>(() => {
-    const saved = localStorage.getItem('app_active_subject');
-    if (saved && ['all', 'chinese', 'english', 'history', 'daofa', 'chemistry', 'other'].includes(saved)) {
+    const saved = safeStorage.getItem('app_active_subject');
+    if (saved && ['all', 'chinese', 'math', 'english', 'history', 'daofa', 'chemistry', 'other'].includes(saved)) {
       return saved as SubjectCategory;
     }
     return 'all';
@@ -78,7 +90,7 @@ export function App() {
 
   const handleSelectCategory = (cat: SubjectCategory) => {
     setActiveSubjectCategory(cat);
-    localStorage.setItem('app_active_subject', cat);
+    safeStorage.setItem('app_active_subject', cat);
   };
 
   // 点击进入工具时自动锁定该工具的所属科目，方便返回时直接回到对应科目
@@ -86,7 +98,7 @@ export function App() {
     const subject = TOOL_SUBJECT_MAP[tool];
     if (subject) {
       setActiveSubjectCategory(subject);
-      localStorage.setItem('app_active_subject', subject);
+      safeStorage.setItem('app_active_subject', subject);
     }
     setCurrentTool(tool);
   };
@@ -95,12 +107,12 @@ export function App() {
   const handleBackToToolbox = (subject?: SubjectCategory) => {
     if (subject) {
       setActiveSubjectCategory(subject);
-      localStorage.setItem('app_active_subject', subject);
+      safeStorage.setItem('app_active_subject', subject);
     } else if (currentTool !== 'toolbox') {
       const toolSub = TOOL_SUBJECT_MAP[currentTool as ToolType];
       if (toolSub) {
         setActiveSubjectCategory(toolSub);
-        localStorage.setItem('app_active_subject', toolSub);
+        safeStorage.setItem('app_active_subject', toolSub);
       }
     }
     setCurrentTool('toolbox');
@@ -299,127 +311,167 @@ export function App() {
 
         {/* 2. 历史时间轴 */}
         {currentTool === 'timeline' && (
-          <HistoryTimeline
-            onBack={() => handleBackToToolbox('history')}
-            deviceMode={deviceMode}
-          />
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <HistoryTimeline
+              onBack={() => handleBackToToolbox('history')}
+              deviceMode={deviceMode}
+            />
+          </Suspense>
         )}
 
         {/* 3. 历史版图（独立新工具） */}
         {currentTool === 'history-territory' && (
-          <HistoricalTerritoryTool
-            onBack={() => handleBackToToolbox('history')}
-            deviceMode={deviceMode}
-          />
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <HistoricalTerritoryTool
+              onBack={() => handleBackToToolbox('history')}
+              deviceMode={deviceMode}
+            />
+          </Suspense>
         )}
 
         {/* 4. 历史制度（独立新工具） */}
         {currentTool === 'history-system' && (
-          <HistoricalSystemTool
-            onBack={() => handleBackToToolbox('history')}
-            deviceMode={deviceMode}
-          />
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <HistoricalSystemTool
+              onBack={() => handleBackToToolbox('history')}
+              deviceMode={deviceMode}
+            />
+          </Suspense>
         )}
 
         {/* 5. 历史脉络（时间顺序、核心逻辑常亮置顶、国内/国外分类） */}
         {currentTool === 'history-context' && (
-          <HistoryContextTimeline
-            onBack={() => handleBackToToolbox('history')}
-            deviceMode={deviceMode}
-          />
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <HistoryContextTimeline
+              onBack={() => handleBackToToolbox('history')}
+              deviceMode={deviceMode}
+            />
+          </Suspense>
         )}
 
         {/* 5.1 历史知识点汇总（表格/文字原汁原味整理、色彩区分、生动考点） */}
         {currentTool === 'history-summary' && (
-          <HistoryKnowledgeSummary
-            onBack={() => handleBackToToolbox('history')}
-            deviceMode={deviceMode}
-          />
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <HistoryKnowledgeSummary
+              onBack={() => handleBackToToolbox('history')}
+              deviceMode={deviceMode}
+            />
+          </Suspense>
         )}
 
         {/* 5.2 历史答题模板 */}
         {currentTool === 'history-template' && (
-          <HistoryTemplateTool
-            onBack={() => handleBackToToolbox('history')}
-            deviceMode={deviceMode}
-          />
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <HistoryTemplateTool
+              onBack={() => handleBackToToolbox('history')}
+              deviceMode={deviceMode}
+            />
+          </Suspense>
         )}
 
         {/* 5.3 道法：大题类型知识点分类 */}
         {currentTool === 'daofa-category' && (
-          <DaofaKnowledgeCategoryTool
-            onBack={() => handleBackToToolbox('daofa')}
-            deviceMode={deviceMode}
-          />
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <DaofaKnowledgeCategoryTool
+              onBack={() => handleBackToToolbox('daofa')}
+              deviceMode={deviceMode}
+            />
+          </Suspense>
         )}
 
         {/* 7. 秒级中英双向翻译器 */}
         {currentTool === 'english' && (
-          <InstantTranslator
-            onBack={() => handleBackToToolbox('english')}
-            deviceMode={deviceMode}
-          />
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <InstantTranslator
+              onBack={() => handleBackToToolbox('english')}
+              deviceMode={deviceMode}
+            />
+          </Suspense>
         )}
 
         {/* 9. 默写表（点进去再次分为英语默写表和语文默写表两大工具框架） */}
         {currentTool === 'dictation-sheet' && (
-          <DictationCenter
-            onBack={() => {
-              setInitialDictationData(null);
-              handleBackToToolbox('other');
-            }}
-            deviceMode={deviceMode}
-            initialDictationData={initialDictationData}
-          />
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <DictationCenter
+              onBack={() => {
+                setInitialDictationData(null);
+                handleBackToToolbox('other');
+              }}
+              deviceMode={deviceMode}
+              initialDictationData={initialDictationData}
+            />
+          </Suspense>
         )}
 
         {/* 10. 古诗研习工具 */}
         {currentTool === 'gushi' && (
-          <AncientPoetryTool
-            onBack={() => handleBackToToolbox('chinese')}
-            deviceMode={deviceMode}
-            onNavigateToDictation={handleNavigateToDictation}
-          />
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <AncientPoetryTool
+              onBack={() => handleBackToToolbox('chinese')}
+              deviceMode={deviceMode}
+              onNavigateToDictation={handleNavigateToDictation}
+            />
+          </Suspense>
         )}
 
         {/* 10.1 名著研读工具 */}
         {currentTool === 'mingzhu' && (
-          <ClassicLiteratureTool
-            onBack={() => handleBackToToolbox('chinese')}
-            deviceMode={deviceMode}
-          />
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <ClassicLiteratureTool
+              onBack={() => handleBackToToolbox('chinese')}
+              deviceMode={deviceMode}
+            />
+          </Suspense>
+        )}
+
+        {/* 10.2 几何画板工具（数学） */}
+        {currentTool === 'geometry' && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <GeometrySketchpadTool
+              onBack={() => handleBackToToolbox('math')}
+              deviceMode={deviceMode}
+            />
+          </Suspense>
         )}
 
         {/* 11. 化学质量运算工具 */}
         {currentTool === 'chemistry-mass' && (
-          <ChemicalMassCalculator
-            onBack={() => handleBackToToolbox('chemistry')}
-            deviceMode={deviceMode}
-          />
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <ChemicalMassCalculator
+              onBack={() => handleBackToToolbox('chemistry')}
+              deviceMode={deviceMode}
+            />
+          </Suspense>
         )}
 
         {/* 12. 元素周期表工具 */}
         {currentTool === 'periodic-table' && (
-          <PeriodicTableTool
-            onBack={() => handleBackToToolbox('chemistry')}
-            deviceMode={deviceMode}
-          />
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <PeriodicTableTool
+              onBack={() => handleBackToToolbox('chemistry')}
+              deviceMode={deviceMode}
+            />
+          </Suspense>
         )}
 
         {/* 12.1 化学式速查工具 */}
         {currentTool === 'chemical-formula' && (
-          <ChemicalFormulaTool
-            onBack={() => handleBackToToolbox('chemistry')}
-            deviceMode={deviceMode}
-          />
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <ChemicalFormulaTool
+              onBack={() => handleBackToToolbox('chemistry')}
+              deviceMode={deviceMode}
+            />
+          </Suspense>
         )}
 
         {/* 13. 专注番茄钟 */}
         {currentTool === 'pomodoro' && (
-          <PomodoroTimer
-            onBack={() => handleBackToToolbox('other')}
-            deviceMode={deviceMode}
-          />
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <PomodoroTimer
+              onBack={() => handleBackToToolbox('other')}
+              deviceMode={deviceMode}
+            />
+          </Suspense>
         )}
 
         {/* 15. 文言文工具 */}
