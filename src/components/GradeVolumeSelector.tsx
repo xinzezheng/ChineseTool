@@ -1,39 +1,30 @@
 import React from 'react';
-import { GradeType, VolumeType, ArticleGenre } from '../types';
-import { GRADE_CONFIGS, VOLUME_CONFIGS } from '../data/defaultArticles';
-import { Compass, LayoutGrid, List } from 'lucide-react';
+import { GradeType, VolumeType, SevenKnowledgeCategories } from '../types';
+import { GRADE_CONFIGS, VOLUME_CONFIGS, KNOWLEDGE_CATEGORY_METAS } from '../data/defaultArticles';
+import { Layers, LayoutGrid, List } from 'lucide-react';
+
+export type KnowledgeCategoryFilter = keyof SevenKnowledgeCategories | 'all';
 
 interface GradeVolumeSelectorProps {
   selectedGrade: GradeType | 'all';
   onSelectGrade: (grade: GradeType | 'all') => void;
   selectedVolume: VolumeType | 'all';
   onSelectVolume: (vol: VolumeType | 'all') => void;
-  selectedGenre: ArticleGenre | 'all';
-  onSelectGenre: (genre: ArticleGenre | 'all') => void;
+  selectedKnowledgeCategory: KnowledgeCategoryFilter;
+  onSelectKnowledgeCategory: (cat: KnowledgeCategoryFilter) => void;
   viewMode: 'grid' | 'list';
   onViewModeChange: (mode: 'grid' | 'list') => void;
   isBatchMode?: boolean;
   onToggleBatchMode?: () => void;
 }
 
-const ALL_GENRES: ArticleGenre[] = [
-  '叙事名篇',
-  '抒怀言志',
-  '乐府民歌',
-  '哲理寓言',
-  '诸子散文',
-  '文言笔记',
-  '传记书信',
-  '山水游记'
-];
-
 export const GradeVolumeSelector: React.FC<GradeVolumeSelectorProps> = ({
   selectedGrade,
   onSelectGrade,
   selectedVolume,
   onSelectVolume,
-  selectedGenre,
-  onSelectGenre,
+  selectedKnowledgeCategory,
+  onSelectKnowledgeCategory,
   viewMode,
   onViewModeChange,
   isBatchMode = false,
@@ -45,12 +36,12 @@ export const GradeVolumeSelector: React.FC<GradeVolumeSelectorProps> = ({
     }
   };
 
+  const isKnowledgeMode = selectedKnowledgeCategory !== 'all';
+
   return (
     <div className="bg-[#FCFAF5] border border-[#E5DDD0] rounded-xl p-2.5 sm:p-3.5 shadow-xs space-y-2.5">
-      
       {/* Top row: Grade & Volume selection */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        
         {/* Grade Selection */}
         <div
           onWheel={handleHorizontalWheel}
@@ -128,108 +119,109 @@ export const GradeVolumeSelector: React.FC<GradeVolumeSelectorProps> = ({
             );
           })}
         </div>
-
       </div>
 
-      {/* Bottom row: Genre filters on the left, View mode & Batch recitation button on the right */}
-      <div className="pt-1.5 border-t border-[#EDE4D6] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        
-        {/* Left: Genre list */}
+      {/* Bottom row: 八大文言考点 classification on left, View mode & Batch recitation on right */}
+      <div className="pt-2 border-t border-[#EDE4D6] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+        {/* Left: 八大文言考点分类 */}
         <div
           onWheel={handleHorizontalWheel}
-          className="flex items-center gap-1 overflow-x-auto scrollbar-none pb-0.5 flex-1"
+          className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5 flex-1"
         >
           <span className="text-xs font-serif text-[#786E63] mr-0.5 flex items-center gap-1 font-bold whitespace-nowrap shrink-0">
-            <Compass className="w-3.5 h-3.5 text-[#8A5A2B]" />
-            体裁：
+            <Layers className="w-3.5 h-3.5 text-[#A33526]" />
+            考点：
           </span>
           <button
-            id="genre-btn-all"
-            onClick={() => onSelectGenre('all')}
-            className={`whitespace-nowrap px-2 py-0.5 text-xs rounded-md transition-colors cursor-pointer shrink-0 ${
-              selectedGenre === 'all'
-                ? 'bg-[#8A5A2B] text-white font-bold shadow-xs'
-                : 'text-[#61594F] hover:bg-[#EFE7DA] bg-transparent font-semibold'
+            id="knowledge-btn-all"
+            onClick={() => onSelectKnowledgeCategory('all')}
+            className={`whitespace-nowrap px-2.5 py-1 text-xs rounded-lg transition-all cursor-pointer shrink-0 ${
+              selectedKnowledgeCategory === 'all'
+                ? 'bg-[#2B2824] text-[#F9F6F0] font-bold shadow-xs'
+                : 'text-[#61594F] hover:bg-[#EFE7DA] bg-[#F7F1E7]/70 font-semibold'
             }`}
           >
-            全部
+            全部篇目
           </button>
-          {ALL_GENRES.map((g) => {
-            const isSelected = selectedGenre === g;
+          {KNOWLEDGE_CATEGORY_METAS.map((cat) => {
+            const isSelected = selectedKnowledgeCategory === cat.key;
             return (
               <button
-                key={g}
-                id={`genre-btn-${g}`}
-                onClick={() => onSelectGenre(g)}
-                className={`whitespace-nowrap px-2.5 py-1 text-xs rounded transition-colors cursor-pointer shrink-0 ${
+                key={cat.key}
+                id={`knowledge-btn-${cat.key}`}
+                onClick={() => onSelectKnowledgeCategory(cat.key)}
+                className={`whitespace-nowrap px-2.5 py-1 text-xs rounded-lg transition-all border cursor-pointer shrink-0 ${
                   isSelected
-                    ? 'bg-[#8A5A2B] text-white font-bold shadow-xs'
-                    : 'text-[#665D52] hover:bg-[#EDE3D3] bg-[#F7F1E7]/80 font-semibold'
+                    ? 'bg-[#A33526] text-white border-[#8C2C1F] font-bold shadow-xs'
+                    : 'text-[#5A5045] hover:bg-[#EDE3D3] bg-[#F7F1E7]/90 border-[#E2D8C7] font-semibold'
                 }`}
               >
-                {g}
+                {cat.name}
               </button>
             );
           })}
         </div>
 
-        {/* Right (右侧): 排列方式【表格】与【列表】切换 + 【选择背诵】按钮 */}
-        <div className="flex items-center gap-2 shrink-0 self-end md:self-auto">
-          {onToggleBatchMode && (
-            <button
-              type="button"
-              onClick={onToggleBatchMode}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-serif font-bold transition-all cursor-pointer shadow-2xs border ${
-                isBatchMode
-                  ? 'bg-[#8C2E22] text-white border-[#722319] ring-2 ring-[#8C2E22]/20'
-                  : 'bg-white text-[#7C2D12] hover:bg-[#FAF1F0] border-[#ECCDC7]'
-              }`}
-              title="勾选多篇文言文直接合并输出背诵译文表"
-            >
-              <span>{isBatchMode ? '退出多选' : '选择背诵'}</span>
-            </button>
-          )}
+        {/* Right: 仅在「全部篇目」模式下展示排列方式与选择背诵，单字考点模式展示返回提示 */}
+        {!isKnowledgeMode ? (
+          <div className="flex items-center gap-2 shrink-0 self-end lg:self-auto">
+            {onToggleBatchMode && (
+              <button
+                type="button"
+                onClick={onToggleBatchMode}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-serif font-bold transition-all cursor-pointer shadow-2xs border whitespace-nowrap shrink-0 ${
+                  isBatchMode
+                    ? 'bg-[#8C2E22] text-white border-[#722319] ring-2 ring-[#8C2E22]/20'
+                    : 'bg-white text-[#7C2D12] hover:bg-[#FAF1F0] border-[#ECCDC7]'
+                }`}
+                title="勾选多篇文言文直接合并输出背诵译文表"
+              >
+                <span>{isBatchMode ? '退出多选' : '选择背诵'}</span>
+              </button>
+            )}
 
-          <div className="flex items-center gap-1 bg-[#F0EAE0] p-1 rounded-lg border border-[#DDD2C0]">
-            <span className="text-[11px] text-[#7A6F62] font-classical px-1 font-bold whitespace-nowrap">
-              排列：
-            </span>
-            
-            {/* 表格按钮 */}
-            <button
-              id="btn-view-mode-grid"
-              onClick={() => onViewModeChange('grid')}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-classical font-bold transition-all cursor-pointer ${
-                viewMode === 'grid'
-                  ? 'bg-[#A33526] text-white shadow-xs'
-                  : 'text-[#5C5347] hover:bg-[#E5DCD0]'
-              }`}
-              title="以表格/网格卡片排列"
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-              <span>表格</span>
-            </button>
+            <div className="flex items-center gap-1 bg-[#F0EAE0] p-1 rounded-lg border border-[#DDD2C0]">
+              <span className="text-[11px] text-[#7A6F62] font-classical px-1 font-bold whitespace-nowrap">
+                排列：
+              </span>
 
-            {/* 列表按钮 */}
-            <button
-              id="btn-view-mode-list"
-              onClick={() => onViewModeChange('list')}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-classical font-bold transition-all cursor-pointer ${
-                viewMode === 'list'
-                  ? 'bg-[#A33526] text-white shadow-xs'
-                  : 'text-[#5C5347] hover:bg-[#E5DCD0]'
-              }`}
-              title="以紧凑列表行排列"
-            >
-              <List className="w-3.5 h-3.5" />
-              <span>列表</span>
-            </button>
+              <button
+                id="btn-view-mode-grid"
+                onClick={() => onViewModeChange('grid')}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-classical font-bold transition-all cursor-pointer whitespace-nowrap ${
+                  viewMode === 'grid'
+                    ? 'bg-[#A33526] text-white shadow-xs'
+                    : 'text-[#5C5347] hover:bg-[#E5DCD0]'
+                }`}
+                title="以表格/网格卡片排列"
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                <span>表格</span>
+              </button>
+
+              <button
+                id="btn-view-mode-list"
+                onClick={() => onViewModeChange('list')}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-classical font-bold transition-all cursor-pointer whitespace-nowrap ${
+                  viewMode === 'list'
+                    ? 'bg-[#A33526] text-white shadow-xs'
+                    : 'text-[#5C5347] hover:bg-[#E5DCD0]'
+                }`}
+                title="以紧凑列表行排列"
+              >
+                <List className="w-3.5 h-3.5" />
+                <span>列表</span>
+              </button>
+            </div>
           </div>
-        </div>
-
+        ) : (
+          <div className="flex items-center gap-2 shrink-0 self-end lg:self-auto">
+            <span className="text-xs font-serif font-semibold text-[#8A5A2B] whitespace-nowrap">
+              单字考点视图 · 点击方格查看释义
+            </span>
+          </div>
+        )}
       </div>
-
     </div>
   );
 };
-

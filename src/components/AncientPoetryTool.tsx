@@ -17,6 +17,7 @@ import {
   BookmarkCheck,
   Printer,
   Edit3,
+  Target,
 } from 'lucide-react';
 
 interface AncientPoetryToolProps {
@@ -44,6 +45,9 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
   // 多选批量上下句默写模式状态
   const [isBatchMode, setIsBatchMode] = useState<boolean>(false);
   const [selectedBatchPoemIds, setSelectedBatchPoemIds] = useState<string[]>([]);
+
+  // 只看考点模式开关状态
+  const [isTestPointOnly, setIsTestPointOnly] = useState<boolean>(false);
 
   const handleToggleSelectPoemForBatch = (poem: AncientPoem) => {
     setSelectedBatchPoemIds((prev) =>
@@ -601,9 +605,6 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
                     共 {ANCIENT_POEMS.length} 篇
                   </span>
                 </h1>
-                <p className="text-xs text-[#7A6B5B] font-serif hidden sm:block">
-                  初中统编语文七·八·九年级全部古诗词汇编研读
-                </p>
               </div>
             </div>
 
@@ -718,15 +719,19 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
                   </button>
                 </div>
 
-                {/* 右侧：选择默写按钮 + 视图切换 */}
-                <div className="flex items-center gap-2 shrink-0">
+                {/* 右侧：选择默写按钮 + 只看考点按钮 + 视图切换 */}
+                <div className="flex items-center gap-2 shrink-0 flex-wrap">
                   <button
                     type="button"
                     onClick={() => {
-                      setIsBatchMode((prev) => !prev);
+                      setIsBatchMode((prev) => {
+                        const next = !prev;
+                        if (next) setIsTestPointOnly(false);
+                        return next;
+                      });
                       setSelectedBatchPoemIds([]);
                     }}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-serif font-bold transition-all cursor-pointer shadow-2xs border ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-serif font-bold transition-all cursor-pointer shadow-2xs border whitespace-nowrap ${
                       isBatchMode
                         ? 'bg-[#963826] text-white border-[#802D1E] ring-2 ring-[#963826]/20'
                         : 'bg-white text-[#963826] hover:bg-[#FAF1F0] border-[#ECCDC7]'
@@ -737,32 +742,58 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
                     <span>{isBatchMode ? '退出多选' : '选择默写'}</span>
                   </button>
 
-                  <div className="flex items-center bg-[#EDE4D5] p-0.5 rounded-lg border border-[#DDD0BE]">
-                    <button
-                      type="button"
-                      onClick={() => setViewMode('grid')}
-                      className={`p-1 rounded cursor-pointer transition-colors ${
-                        viewMode === 'grid'
-                          ? 'bg-white text-[#963826] shadow-2xs'
-                          : 'text-[#6B5F50] hover:text-[#2C2825]'
-                      }`}
-                      title="网格视图"
-                    >
-                      <LayoutGrid className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setViewMode('list')}
-                      className={`p-1 rounded cursor-pointer transition-colors ${
-                        viewMode === 'list'
-                          ? 'bg-white text-[#963826] shadow-2xs'
-                          : 'text-[#6B5F50] hover:text-[#2C2825]'
-                      }`}
-                      title="列表视图"
-                    >
-                      <ListIcon className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    id="btn-poem-testpoint-only"
+                    onClick={() => {
+                      setIsTestPointOnly((prev) => {
+                        const next = !prev;
+                        if (next) {
+                          setIsBatchMode(false);
+                          setSelectedBatchPoemIds([]);
+                        }
+                        return next;
+                      });
+                    }}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-serif font-bold transition-all cursor-pointer shadow-2xs border whitespace-nowrap ${
+                      isTestPointOnly
+                        ? 'bg-[#2B5E52] text-white border-[#1F453B] ring-2 ring-[#2B5E52]/20'
+                        : 'bg-white text-[#2B5E52] hover:bg-[#EAF2EE] border-[#BFD9CE]'
+                    }`}
+                    title="仅按首聚合展示每首古诗的核心名句与中考考点"
+                  >
+                    <Target className="w-3.5 h-3.5" />
+                    <span>{isTestPointOnly ? '返回篇目' : '只看考点'}</span>
+                  </button>
+
+                  {!isTestPointOnly && (
+                    <div className="flex items-center bg-[#EDE4D5] p-0.5 rounded-lg border border-[#DDD0BE]">
+                      <button
+                        type="button"
+                        onClick={() => setViewMode('grid')}
+                        className={`p-1 rounded cursor-pointer transition-colors ${
+                          viewMode === 'grid'
+                            ? 'bg-white text-[#963826] shadow-2xs'
+                            : 'text-[#6B5F50] hover:text-[#2C2825]'
+                        }`}
+                        title="网格视图"
+                      >
+                        <LayoutGrid className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setViewMode('list')}
+                        className={`p-1 rounded cursor-pointer transition-colors ${
+                          viewMode === 'list'
+                            ? 'bg-white text-[#963826] shadow-2xs'
+                            : 'text-[#6B5F50] hover:text-[#2C2825]'
+                        }`}
+                        title="列表视图"
+                      >
+                        <ListIcon className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -780,6 +811,76 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
               <p className="text-xs text-[#8A7E70] max-w-md mx-auto">
                 您可以切换上方年级、分册筛选，或者清空搜索关键词。
               </p>
+            </div>
+          ) : isTestPointOnly ? (
+            /* 只看考点模式：一首古诗一个大方格容器，内部多格并排展示核心名句与对应考点解析 */
+            <div className="space-y-4">
+              {filteredPoems.map((poem, pIdx) => {
+                const keyPoints =
+                  POEM_KEY_SENTENCES_MAP[poem.id] || poem.keySentences || [];
+                const staggerClass = `stagger-${Math.min(pIdx + 1, 12)}`;
+                return (
+                  <div
+                    key={poem.id}
+                    className={`bg-[#FCFAF6] border border-[#E2D6C5] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3.5 animate-card-pop ${staggerClass}`}
+                  >
+                    {/* 外层大方格头部：诗名、作者与年级分册 */}
+                    <div className="flex items-center justify-between gap-3 flex-wrap pb-2.5 border-b border-[#EFE7DA]">
+                      <div className="flex items-center gap-2.5 flex-wrap">
+                        <h3 className="font-serif font-bold text-base sm:text-lg text-[#231F1B]">
+                          《{poem.title}》
+                        </h3>
+                        <span className="text-xs text-[#7A6E5E] font-serif">
+                          [{poem.dynasty}] {poem.author}
+                        </span>
+                        <span className="text-[11px] px-2 py-0.5 rounded bg-[#F4EEE2] text-[#695B4A] border border-[#DFD5C5] font-serif">
+                          {getGradeLabel(poem.grade)}
+                          {getVolumeLabel(poem.volume)}
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => handleSelectPoem(poem)}
+                        className="text-xs font-serif font-bold text-[#963826] hover:underline cursor-pointer shrink-0"
+                      >
+                        研习全诗 →
+                      </button>
+                    </div>
+
+                    {/* 内层考点方格列表 */}
+                    {keyPoints.length > 0 ? (
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        {keyPoints.map((kp, kIdx) => (
+                          <div
+                            key={kp.id}
+                            className="bg-white border border-[#E8DFCE] rounded-xl p-3.5 flex flex-col justify-between space-y-2"
+                          >
+                            <div className="space-y-1.5">
+                              <div className="text-[11px] font-bold text-[#963826] font-serif">
+                                核心名句 {keyPoints.length > 1 ? `0${kIdx + 1}` : ''}
+                              </div>
+                              <p className="font-serif font-bold text-sm sm:text-base text-[#1F1C18] leading-relaxed">
+                                {kp.sentence}
+                              </p>
+                            </div>
+                            {kp.testPoint && (
+                              <div className="pt-2 border-t border-[#F2ECE0] text-xs sm:text-sm text-[#4F463D] font-serif leading-relaxed">
+                                <span className="font-bold text-[#2B5E52] mr-1">考点：</span>
+                                {kp.testPoint}
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-xs text-[#8A7E70] font-serif">
+                        本首暂未单独标注核心名句考点，可点击右上角「研习全诗」查看全文赏析。
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           ) : viewMode === 'grid' ? (
             /* 网格视图 */

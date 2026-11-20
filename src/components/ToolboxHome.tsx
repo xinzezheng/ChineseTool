@@ -20,15 +20,13 @@ import {
   FileCheck,
   Shield,
   FlaskConical,
-  BookMarked,
-  Compass
+  BookMarked
 } from 'lucide-react';
 
 export type ToolType =
   | 'wenyan'
   | 'gushi'
   | 'mingzhu'
-  | 'geometry'
   | 'english'
   | 'timeline'
   | 'history-territory'
@@ -43,7 +41,7 @@ export type ToolType =
   | 'dictation-sheet'
   | 'pomodoro';
 
-export type SubjectCategory = 'all' | 'chinese' | 'math' | 'english' | 'history' | 'daofa' | 'chemistry' | 'other';
+export type SubjectCategory = 'all' | 'chinese' | 'english' | 'history' | 'daofa' | 'chemistry' | 'other';
 
 interface ToolboxHomeProps {
   onSelectTool: (tool: ToolType) => void;
@@ -56,7 +54,7 @@ interface ToolboxHomeProps {
 interface ToolDefinition {
   id: ToolType;
   title: string;
-  subject: 'chinese' | 'math' | 'english' | 'history' | 'daofa' | 'chemistry' | 'other';
+  subject: 'chinese' | 'english' | 'history' | 'daofa' | 'chemistry' | 'other';
   subjectName: string;
   actionText: string;
   icon: React.ComponentType<{ className?: string }>;
@@ -123,25 +121,7 @@ const ALL_TOOLS: ToolDefinition[] = [
     },
   },
 
-  // ================= 2. 数学（靛蓝/紫蓝色） =================
-  {
-    id: 'geometry',
-    title: '几何',
-    subject: 'math',
-    subjectName: '数学',
-    actionText: '进入几何画板',
-    icon: Compass,
-    accentColor: {
-      bg: 'bg-indigo-50',
-      border: 'border-indigo-200',
-      text: 'text-indigo-700',
-      hoverBorder: 'hover:border-indigo-600',
-      badge: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-      actionText: 'text-indigo-700 group-hover:text-indigo-800',
-    },
-  },
-
-  // ================= 3. 英语（粉色） =================
+  // ================= 2. 英语（粉色） =================
   {
     id: 'english',
     title: '翻译',
@@ -380,12 +360,6 @@ const CATEGORY_CONFIG: {
     inactiveClass: 'bg-white text-red-700 border-red-200 hover:border-red-600 hover:text-red-700 hover:bg-red-50/50',
   },
   {
-    key: 'math',
-    label: '数学',
-    activeClass: 'bg-indigo-600 text-white border-indigo-600 shadow-xs',
-    inactiveClass: 'bg-white text-indigo-700 border-indigo-200 hover:border-indigo-600 hover:text-indigo-700 hover:bg-indigo-50/50',
-  },
-  {
     key: 'english',
     label: '英语',
     activeClass: 'bg-pink-500 text-white border-pink-500 shadow-xs',
@@ -445,15 +419,7 @@ export const ToolboxHome: React.FC<ToolboxHomeProps> = ({
       {/* 顶栏：欢迎标题与学科分类筛选栏 + 设备模式切换按钮 */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#E8DFC9] pb-4">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#A33526] px-2 py-0.5 rounded-full bg-[#FAF1F0] border border-[#ECCDC7]">
-              古韵学堂 · 学科工具库
-            </span>
-            <span className="text-xs text-[#8C7A68]">
-              初中教学全场景辅助工具
-            </span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[#1E1B18] tracking-tight mt-1">
+          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[#1E1B18] tracking-tight">
             学科工具中心
           </h1>
         </div>

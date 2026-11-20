@@ -686,15 +686,15 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
                   </h3>
                 </div>
 
-                <div className="space-y-3.5 font-content text-[#332D26]">
+                <div className="space-y-3 font-content text-[#332D26] px-1 sm:px-3">
                   {article.sentencePairs.map((pair, sIdx) => (
-                    <div
+                    <p
                       key={pair.id}
-                      className="p-3.5 sm:p-4 bg-[#FAF7F0] border border-[#EDE4D5] rounded-xl text-sm sm:text-base leading-relaxed font-bold shadow-2xs break-words"
+                      className="text-sm sm:text-base leading-[1.85] font-medium break-words"
                     >
-                      <span className="text-xs font-mono text-[#8C7B68] mr-2 font-bold">[{sIdx + 1}]</span>
+                      <span className="text-xs font-mono tabular-nums text-[#8C7B68] mr-2.5 font-bold select-none">[{sIdx + 1}]</span>
                       {pair.translation}
-                    </div>
+                    </p>
                   ))}
                 </div>
               </div>

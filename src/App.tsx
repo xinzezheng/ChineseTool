@@ -1,9 +1,10 @@
 import React, { useState, useMemo, Suspense, lazy } from 'react';
 import { DEFAULT_ARTICLES } from './data/defaultArticles';
-import { Article } from './types';
+import { Article, GradeType, VolumeType } from './types';
 import { Header } from './components/Header';
-import { GradeVolumeSelector } from './components/GradeVolumeSelector';
+import { GradeVolumeSelector, KnowledgeCategoryFilter } from './components/GradeVolumeSelector';
 import { ArticleCardList } from './components/ArticleCardList';
+import { WenyanKnowledgeGrid } from './components/WenyanKnowledgeGrid';
 import { ArticleReader } from './components/ArticleReader';
 import { KnowledgeMatrixModal } from './components/KnowledgeMatrixModal';
 import { ToolboxHome, ToolType, SubjectCategory } from './components/ToolboxHome';
@@ -23,7 +24,6 @@ const InstantTranslator = lazy(() => import('./components/InstantTranslator').th
 const DictationCenter = lazy(() => import('./components/DictationCenter').then(m => ({ default: m.DictationCenter })));
 const AncientPoetryTool = lazy(() => import('./components/AncientPoetryTool').then(m => ({ default: m.AncientPoetryTool })));
 const ClassicLiteratureTool = lazy(() => import('./components/ClassicLiteratureTool').then(m => ({ default: m.ClassicLiteratureTool })));
-const GeometrySketchpadTool = lazy(() => import('./components/GeometrySketchpadTool').then(m => ({ default: m.GeometrySketchpadTool })));
 const ChemicalMassCalculator = lazy(() => import('./components/ChemicalMassCalculator').then(m => ({ default: m.ChemicalMassCalculator })));
 const PeriodicTableTool = lazy(() => import('./components/PeriodicTableTool').then(m => ({ default: m.PeriodicTableTool })));
 const ChemicalFormulaTool = lazy(() => import('./components/ChemicalFormulaTool').then(m => ({ default: m.ChemicalFormulaTool })));
@@ -40,7 +40,6 @@ const TOOL_SUBJECT_MAP: Record<ToolType, SubjectCategory> = {
   'wenyan': 'chinese',
   'gushi': 'chinese',
   'mingzhu': 'chinese',
-  'geometry': 'math',
   'english': 'english',
   'timeline': 'history',
   'history-territory': 'history',
@@ -82,7 +81,7 @@ export function App() {
   // 记录当前或返回时的学科分类，确保从工具返回工具箱时停留在该科目，不返回到全部/大主页
   const [activeSubjectCategory, setActiveSubjectCategory] = useState<SubjectCategory>(() => {
     const saved = safeStorage.getItem('app_active_subject');
-    if (saved && ['all', 'chinese', 'math', 'english', 'history', 'daofa', 'chemistry', 'other'].includes(saved)) {
+    if (saved && ['all', 'chinese', 'english', 'history', 'daofa', 'chemistry', 'other'].includes(saved)) {
       return saved as SubjectCategory;
     }
     return 'all';
@@ -135,9 +134,9 @@ export function App() {
   const [isMatrixModalOpen, setIsMatrixModalOpen] = useState<boolean>(false);
 
   // 筛选与视图状态
-  const [selectedGrade, setSelectedGrade] = useState<string>('all');
-  const [selectedVolume, setSelectedVolume] = useState<string>('all');
-  const [selectedGenre, setSelectedGenre] = useState<string>('all');
+  const [selectedGrade, setSelectedGrade] = useState<GradeType | 'all'>('all');
+  const [selectedVolume, setSelectedVolume] = useState<VolumeType | 'all'>('all');
+  const [selectedKnowledgeCategory, setSelectedKnowledgeCategory] = useState<KnowledgeCategoryFilter>('all');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
@@ -190,13 +189,9 @@ export function App() {
       if (selectedVolume !== 'all' && art.volume !== selectedVolume) {
         return false;
       }
-      // Filter by genre
-      if (selectedGenre !== 'all' && art.genre !== selectedGenre) {
-        return false;
-      }
 
-      // Filter by search query
-      if (searchQuery.trim()) {
+      // Filter by search query (when viewing all articles)
+      if (selectedKnowledgeCategory === 'all' && searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
 
         // 1. 篇名、作者、朝代精准匹配
@@ -424,16 +419,6 @@ export function App() {
           </Suspense>
         )}
 
-        {/* 10.2 几何画板工具（数学） */}
-        {currentTool === 'geometry' && (
-          <Suspense fallback={<ToolLoadingFallback />}>
-            <GeometrySketchpadTool
-              onBack={() => handleBackToToolbox('math')}
-              deviceMode={deviceMode}
-            />
-          </Suspense>
-        )}
-
         {/* 11. 化学质量运算工具 */}
         {currentTool === 'chemistry-mass' && (
           <Suspense fallback={<ToolLoadingFallback />}>
@@ -495,8 +480,14 @@ export function App() {
                   onSelectGrade={setSelectedGrade}
                   selectedVolume={selectedVolume}
                   onSelectVolume={setSelectedVolume}
-                  selectedGenre={selectedGenre}
-                  onSelectGenre={setSelectedGenre}
+                  selectedKnowledgeCategory={selectedKnowledgeCategory}
+                  onSelectKnowledgeCategory={(cat) => {
+                    setSelectedKnowledgeCategory(cat);
+                    if (cat !== 'all') {
+                      setIsBatchMode(false);
+                      setSelectedBatchArticleIds([]);
+                    }
+                  }}
                   viewMode={viewMode}
                   onViewModeChange={setViewMode}
                   isBatchMode={isBatchMode}
@@ -506,19 +497,28 @@ export function App() {
                   }}
                 />
 
-                <ArticleCardList
-                  articles={filteredArticles}
-                  selectedArticleId={selectedArticleId}
-                  onSelectArticle={handleSelectArticle}
-                  searchQuery={searchQuery}
-                  viewMode={viewMode}
-                  isBatchMode={isBatchMode}
-                  selectedArticleIds={selectedBatchArticleIds}
-                  onToggleSelectArticle={handleToggleSelectArticleForBatch}
-                />
+                {selectedKnowledgeCategory === 'all' ? (
+                  <ArticleCardList
+                    articles={filteredArticles}
+                    selectedArticleId={selectedArticleId}
+                    onSelectArticle={handleSelectArticle}
+                    searchQuery={searchQuery}
+                    viewMode={viewMode}
+                    isBatchMode={isBatchMode}
+                    selectedArticleIds={selectedBatchArticleIds}
+                    onToggleSelectArticle={handleToggleSelectArticleForBatch}
+                  />
+                ) : (
+                  <WenyanKnowledgeGrid
+                    articles={filteredArticles}
+                    category={selectedKnowledgeCategory}
+                    searchQuery={searchQuery}
+                    onSelectArticle={handleSelectArticle}
+                  />
+                )}
 
                 {/* 仅在多选模式且已选篇目大于 0 时在右下角悬浮显示打勾按钮直达背诵表 */}
-                {isBatchMode && selectedBatchArticleIds.length > 0 && (
+                {selectedKnowledgeCategory === 'all' && isBatchMode && selectedBatchArticleIds.length > 0 && (
                   <div className="fixed bottom-8 right-8 z-[80] animate-bounce">
                     <button
                       type="button"
@@ -537,7 +537,7 @@ export function App() {
         )}
       </main>
 
-      {currentTool !== 'timeline' && currentTool !== 'history-context' && currentTool !== 'history-summary' && currentTool !== 'history-template' && currentTool !== 'daofa-category' && currentTool !== 'history-territory' && currentTool !== 'history-system' && currentTool !== 'decibel' && currentTool !== 'quadratic' && currentTool !== 'english' && currentTool !== 'dictation-sheet' && currentTool !== 'chemistry-mass' && currentTool !== 'periodic-table' && currentTool !== 'chemical-formula' && currentTool !== 'physics-lab' && currentTool !== 'pomodoro' && (
+      {currentTool !== 'timeline' && currentTool !== 'history-context' && currentTool !== 'history-summary' && currentTool !== 'history-template' && currentTool !== 'daofa-category' && currentTool !== 'history-territory' && currentTool !== 'history-system' && currentTool !== 'english' && currentTool !== 'dictation-sheet' && currentTool !== 'chemistry-mass' && currentTool !== 'periodic-table' && currentTool !== 'chemical-formula' && currentTool !== 'pomodoro' && (
         <footer className="w-full mt-auto py-2.5 px-4 flex flex-col items-center justify-center border-t border-[#E5DACB] bg-[#FAF7F0]/80 shrink-0">
           <div className="text-[11px] text-[#7A6E5E] font-serif tracking-wider">
             Mr.Zheng制作
@@ -617,9 +617,9 @@ export function App() {
         isOpen={isMatrixModalOpen}
         onClose={() => setIsMatrixModalOpen(false)}
         articles={articles}
-        onNavigateToArticle={(article, sentenceIndex) => {
+        onSelectArticle={(article) => {
           setIsMatrixModalOpen(false);
-          handleSelectArticle(article, sentenceIndex);
+          handleSelectArticle(article);
         }}
       />
     </div>

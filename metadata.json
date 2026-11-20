@@ -1,6 +1,6 @@
 {
   "name": "学习工具箱",
   "description": "集文言文研习、古诗研习、英语翻译与资料、历史时间轴与版图脉络、化学质量与元素周期表、默写表于一体的综合学科学习工具箱。",
-  "requestFramePermissions": ["microphone"],
+  "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
