@@ -19,7 +19,6 @@ import {
   Type,
   Shuffle
 } from 'lucide-react';
-import { toPng } from 'html-to-image';
 import { ANCIENT_POEMS } from '../data/ancientPoemsData';
 import { DEFAULT_ARTICLES } from '../data/defaultArticles';
 import { POEM_KEY_SENTENCES_MAP } from '../data/poemKeySentencesData';
@@ -760,6 +759,7 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
 
     setIsExporting(true);
     try {
+      const { toPng } = await import('html-to-image');
       const safeTitle = (sheetTitle || '古诗文默写测试卷').trim().replace(/[\\/:*?"<>|]/g, '_');
       for (let i = 0; i < activePages.length; i++) {
         const el = activePages[i];

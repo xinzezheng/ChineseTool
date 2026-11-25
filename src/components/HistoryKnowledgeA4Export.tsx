@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef, useMemo, useEffect } from 'react';
 import {
   ArrowLeft,
   FileText,
@@ -8,17 +8,102 @@ import {
   Image as ImageIcon,
   Edit3
 } from 'lucide-react';
-import { jsPDF } from 'jspdf';
-import { toPng, toJpeg } from 'html-to-image';
 import {
   HistoryKnowledgeItem,
-  WORLD_HISTORY_LESSONS,
+  HistorySemester,
+  getLessonsBySemester,
 } from '../data/historyKnowledgeSummaryData';
+
+let printMermaidPromise: Promise<typeof import('mermaid')['default']> | null = null;
+function getPrintMermaid() {
+  if (!printMermaidPromise) {
+    printMermaidPromise = import('mermaid').then((m) => m.default);
+  }
+  return printMermaidPromise;
+}
 
 interface HistoryKnowledgeA4ExportProps {
   selectedItems: HistoryKnowledgeItem[];
+  semester?: HistorySemester;
   onBack: () => void;
 }
+
+// 专用于 A4 黑白打印与高清导出的 Mermaid SVG 渲染组件（使用纯 SVG 文本以兼容 html-to-image 导出与纸质打印）
+const PrintableMermaidDiagram: React.FC<{ code: string; title?: string }> = ({ code, title }) => {
+  const [svgMarkup, setSvgMarkup] = useState<string>('');
+  const [renderFailed, setRenderFailed] = useState<boolean>(false);
+
+  useEffect(() => {
+    let active = true;
+
+    const renderPrintSvg = async () => {
+      if (!code.trim()) return;
+
+      // 将红/蓝等彩色 classDef 样式统一转换为高对比度黑白印刷样式，适配 A4 纸张打印
+      let cleanCode = code
+        .trim()
+        .replace(/color\s*:\s*(red|blue|#[0-9a-fA-F]{3,6})/gi, 'color:#000000')
+        .replace(/stroke\s*:\s*(#f00|#00f|red|blue)/gi, 'stroke:#000000')
+        .replace(/fill\s*:\s*#[0-9a-fA-F]{3,6}/gi, 'fill:#ffffff');
+
+      // 注入高对比黑白基调与纯 SVG 文本（htmlLabels: false 确保 html-to-image 100% 完整导出矢量文字）
+      const initDirective =
+        '%%{init: {"theme": "base", "flowchart": {"curve": "basis", "htmlLabels": false, "padding": 12, "nodeSpacing": 38, "rankSpacing": 42, "useMaxWidth": true}, "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#000000", "primaryBorderColor": "#000000", "lineColor": "#000000", "secondaryColor": "#ffffff", "tertiaryColor": "#ffffff", "edgeLabelBackground": "#ffffff", "fontFamily": "\\"Songti SC\\", \\"SimSun\\", \\"STSong\\", \\"Noto Serif SC\\", serif", "fontSize": "13px"}}}%%';
+
+      if (!cleanCode.startsWith('%%{init:')) {
+        cleanCode = `${initDirective}\n${cleanCode}`;
+      }
+
+      try {
+        const mermaid = await getPrintMermaid();
+        if (!active) return;
+        mermaid.initialize({
+          startOnLoad: false,
+          securityLevel: 'loose',
+        });
+
+        const id = `print-mermaid-${Math.random().toString(36).slice(2, 10)}`;
+        const { svg } = await mermaid.render(id, cleanCode);
+        if (active) {
+          setSvgMarkup(svg);
+          setRenderFailed(false);
+        }
+      } catch (err) {
+        console.warn('Printable Mermaid render error:', err);
+        if (active) {
+          setRenderFailed(true);
+        }
+      }
+    };
+
+    renderPrintSvg();
+    return () => {
+      active = false;
+    };
+  }, [code]);
+
+  return (
+    <div className="border border-black p-2.5 bg-white text-black space-y-1.5">
+      <div className="text-center font-bold text-[13px] text-black">
+        【{title || '逻辑关系图'}】
+      </div>
+      {svgMarkup ? (
+        <div
+          className="w-full flex justify-center items-center py-1 [&_svg]:max-w-full [&_svg]:h-auto [&_svg]:mx-auto"
+          dangerouslySetInnerHTML={{ __html: svgMarkup }}
+        />
+      ) : renderFailed ? (
+        <pre className="font-mono text-[11px] text-black whitespace-pre-wrap leading-tight text-left bg-[#fafaf9] p-2 border border-[#a8a29e]">
+          {code}
+        </pre>
+      ) : (
+        <div className="py-4 text-center text-xs text-stone-500">
+          正在生成图表视图...
+        </div>
+      )}
+    </div>
+  );
+};
 
 // 智能分框算法
 function parseKnowledgeTextToCleanBoxes(text: string) {
@@ -101,10 +186,13 @@ function parseKnowledgeTextToCleanBoxes(text: string) {
 
 export const HistoryKnowledgeA4Export: React.FC<HistoryKnowledgeA4ExportProps> = ({
   selectedItems,
+  semester = 'up',
   onBack
 }) => {
   // 用户可自行更改的大标题
-  const [docTitle, setDocTitle] = useState<string>('初中世界历史核心考点');
+  const [docTitle, setDocTitle] = useState<string>(
+    semester === 'down' ? '初中世界历史（九年级下册）核心考点' : '初中世界历史（九年级上册）核心考点'
+  );
 
   // 当前预览缩放比例
   const [zoomScale, setZoomScale] = useState<number>(0.9);
@@ -136,6 +224,7 @@ export const HistoryKnowledgeA4Export: React.FC<HistoryKnowledgeA4ExportProps> =
       if (document.fonts?.ready) {
         await document.fonts.ready;
       }
+      const { toPng } = await import('html-to-image');
       const pagesToExport = targetPageIndex !== undefined ? [targetPageIndex] : pagedItems.map((_, idx) => idx);
 
       for (let i = 0; i < pagesToExport.length; i++) {
@@ -145,9 +234,8 @@ export const HistoryKnowledgeA4Export: React.FC<HistoryKnowledgeA4ExportProps> =
 
         setExportMessage(`正在渲染第 ${pageIdx + 1} 页 (4K~8K 超清画质)...`);
 
-        // 使用 html-to-image 现代 SVG 原生引擎渲染，原生支持 Tailwind CSS，彻底消除 oklch 颜色解析异常
         const imgData = await toPng(pageEl, {
-          pixelRatio: 4, // 4倍超采样，分辨率达到 3176px × 4492px (4K~8K 级别)
+          pixelRatio: 4,
           backgroundColor: '#ffffff',
           skipFonts: true,
           cacheBust: true,
@@ -185,6 +273,10 @@ export const HistoryKnowledgeA4Export: React.FC<HistoryKnowledgeA4ExportProps> =
       if (document.fonts?.ready) {
         await document.fonts.ready;
       }
+      const [{ jsPDF }, { toJpeg }] = await Promise.all([
+        import('jspdf'),
+        import('html-to-image')
+      ]);
       const pdf = new jsPDF({
         orientation: 'portrait',
         unit: 'mm',
@@ -199,7 +291,7 @@ export const HistoryKnowledgeA4Export: React.FC<HistoryKnowledgeA4ExportProps> =
         setExportMessage(`正在打包第 ${i + 1} / ${pagedItems.length} 页 A4 高清 PDF...`);
 
         const imgData = await toJpeg(pageEl, {
-          pixelRatio: 3, // 3倍高清像素采样，画质极佳且文件尺寸均衡
+          pixelRatio: 3,
           quality: 0.96,
           backgroundColor: '#ffffff',
           skipFonts: true,
@@ -252,10 +344,10 @@ export const HistoryKnowledgeA4Export: React.FC<HistoryKnowledgeA4ExportProps> =
         }
       `}</style>
 
-      {/* 顶部操作控制栏 (已按照图3删除顶部红框选中的文字及打印按钮) */}
-      <header className="sticky top-0 z-40 bg-white border-b border-stone-300 shadow-sm px-4 py-2.5 sm:px-6 no-print">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-          {/* 左侧：仅保留返回修改勾选按钮 */}
+      {/* 顶部操作控制栏 */}
+      <header className="sticky top-0 z-40 bg-white border-b border-stone-300 shadow-sm px-3 py-2.5 sm:px-5 no-print">
+        <div className="w-full flex flex-wrap items-center justify-between gap-3">
+          {/* 左侧：返回修改勾选按钮 */}
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -267,9 +359,8 @@ export const HistoryKnowledgeA4Export: React.FC<HistoryKnowledgeA4ExportProps> =
             </button>
           </div>
 
-          {/* 右侧：排版密度切换 + 缩放 + 导出操作 (超清图片4K~8K / PDF，已删除打印按钮) */}
+          {/* 右侧：排版密度切换 + 缩放 + 导出操作 */}
           <div className="flex flex-wrap items-center gap-2">
-            {/* 每页密度微调 */}
             <div className="flex items-center gap-1 text-xs text-stone-700 bg-stone-50 border border-stone-300 px-2 py-1 rounded-lg">
               <span className="text-[11px] font-bold">每页排版:</span>
               {[1, 2, 3].map((num) => (
@@ -288,7 +379,6 @@ export const HistoryKnowledgeA4Export: React.FC<HistoryKnowledgeA4ExportProps> =
               ))}
             </div>
 
-            {/* 预览缩放 */}
             <div className="hidden sm:flex items-center gap-1 bg-stone-50 border border-stone-300 px-1.5 py-0.5 rounded-lg text-xs">
               <button
                 type="button"
@@ -311,7 +401,6 @@ export const HistoryKnowledgeA4Export: React.FC<HistoryKnowledgeA4ExportProps> =
               </button>
             </div>
 
-            {/* 导出为 4K~8K 超高清图片 */}
             <button
               type="button"
               disabled={isExporting}
@@ -323,7 +412,6 @@ export const HistoryKnowledgeA4Export: React.FC<HistoryKnowledgeA4ExportProps> =
               <span>导出超清图片 (4K~8K)</span>
             </button>
 
-            {/* 导出为高清图片型 PDF */}
             <button
               type="button"
               disabled={isExporting}
@@ -337,7 +425,6 @@ export const HistoryKnowledgeA4Export: React.FC<HistoryKnowledgeA4ExportProps> =
           </div>
         </div>
 
-        {/* 导出处理中浮动提示 */}
         {isExporting && (
           <div className="fixed top-14 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-black/90 text-white border border-stone-700 shadow-2xl flex items-center gap-2 text-xs font-bold animate-pulse">
             <Sparkles className="w-4 h-4 text-emerald-400 animate-spin" />
@@ -364,7 +451,6 @@ export const HistoryKnowledgeA4Export: React.FC<HistoryKnowledgeA4ExportProps> =
                   marginBottom: `${(1 - zoomScale) * -150}px`
                 }}
               >
-                {/* 页面指示器 */}
                 <div className="w-[794px] max-w-full flex items-center justify-between text-xs text-stone-500 font-mono mb-2 px-1 no-print">
                   <span>第 {pageIdx + 1} 页 / 共 {pagedItems.length} 页 (A4 尺寸 210mm × 297mm)</span>
                   <button
@@ -392,7 +478,7 @@ export const HistoryKnowledgeA4Export: React.FC<HistoryKnowledgeA4ExportProps> =
                     fontFamily: '"Songti SC", "SimSun", "STSong", "Noto Serif SC", serif'
                   }}
                 >
-                  {/* A4 标头：用户可自行更改标题，已彻底删除原图一红框圈选的姓名/班级/得分栏及下方双横线 */}
+                  {/* A4 标头 */}
                   <div className="pb-3 mb-4 shrink-0 flex items-center justify-between gap-4 border-b border-black">
                     <div className="flex-1 flex items-center gap-2 group/title">
                       <input
@@ -410,24 +496,22 @@ export const HistoryKnowledgeA4Export: React.FC<HistoryKnowledgeA4ExportProps> =
                     </span>
                   </div>
 
-                  {/* 知识点内容列表：
-                      已按照要求修复：一页中只有一个知识点时，默认居上正常排列 (justify-start)，绝不放在最底部！
-                  */}
+                  {/* 知识点内容列表 */}
                   <div className="flex-1 flex flex-col justify-start space-y-4">
                     {pageItems.map((item) => {
-                      const lesson = WORLD_HISTORY_LESSONS.find((l) => l.id === item.lessonId);
+                      const lessonsForItem = getLessonsBySemester(item.semester);
+                      const lesson = lessonsForItem.find((l) => l.id === item.lessonId);
 
                       return (
                         <div
                           key={item.id}
                           className="border border-black p-3.5 space-y-2.5 bg-white text-black flex flex-col justify-start"
                         >
-                          {/* 条目标题：已删除图1中红框圈选的右侧【核心总结】等分类标签方框 */}
                           <div className="border-b border-black pb-1.5 flex items-center">
                             <div className="flex items-center gap-2 flex-wrap">
                               {lesson && (
                                 <span className="font-bold text-[13.5px] text-black">
-                                  【{lesson.lessonNum}·{lesson.title}】
+                                  【{item.semester === 'down' ? '九下' : '九上'} · {lesson.lessonNum} · {lesson.title}】
                                 </span>
                               )}
                               <h3 className="font-black text-[15px] text-black tracking-tight">
@@ -436,7 +520,7 @@ export const HistoryKnowledgeA4Export: React.FC<HistoryKnowledgeA4ExportProps> =
                             </div>
                           </div>
 
-                          {/* 1. 文本内容展示 (全表格/文字统一字号 13.5px) */}
+                          {/* 1. 文本内容展示 */}
                           {item.text && (
                             <div className="space-y-1.5 text-[13.5px] leading-relaxed text-black">
                               {parseKnowledgeTextToCleanBoxes(item.text).map((box, bIdx) => (
@@ -459,7 +543,7 @@ export const HistoryKnowledgeA4Export: React.FC<HistoryKnowledgeA4ExportProps> =
                             </div>
                           )}
 
-                          {/* 2. 表格展示 (统一字号 13.5px，纯黑白粗实线表格) */}
+                          {/* 2. 表格展示 */}
                           {item.tableData && (
                             <div className="space-y-1">
                               <table className="w-full text-left border-collapse border-2 border-black text-[13.5px]">
@@ -481,18 +565,23 @@ export const HistoryKnowledgeA4Export: React.FC<HistoryKnowledgeA4ExportProps> =
                                       key={rIdx}
                                       className="border-b border-black last:border-b-0"
                                     >
-                                      {row.map((cell, cIdx) => (
-                                        <td
-                                          key={cIdx}
-                                          className="py-1.5 px-2.5 border-r border-black last:border-r-0 align-top text-black"
-                                        >
-                                          {cell.split('\n').map((line, lIdx) => (
-                                            <p key={lIdx} className={lIdx > 0 ? 'mt-0.5' : ''}>
-                                              {line}
-                                            </p>
-                                          ))}
-                                        </td>
-                                      ))}
+                                      {row.map((cell, cIdx) => {
+                                        if (cell === '__SPAN_LEFT__') return null;
+                                        const isSpanNext = row[cIdx + 1] === '__SPAN_LEFT__';
+                                        return (
+                                          <td
+                                            key={cIdx}
+                                            colSpan={isSpanNext ? 2 : undefined}
+                                            className="py-1.5 px-2.5 border-r border-black last:border-r-0 align-top text-black"
+                                          >
+                                            {cell.split('\n').map((line, lIdx) => (
+                                              <p key={lIdx} className={lIdx > 0 ? 'mt-0.5' : ''}>
+                                                {line}
+                                              </p>
+                                            ))}
+                                          </td>
+                                        );
+                                      })}
                                     </tr>
                                   ))}
                                 </tbody>
@@ -506,23 +595,17 @@ export const HistoryKnowledgeA4Export: React.FC<HistoryKnowledgeA4ExportProps> =
                             </div>
                           )}
 
-                          {/* 3. 公式/图表转换为标准黑白流程结构 */}
+                          {/* 3. Mermaid 公式/流程图直接渲染为矢量预览视图打印，不再输出原始代码 */}
                           {item.codeDiagram && (
-                            <div className="border border-black p-2 text-center text-xs space-y-1">
-                              <span className="font-bold text-[13px] block text-black">
-                                【{item.codeDiagram.title || '逻辑关系图'}】
-                              </span>
-                              <pre className="font-mono text-[12px] text-black whitespace-pre-wrap leading-tight text-left bg-[#fafaf9] p-2 border border-[#a8a29e]">
-                                {item.codeDiagram.code}
-                              </pre>
-                            </div>
+                            <PrintableMermaidDiagram
+                              code={item.codeDiagram.code}
+                              title={item.codeDiagram.title || item.title}
+                            />
                           )}
                         </div>
                       );
                     })}
                   </div>
-
-                  {/* 已彻底删除图2中红框圈选的底部版权与防伪标识 */}
                 </div>
               </div>
             );

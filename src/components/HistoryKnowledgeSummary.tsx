@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, Suspense, lazy } from 'react';
 import {
   ArrowLeft,
   Copy,
@@ -11,23 +11,27 @@ import {
   Table as TableIcon,
   Sparkles,
   Layers,
-  FileDown
+  FileDown,
+  Loader2
 } from 'lucide-react';
 import {
   HistoryKnowledgeItem,
-  WORLD_HISTORY_LESSONS,
+  HistorySemester,
   INITIAL_KNOWLEDGE_SUMMARY_DATA,
-  KnowledgeCategoryType
+  KnowledgeCategoryType,
+  getLessonsBySemester
 } from '../data/historyKnowledgeSummaryData';
 import { VisualChartRenderer } from './VisualChartRenderer';
-import { HistoryKnowledgeA4Export } from './HistoryKnowledgeA4Export';
+
+const HistoryKnowledgeA4Export = lazy(() =>
+  import('./HistoryKnowledgeA4Export').then((m) => ({ default: m.HistoryKnowledgeA4Export }))
+);
 
 interface HistoryKnowledgeSummaryProps {
   onBack: () => void;
   deviceMode?: 'mobile' | 'desktop';
 }
 
-// 预设主题色彩映射
 const COLOR_THEMES = {
   red: {
     headerBg: 'bg-gradient-to-r from-red-700 to-rose-700 text-white',
@@ -86,10 +90,6 @@ interface ParsedKnowledgeBox {
   content: string;
 }
 
-// 智能分框算法：
-// 1. 换行的优先级大于冒号
-// 2. 如果连续行带序号（1. 2. 3. 或 ① ② 或 *），与前导标题合并为完整条目框
-// 3. 如果单行内有逗号/分号且两边各带独立冒号（如“工业革命开始标志：...，工业革命标志：...”），以标点为准分裂为两个框
 function parseKnowledgeTextToBoxes(text: string): ParsedKnowledgeBox[] {
   const result: ParsedKnowledgeBox[] = [];
   const rawParagraphs = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
@@ -98,7 +98,6 @@ function parseKnowledgeTextToBoxes(text: string): ParsedKnowledgeBox[] {
   while (i < rawParagraphs.length) {
     const line = rawParagraphs[i];
 
-    // 检查本行后面是否紧随序号子项列表
     const bullets: string[] = [];
     let j = i + 1;
     while (j < rawParagraphs.length) {
@@ -129,7 +128,6 @@ function parseKnowledgeTextToBoxes(text: string): ParsedKnowledgeBox[] {
       continue;
     }
 
-    // 单行检查：是否包含多个用标点隔开且都有冒号的知识点短语
     const commaParts = line.split(/[，,；;]/).map((s) => s.trim()).filter(Boolean);
     const partsWithColon = commaParts.filter((s) => /[:：]/.test(s));
 
@@ -152,7 +150,6 @@ function parseKnowledgeTextToBoxes(text: string): ParsedKnowledgeBox[] {
       continue;
     }
 
-    // 普通行
     const colonMatch = line.match(/^([^：:]{2,25})[：:](.*)$/);
     if (colonMatch) {
       result.push({
@@ -174,8 +171,10 @@ function parseKnowledgeTextToBoxes(text: string): ParsedKnowledgeBox[] {
 export const HistoryKnowledgeSummary: React.FC<HistoryKnowledgeSummaryProps> = ({
   onBack,
 }) => {
-  // 加载知识点列表
   const [items] = useState<HistoryKnowledgeItem[]>(INITIAL_KNOWLEDGE_SUMMARY_DATA);
+
+  // 分册选择：'up' = 初三上（九年级上册），'down' = 初三下（九年级下册）
+  const [selectedSemester, setSelectedSemester] = useState<HistorySemester>('down');
 
   // 当前选中的课时：0 表示“全部 22 课”，1-22 表示具体课时
   const [selectedLessonId, setSelectedLessonId] = useState<number>(0);
@@ -189,15 +188,30 @@ export const HistoryKnowledgeSummary: React.FC<HistoryKnowledgeSummaryProps> = (
   // 复制反馈状态
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  // 目录弹窗状态 (1~22竖向表格目录，只需课时和名称)
+  // 目录弹窗状态
   const [isDirectoryOpen, setIsDirectoryOpen] = useState<boolean>(false);
 
-  // 知识点导出模式状态 (开启后方框整体缩小，左上角显示勾选框，右下角显示绿色打勾悬浮按钮)
+  // 知识点导出模式状态
   const [isExportSelectMode, setIsExportSelectMode] = useState<boolean>(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [isA4PageOpen, setIsA4PageOpen] = useState<boolean>(false);
 
-  // 勾选/取消勾选单个知识点
+  const currentLessons = useMemo(
+    () => getLessonsBySemester(selectedSemester),
+    [selectedSemester]
+  );
+
+  const semesterItems = useMemo(
+    () => items.filter((item) => item.semester === selectedSemester),
+    [items, selectedSemester]
+  );
+
+  const handleSwitchSemester = (sem: HistorySemester) => {
+    setSelectedSemester(sem);
+    setSelectedLessonId(0);
+    setSelectedIds(new Set());
+  };
+
   const toggleSelectItem = (id: string) => {
     setSelectedIds((prev) => {
       const next = new Set(prev);
@@ -210,7 +224,6 @@ export const HistoryKnowledgeSummary: React.FC<HistoryKnowledgeSummaryProps> = (
     });
   };
 
-  // 全选当前可见知识点
   const handleSelectAllVisible = () => {
     setSelectedIds((prev) => {
       const next = new Set(prev);
@@ -219,12 +232,10 @@ export const HistoryKnowledgeSummary: React.FC<HistoryKnowledgeSummaryProps> = (
     });
   };
 
-  // 清空已勾选知识点
   const handleClearSelected = () => {
     setSelectedIds(new Set());
   };
 
-  // 切换折叠
   const toggleCollapse = (id: string) => {
     setCollapsedMap((prev) => ({
       ...prev,
@@ -232,10 +243,10 @@ export const HistoryKnowledgeSummary: React.FC<HistoryKnowledgeSummaryProps> = (
     }));
   };
 
-  // 复制知识点内容
   const handleCopyItem = (item: HistoryKnowledgeItem) => {
-    const lesson = WORLD_HISTORY_LESSONS.find((l) => l.id === item.lessonId);
-    let text = `【${lesson ? `${lesson.lessonNum} ${lesson.title}` : ''}】${item.title}\n\n`;
+    const lesson = getLessonsBySemester(item.semester).find((l) => l.id === item.lessonId);
+    const semText = item.semester === 'down' ? '九年级下册' : '九年级上册';
+    let text = `【${semText} ${lesson ? `${lesson.lessonNum} ${lesson.title}` : ''}】${item.title}\n\n`;
 
     if (item.text) {
       text += item.text + '\n\n';
@@ -244,7 +255,7 @@ export const HistoryKnowledgeSummary: React.FC<HistoryKnowledgeSummaryProps> = (
     if (item.tableData) {
       text += item.tableData.headers.join('\t') + '\n';
       item.tableData.rows.forEach((row) => {
-        text += row.join('\t') + '\n';
+        text += row.filter((c) => c !== '__SPAN_LEFT__').join('\t') + '\n';
       });
       if (item.tableData.note) text += `\n${item.tableData.note}\n`;
     }
@@ -259,66 +270,99 @@ export const HistoryKnowledgeSummary: React.FC<HistoryKnowledgeSummaryProps> = (
     });
   };
 
-  // 每节课拥有的知识点数量统计
+  // 当前分册每节课拥有的知识点数量统计
   const lessonCounts = useMemo(() => {
     const counts: { [lessonId: number]: number } = {};
-    items.forEach((item) => {
+    semesterItems.forEach((item) => {
       counts[item.lessonId] = (counts[item.lessonId] || 0) + 1;
     });
     return counts;
-  }, [items]);
+  }, [semesterItems]);
 
-  // 根据课时和分类共同过滤知识点列表
+  // 根据分册、课时和分类共同过滤知识点列表
   const filteredItems = useMemo(() => {
-    return items.filter((item) => {
-      // 课时过滤
+    return semesterItems.filter((item) => {
       if (selectedLessonId !== 0 && item.lessonId !== selectedLessonId) {
         return false;
       }
-      // 分类过滤（大分类、文字、表格、公式）
       if (selectedCategory !== 'all' && item.type !== selectedCategory) {
         return false;
       }
       return true;
     });
-  }, [items, selectedLessonId, selectedCategory]);
+  }, [semesterItems, selectedLessonId, selectedCategory]);
 
   // 若已进入 A4 黑白打印页面，全屏切换展示
   if (isA4PageOpen) {
     const exportList = items.filter((it) => selectedIds.has(it.id));
     return (
-      <HistoryKnowledgeA4Export
-        selectedItems={exportList.length > 0 ? exportList : filteredItems}
-        onBack={() => setIsA4PageOpen(false)}
-      />
+      <Suspense
+        fallback={
+          <div className="w-full min-h-screen bg-stone-100 flex flex-col items-center justify-center gap-3">
+            <Loader2 className="w-7 h-7 text-[#8C2E22] animate-spin" />
+            <span className="text-xs font-serif text-[#7A6E5E]">正在打开打印排版界面...</span>
+          </div>
+        }
+      >
+        <HistoryKnowledgeA4Export
+          selectedItems={exportList.length > 0 ? exportList : filteredItems}
+          semester={selectedSemester}
+          onBack={() => setIsA4PageOpen(false)}
+        />
+      </Suspense>
     );
   }
 
   return (
-    <div className="w-full min-h-screen bg-[#FDFBF7] flex flex-col font-sans select-none pb-12">
-      {/* 顶部极简导航栏 */}
-      <header className="sticky top-0 z-30 bg-[#FDFBF7]/95 backdrop-blur-md border-b border-[#E8DEC9] shadow-2xs py-1.5 md:py-3.5 px-2.5 sm:px-6 md:px-8">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
-          {/* 左侧：返回按钮 + 标题 */}
-          <div className="flex items-center gap-1.5 md:gap-3 shrink-0">
+    <div className="w-full min-h-screen bg-[#FDFBF7] flex flex-col font-sans select-none pb-12 overflow-x-clip">
+      {/* 顶部导航栏：返回按钮贴左，工具与完成/导出按钮靠右且不溢出 */}
+      <header className="sticky top-0 z-30 bg-[#FDFBF7]/95 backdrop-blur-md border-b border-[#E8DEC9] shadow-2xs">
+        <div className="w-full px-2.5 sm:px-4 md:px-5 py-1.5 md:py-3 flex flex-wrap items-center justify-between gap-2">
+          {/* 左侧：靠左返回按钮 + 标题 + 初三上/初三下切换器 */}
+          <div className="flex items-center gap-1.5 md:gap-3 min-w-0 flex-wrap">
             <button
               type="button"
               onClick={onBack}
-              className="p-1 md:py-2 md:px-3 rounded-lg md:rounded-xl bg-white hover:bg-[#F3ECE0] text-[#7C2D12] border border-[#DDD0BC] transition-all cursor-pointer shadow-xs active:scale-95 flex items-center gap-1 text-xs md:text-sm font-bold shrink-0"
+              className="px-2 py-1 md:py-2 md:px-3 rounded-lg md:rounded-xl bg-white hover:bg-[#F3ECE0] text-[#7C2D12] border border-[#DDD0BC] transition-all cursor-pointer shadow-xs active:scale-95 flex items-center gap-1 text-xs md:text-sm font-bold shrink-0"
               title="返回学科工具中心"
             >
               <ArrowLeft className="w-3.5 h-3.5 md:w-4 md:h-4 text-[#8C2E22]" />
-              <span className="hidden sm:inline">返回</span>
+              <span>返回</span>
             </button>
 
-            <h1 className="text-sm md:text-xl lg:text-2xl font-bold font-serif text-[#1F1C18] truncate">
+            <h1 className="text-sm md:text-xl lg:text-2xl font-bold font-serif text-[#1F1C18] truncate whitespace-nowrap">
               历史知识点汇总
             </h1>
+
+            {/* 初三上 / 初三下切换器 */}
+            <div className="flex items-center bg-[#EAE0CE] p-0.5 md:p-1 rounded-lg md:rounded-xl border border-[#DDD0BC]">
+              <button
+                type="button"
+                onClick={() => handleSwitchSemester('up')}
+                className={`px-2 py-0.5 md:px-3 md:py-1 rounded md:rounded-lg text-[11px] md:text-xs font-serif font-bold transition-all cursor-pointer whitespace-nowrap ${
+                  selectedSemester === 'up'
+                    ? 'bg-[#8C2E22] text-white shadow-xs'
+                    : 'text-[#5C4D3E] hover:text-[#1F1B17]'
+                }`}
+              >
+                初三上
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSwitchSemester('down')}
+                className={`px-2 py-0.5 md:px-3 md:py-1 rounded md:rounded-lg text-[11px] md:text-xs font-serif font-bold transition-all cursor-pointer whitespace-nowrap ${
+                  selectedSemester === 'down'
+                    ? 'bg-[#8C2E22] text-white shadow-xs'
+                    : 'text-[#5C4D3E] hover:text-[#1F1B17]'
+                }`}
+              >
+                初三下
+              </button>
+            </div>
           </div>
 
-          {/* 右侧：分类筛选（大分类 / 文字 / 表格 / 公式） + 目录按钮 */}
-          <div className="flex items-center gap-1.5 md:gap-3 shrink-0">
-            {/* 分类筛选器：全部 | 大分类 | 文字 | 表格 | 公式 */}
+          {/* 右侧：分类筛选（大分类 / 文字 / 表格 / 公式） + 目录按钮 + 完成/导出按钮 */}
+          <div className="flex items-center gap-1.5 md:gap-2.5 flex-wrap justify-end max-w-full">
             <div className="flex items-center bg-[#EAE0CE] p-0.5 md:p-1 rounded-lg md:rounded-xl">
               {[
                 { key: 'all', label: '全部' },
@@ -335,11 +379,10 @@ export const HistoryKnowledgeSummary: React.FC<HistoryKnowledgeSummaryProps> = (
                     onClick={() => {
                       setSelectedCategory(cat.key as 'all' | KnowledgeCategoryType);
                       if (cat.key === 'major') {
-                        // 切换到大分类时默认切回全部22课，方便一次性饱览4大表格
                         setSelectedLessonId(0);
                       }
                     }}
-                    className={`px-1.5 py-0.5 md:px-3 md:py-1.5 rounded md:rounded-lg text-[10px] md:text-xs lg:text-sm font-serif font-bold transition-all cursor-pointer whitespace-nowrap ${
+                    className={`px-1.5 py-0.5 md:px-2.5 md:py-1 rounded md:rounded-lg text-[10px] md:text-xs lg:text-sm font-serif font-bold transition-all cursor-pointer whitespace-nowrap ${
                       isActive
                         ? 'bg-white text-[#8C2E22] shadow-xs'
                         : 'text-[#695C4C] hover:text-[#1F1B17]'
@@ -351,83 +394,91 @@ export const HistoryKnowledgeSummary: React.FC<HistoryKnowledgeSummaryProps> = (
               })}
             </div>
 
-            {/* 目录按钮 */}
             <button
               type="button"
               onClick={() => setIsDirectoryOpen(true)}
-              className="flex items-center gap-1 px-2 py-1 md:px-3.5 md:py-1.5 rounded-lg md:rounded-xl bg-white hover:bg-[#F5EDE1] text-[#8C2E22] border border-[#DDD0BC] text-xs md:text-sm font-bold shadow-xs transition-all cursor-pointer active:scale-95 whitespace-nowrap"
+              className="flex items-center gap-1 px-2 py-1 md:px-3 md:py-1.5 rounded-lg md:rounded-xl bg-white hover:bg-[#F5EDE1] text-[#8C2E22] border border-[#DDD0BC] text-xs md:text-sm font-bold shadow-xs transition-all cursor-pointer active:scale-95 whitespace-nowrap"
               title="查看1~22课目录"
             >
               <ListOrdered className="w-3.5 h-3.5 md:w-4 md:h-4 text-[#8C2E22]" />
               <span>目录</span>
             </button>
 
-            {/* 右上角导出按钮 */}
-            <button
-              type="button"
-              onClick={() => {
-                setIsExportSelectMode((prev) => {
-                  const next = !prev;
-                  if (next && selectedIds.size === 0) {
+            {isExportSelectMode ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (selectedIds.size === 0) return;
+                    setIsA4PageOpen(true);
+                  }}
+                  disabled={selectedIds.size === 0}
+                  className="flex items-center gap-1 px-2.5 py-1 md:px-3.5 md:py-1.5 rounded-lg md:rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-stone-300 disabled:text-stone-500 text-white text-xs md:text-sm font-bold shadow-sm transition-all cursor-pointer active:scale-95 whitespace-nowrap"
+                  title="完成选择并跳转到打印页面"
+                >
+                  <Check className="w-3.5 h-3.5 md:w-4 md:h-4 stroke-[2.5]" />
+                  <span>完成{selectedIds.size > 0 ? ` (${selectedIds.size})` : ''}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsExportSelectMode(false)}
+                  className="flex items-center gap-1 px-2 py-1 md:px-3 md:py-1.5 rounded-lg md:rounded-xl bg-white hover:bg-stone-100 text-stone-700 border border-[#DDD0BC] text-xs md:text-sm font-bold shadow-xs transition-all cursor-pointer active:scale-95 whitespace-nowrap"
+                  title="退出导出勾选模式"
+                >
+                  <X className="w-3.5 h-3.5 md:w-4 md:h-4" />
+                  <span>退出选择</span>
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  if (selectedIds.size === 0) {
                     setSelectedIds(new Set(filteredItems.map((it) => it.id)));
                   }
-                  return next;
-                });
-              }}
-              className={`flex items-center gap-1 px-2 py-1 md:px-3.5 md:py-1.5 rounded-lg md:rounded-xl text-xs md:text-sm font-bold shadow-xs transition-all cursor-pointer active:scale-95 whitespace-nowrap ${
-                isExportSelectMode
-                  ? 'bg-emerald-700 text-white border border-emerald-700 shadow-md ring-2 ring-emerald-300'
-                  : 'bg-white hover:bg-[#F5EDE1] text-[#8C2E22] border border-[#DDD0BC]'
-              }`}
-              title="勾选知识点并导出为A4黑白打印页"
-            >
-              <FileDown className="w-3.5 h-3.5 md:w-4 md:h-4" />
-              <span>{isExportSelectMode ? '退出选择' : '导出'}</span>
-            </button>
+                  setIsExportSelectMode(true);
+                }}
+                className="flex items-center gap-1 px-2 py-1 md:px-3.5 md:py-1.5 rounded-lg md:rounded-xl bg-white hover:bg-[#F5EDE1] text-[#8C2E22] border border-[#DDD0BC] text-xs md:text-sm font-bold shadow-xs transition-all cursor-pointer active:scale-95 whitespace-nowrap"
+                title="勾选知识点并导出为A4黑白打印页"
+              >
+                <FileDown className="w-3.5 h-3.5 md:w-4 md:h-4" />
+                <span>导出</span>
+              </button>
+            )}
           </div>
         </div>
+
+        {/* 导出勾选模式提示与快捷工具栏（与顶栏同属 sticky header，绝不遮挡或溢出） */}
+        {isExportSelectMode && (
+          <div className="bg-emerald-50 border-t border-emerald-200 py-1.5 md:py-2 px-2.5 sm:px-4 md:px-5 flex flex-wrap items-center justify-between gap-2 text-xs md:text-sm font-sans text-emerald-900">
+            <div className="flex items-center gap-2">
+              <span className="font-bold">导出勾选模式：</span>
+              <span className="text-emerald-800">
+                已选中 <strong className="font-mono text-emerald-950 font-black">{selectedIds.size}</strong> 项知识点
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5 text-xs flex-wrap">
+              <button
+                type="button"
+                onClick={handleSelectAllVisible}
+                className="px-2 py-0.5 rounded bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold cursor-pointer transition-colors"
+              >
+                全选当前显示 ({filteredItems.length})
+              </button>
+              <button
+                type="button"
+                onClick={handleClearSelected}
+                className="px-2 py-0.5 rounded bg-white hover:bg-red-50 text-stone-700 hover:text-red-700 border border-stone-300 font-bold cursor-pointer transition-colors"
+              >
+                清空勾选
+              </button>
+            </div>
+          </div>
+        )}
       </header>
 
-      {/* 导出勾选模式提示与快捷工具栏 */}
-      {isExportSelectMode && (
-        <div className="bg-emerald-50 border-b border-emerald-200 py-1.5 md:py-2 px-2.5 sm:px-6 md:px-8 flex flex-wrap items-center justify-between gap-2 text-xs md:text-sm font-sans text-emerald-900 animate-in fade-in duration-200 sticky top-[49px] md:top-[65px] z-25 shadow-xs">
-          <div className="flex items-center gap-2">
-            <span className="font-bold flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse" />
-              <span>导出勾选模式：</span>
-            </span>
-            <span className="text-emerald-800">
-              已选中 <strong className="font-mono text-emerald-950 font-black">{selectedIds.size}</strong> 项知识点
-            </span>
-          </div>
-
-          <div className="flex items-center gap-1.5 text-xs">
-            <button
-              type="button"
-              onClick={handleSelectAllVisible}
-              className="px-2 py-0.5 rounded bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold cursor-pointer transition-colors"
-            >
-              全选当前显示 ({filteredItems.length})
-            </button>
-            <button
-              type="button"
-              onClick={handleClearSelected}
-              className="px-2 py-0.5 rounded bg-white hover:bg-red-50 text-stone-700 hover:text-red-700 border border-stone-300 font-bold cursor-pointer transition-colors"
-            >
-              清空勾选
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsExportSelectMode(false)}
-              className="px-2 py-0.5 rounded bg-stone-200 hover:bg-stone-300 text-stone-700 font-bold cursor-pointer transition-colors"
-            >
-              取消
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* 22课时横向滚动导航条（手机端小而紧凑，电脑端大而舒适） */}
+      {/* 22课时横向滚动导航条 */}
       <div className="bg-[#FAF3E8] border-b border-[#E8DEC9] py-1.5 md:py-3 px-2.5 sm:px-6 md:px-8">
         <div className="max-w-7xl mx-auto flex items-center gap-1.5 md:gap-2.5 overflow-x-auto no-scrollbar pb-0.5">
           <button
@@ -439,25 +490,25 @@ export const HistoryKnowledgeSummary: React.FC<HistoryKnowledgeSummaryProps> = (
                 : 'bg-white text-[#6B5A49] border border-[#DDD0BC] hover:border-[#8C2E22]'
             }`}
           >
-            <span>全部 22 课</span>
-            {items.length > 0 && (
+            <span>{selectedSemester === 'down' ? '九下全部' : '九上全部'}</span>
+            {semesterItems.length > 0 && (
               <span
                 className={`text-[9px] md:text-xs px-1.5 py-0.2 rounded-full font-sans ${
                   selectedLessonId === 0 ? 'bg-white/20 text-white' : 'bg-[#EAE0CE] text-[#554738]'
                 }`}
               >
-                {items.length}
+                {semesterItems.length}
               </span>
             )}
           </button>
 
-          {WORLD_HISTORY_LESSONS.map((lesson) => {
+          {currentLessons.map((lesson) => {
             const count = lessonCounts[lesson.id] || 0;
             const isSelected = selectedLessonId === lesson.id;
 
             return (
               <button
-                key={lesson.id}
+                key={`${selectedSemester}-${lesson.id}`}
                 type="button"
                 onClick={() => setSelectedLessonId(lesson.id)}
                 className={`px-2.5 py-1 md:px-3.5 md:py-1.5 rounded-lg md:rounded-xl text-[11px] md:text-sm font-serif font-bold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
@@ -486,20 +537,23 @@ export const HistoryKnowledgeSummary: React.FC<HistoryKnowledgeSummaryProps> = (
         </div>
       </div>
 
-      {/* 主展示区（手机端紧凑省空间，电脑端大比例舒适阅读） */}
+      {/* 主展示区 */}
       <main className="max-w-7xl w-full mx-auto px-2.5 sm:px-6 md:px-8 py-3.5 md:py-7 space-y-4 md:space-y-7 flex-1">
         {filteredItems.length === 0 ? (
           <div className="py-20 text-center text-[#786A5A] text-sm md:text-base font-serif space-y-3">
-            <p>当前课时暂无该分类的知识点</p>
-            {selectedCategory === 'major' && selectedLessonId !== 0 && (
+            <p>当前课时暂无该分类的知识点（后续可继续补充录入）</p>
+            {selectedLessonId !== 0 && (
               <div>
                 <button
                   type="button"
-                  onClick={() => setSelectedLessonId(0)}
+                  onClick={() => {
+                    setSelectedLessonId(0);
+                    setSelectedCategory('all');
+                  }}
                   className="px-3.5 py-1.5 rounded-xl bg-[#8C2E22] text-white text-xs md:text-sm font-bold shadow-xs hover:bg-[#742318] transition-all cursor-pointer inline-flex items-center gap-1.5"
                 >
                   <Layers className="w-3.5 h-3.5" />
-                  <span>切换至【全部 22 课】查看全部 4 大核心汇总表</span>
+                  <span>查看{selectedSemester === 'down' ? '初三下' : '初三上'}全部已录入知识点</span>
                 </button>
               </div>
             )}
@@ -509,7 +563,7 @@ export const HistoryKnowledgeSummary: React.FC<HistoryKnowledgeSummaryProps> = (
             {filteredItems.map((item) => {
               const themeStyle = COLOR_THEMES[item.colorTheme] || COLOR_THEMES.blue;
               const isCollapsed = !!collapsedMap[item.id];
-              const lesson = WORLD_HISTORY_LESSONS.find((l) => l.id === item.lessonId);
+              const lesson = currentLessons.find((l) => l.id === item.lessonId);
               const catInfo = CATEGORY_LABELS[item.type] || CATEGORY_LABELS.text;
               const isChecked = selectedIds.has(item.id);
 
@@ -527,7 +581,6 @@ export const HistoryKnowledgeSummary: React.FC<HistoryKnowledgeSummaryProps> = (
                       : ''
                   }`}
                 >
-                  {/* 导出模式时在左侧每个方框左上角添加一个方框用来勾选 */}
                   {isExportSelectMode && (
                     <div
                       onClick={(e) => {
@@ -548,17 +601,19 @@ export const HistoryKnowledgeSummary: React.FC<HistoryKnowledgeSummaryProps> = (
                     </div>
                   )}
 
-                  {/* 卡片头部（课时 + 分类标签 + 标题） */}
+                  {/* 卡片头部 */}
                   <div className={`p-3 md:p-5 md:px-6 ${themeStyle.headerBg} flex flex-wrap items-center justify-between gap-2 md:gap-3 ${isExportSelectMode ? 'pl-9 md:pl-12' : ''}`}>
                     <div className="flex items-center gap-2 md:gap-3 min-w-0">
                       <div>
-                        <div className="flex items-center gap-1.5 md:gap-2 mb-1">
+                        <div className="flex items-center gap-1.5 md:gap-2 mb-1 flex-wrap">
+                          <span className="text-[10px] md:text-xs font-bold px-2 py-0.5 rounded-full bg-black/20 text-white border border-white/20">
+                            {item.semester === 'down' ? '初三下' : '初三上'}
+                          </span>
                           {lesson && (
                             <span className="text-[10px] md:text-xs font-bold px-2 md:px-2.5 py-0.5 rounded-full bg-white/20 text-white backdrop-blur-xs border border-white/25 truncate max-w-[200px] md:max-w-none">
                               {lesson.lessonNum} · {lesson.title}
                             </span>
                           )}
-                          {/* 分类标签：大分类 / 文字 / 表格 / 公式 */}
                           <span className={`text-[9px] md:text-xs font-bold px-2 py-0.5 rounded-full ${themeStyle.badge}`}>
                             {catInfo.label}
                           </span>
@@ -569,8 +624,7 @@ export const HistoryKnowledgeSummary: React.FC<HistoryKnowledgeSummaryProps> = (
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1.5 md:gap-2.5">
-                      {/* 一键复制按钮 */}
+                    <div className="flex items-center gap-1.5 md:gap-2.5" onClick={(e) => e.stopPropagation()}>
                       <button
                         type="button"
                         onClick={() => handleCopyItem(item)}
@@ -590,7 +644,6 @@ export const HistoryKnowledgeSummary: React.FC<HistoryKnowledgeSummaryProps> = (
                         )}
                       </button>
 
-                      {/* 折叠/展开按钮 */}
                       <button
                         type="button"
                         onClick={() => toggleCollapse(item.id)}
@@ -609,7 +662,7 @@ export const HistoryKnowledgeSummary: React.FC<HistoryKnowledgeSummaryProps> = (
                   {/* 卡片主体 */}
                   {!isCollapsed && (
                     <div className="p-3 md:p-6 space-y-3.5 md:space-y-5">
-                      {/* 1. 文本内容（优化手机版文本字号大2号：从14.5px放大到17px，桌面不变；按标点与换行智能分框） */}
+                      {/* 1. 文本内容 */}
                       {item.text && (
                         <div className="space-y-2.5 md:space-y-3.5">
                           {parseKnowledgeTextToBoxes(item.text).map((box, bIdx) => (
@@ -666,10 +719,13 @@ export const HistoryKnowledgeSummary: React.FC<HistoryKnowledgeSummaryProps> = (
                                     }`}
                                   >
                                     {row.map((cell, cIdx) => {
+                                      if (cell === '__SPAN_LEFT__') return null;
+                                      const isSpanNext = row[cIdx + 1] === '__SPAN_LEFT__';
                                       const isHighlighted = item.tableData?.highlightColumns?.includes(cIdx);
                                       return (
                                         <td
                                           key={cIdx}
+                                          colSpan={isSpanNext ? 2 : undefined}
                                           className={`py-2 px-3 md:py-3 md:px-4 border-r border-[#EFE5D5] last:border-r-0 leading-relaxed align-top ${
                                             isHighlighted
                                               ? `${themeStyle.highlightCol} font-semibold`
@@ -698,7 +754,7 @@ export const HistoryKnowledgeSummary: React.FC<HistoryKnowledgeSummaryProps> = (
                         </div>
                       )}
 
-                      {/* 3. 公式图表展示（平滑曲线，字体与红框王权与教权一样大且清晰） */}
+                      {/* 3. 公式图表展示 */}
                       {item.codeDiagram && (
                         <div className="pt-1">
                           <VisualChartRenderer
@@ -709,6 +765,7 @@ export const HistoryKnowledgeSummary: React.FC<HistoryKnowledgeSummaryProps> = (
                           />
                         </div>
                       )}
+
                     </div>
                   )}
                 </article>
@@ -718,21 +775,22 @@ export const HistoryKnowledgeSummary: React.FC<HistoryKnowledgeSummaryProps> = (
         )}
       </main>
 
-      {/* 极简竖向目录弹窗 (仅包含课时和名称，不带任何多余杂质) */}
+      {/* 极简竖向目录弹窗 */}
       {isDirectoryOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-150"
           onClick={() => setIsDirectoryOpen(false)}
         >
           <div
-            className="bg-[#FCFAF7] border-2 border-[#8C2E22] rounded-2xl max-w-lg w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden"
+            className="bg-[#FCFAF7] border-2 border-[#8C2E22] rounded-2xl max-w-xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* 目录顶栏 */}
             <div className="p-3.5 bg-gradient-to-r from-red-800 to-rose-800 text-white flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">
                 <ListOrdered className="w-5 h-5" />
-                <h3 className="font-serif font-bold text-base md:text-lg">世界历史 1~22 课目录</h3>
+                <h3 className="font-serif font-bold text-base md:text-lg">
+                  世界历史（{selectedSemester === 'down' ? '九年级下册' : '九年级上册'}）1~22 课目录
+                </h3>
               </div>
               <button
                 type="button"
@@ -744,43 +802,57 @@ export const HistoryKnowledgeSummary: React.FC<HistoryKnowledgeSummaryProps> = (
               </button>
             </div>
 
-            {/* 1~22 纯粹竖向表格目录 (只保留课时与名称) */}
             <div className="p-3 overflow-y-auto flex-1">
               <table className="w-full text-left border-collapse border border-[#DDD0BC] text-xs sm:text-sm font-serif">
                 <thead>
                   <tr className="bg-[#F4ECE0] text-[#33261C] border-b border-[#DDD0BC] font-bold">
                     <th className="py-2 px-3 border-r border-[#DDD0BC] w-20 text-center">课时</th>
                     <th className="py-2 px-3">课程名称</th>
+                    <th className="py-2 px-3 w-16 text-center">条数</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#EFE5D5]">
-                  {WORLD_HISTORY_LESSONS.map((lesson) => {
+                  {currentLessons.map((lesson, idx) => {
                     const isSelected = selectedLessonId === lesson.id;
+                    const prevUnit = idx > 0 ? currentLessons[idx - 1].unit : undefined;
+                    const showUnitHeader = lesson.unit && lesson.unit !== prevUnit;
+                    const count = lessonCounts[lesson.id] || 0;
+
                     return (
-                      <tr
-                        key={lesson.id}
-                        onClick={() => {
-                          setSelectedLessonId(lesson.id);
-                          setIsDirectoryOpen(false);
-                        }}
-                        className={`transition-colors cursor-pointer ${
-                          isSelected
-                            ? 'bg-[#FDF0ED] font-bold text-[#8C2E22]'
-                            : 'hover:bg-[#FAF5EC] text-[#2B231C]'
-                        }`}
-                      >
-                        <td className="py-2 px-3 border-r border-[#EFE5D5] text-center font-bold">
-                          {lesson.lessonNum}
-                        </td>
-                        <td className="py-2 px-3">{lesson.title}</td>
-                      </tr>
+                      <React.Fragment key={lesson.id}>
+                        {showUnitHeader && (
+                          <tr className="bg-[#FAF1E6] text-[#8C2E22] font-bold text-xs">
+                            <td colSpan={3} className="py-1.5 px-3 border-y border-[#E6D6C2]">
+                              {lesson.unit}
+                            </td>
+                          </tr>
+                        )}
+                        <tr
+                          onClick={() => {
+                            setSelectedLessonId(lesson.id);
+                            setIsDirectoryOpen(false);
+                          }}
+                          className={`transition-colors cursor-pointer ${
+                            isSelected
+                              ? 'bg-[#FDF0ED] font-bold text-[#8C2E22]'
+                              : 'hover:bg-[#FAF5EC] text-[#2B231C]'
+                          }`}
+                        >
+                          <td className="py-2 px-3 border-r border-[#EFE5D5] text-center font-bold">
+                            {lesson.lessonNum}
+                          </td>
+                          <td className="py-2 px-3">{lesson.title}</td>
+                          <td className="py-2 px-3 text-center text-xs font-mono text-[#786A5A]">
+                            {count > 0 ? count : '-'}
+                          </td>
+                        </tr>
+                      </React.Fragment>
                     );
                   })}
                 </tbody>
               </table>
             </div>
 
-            {/* 底部重置为全部22课快捷栏 */}
             <div className="p-3 bg-[#FAF3E8] border-t border-[#E8DEC9] flex justify-between items-center shrink-0">
               <button
                 type="button"
@@ -790,7 +862,7 @@ export const HistoryKnowledgeSummary: React.FC<HistoryKnowledgeSummaryProps> = (
                 }}
                 className="text-xs font-serif font-bold text-[#8C2E22] hover:underline cursor-pointer"
               >
-                显示全部 22 课内容
+                显示本册全部 22 课内容
               </button>
               <button
                 type="button"
@@ -804,14 +876,13 @@ export const HistoryKnowledgeSummary: React.FC<HistoryKnowledgeSummaryProps> = (
         </div>
       )}
 
-      {/* 悬浮绿色打勾按钮 (用户勾选完之后，点击直接进入黑白A4打印导出新页面) */}
+      {/* 悬浮绿色打勾按钮 */}
       {isExportSelectMode && (
         <div className="fixed bottom-6 right-6 md:bottom-10 md:right-10 z-40 animate-in fade-in slide-in-from-bottom-3 duration-200">
           <button
             type="button"
             onClick={() => {
               if (selectedIds.size === 0) {
-                alert('请先在知识点左上角勾选需要导出的内容！');
                 return;
               }
               setIsA4PageOpen(true);

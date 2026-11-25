@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import mermaid from 'mermaid';
 import {
   Eye,
   Code,
@@ -14,11 +13,20 @@ import {
   RotateCcw
 } from 'lucide-react';
 
+let mermaidModulePromise: Promise<typeof import('mermaid')['default']> | null = null;
+function getMermaid() {
+  if (!mermaidModulePromise) {
+    mermaidModulePromise = import('mermaid').then((m) => m.default);
+  }
+  return mermaidModulePromise;
+}
+
 interface VisualChartRendererProps {
   code: string;
   type?: 'mermaid' | 'flowchart' | 'mindmap' | 'ascii' | 'chart';
   title?: string;
   themeColor?: string;
+  chartId?: string;
 }
 
 export const VisualChartRenderer: React.FC<VisualChartRendererProps> = ({
@@ -42,30 +50,6 @@ export const VisualChartRenderer: React.FC<VisualChartRendererProps> = ({
   const isHorizontalFlow = code.includes('flowchart LR') || code.includes('graph LR');
 
   useEffect(() => {
-    mermaid.initialize({
-      startOnLoad: false,
-      theme: 'default',
-      securityLevel: 'loose',
-      fontFamily: 'system-ui, -apple-system, "Noto Serif SC", sans-serif',
-      flowchart: {
-        curve: 'basis', // 平滑贝塞尔曲线，避免直角弯折
-        htmlLabels: true,
-        padding: 14,
-        nodeSpacing: 45,
-        rankSpacing: 48,
-        useMaxWidth: false // 不强制压缩为100%，由外部响应式容器优雅承载
-      },
-      themeVariables: {
-        primaryColor: '#FFFBF5',
-        primaryTextColor: '#1F1C18',
-        primaryBorderColor: '#8C2E22',
-        lineColor: '#8C2E22',
-        secondaryColor: '#FFFBF5',
-        tertiaryColor: '#FAF0E4',
-        fontSize: '16px' // 统一16px字号，匹配王权与教权红框图表清晰大字
-      }
-    });
-
     let isMounted = true;
     const renderDiagram = async () => {
       if (!code.trim()) return;
@@ -100,6 +84,33 @@ export const VisualChartRenderer: React.FC<VisualChartRendererProps> = ({
       }
 
       try {
+        const mermaid = await getMermaid();
+        if (!isMounted) return;
+
+        mermaid.initialize({
+          startOnLoad: false,
+          theme: 'default',
+          securityLevel: 'loose',
+          fontFamily: 'system-ui, -apple-system, "Noto Serif SC", sans-serif',
+          flowchart: {
+            curve: 'basis',
+            htmlLabels: true,
+            padding: 14,
+            nodeSpacing: 45,
+            rankSpacing: 48,
+            useMaxWidth: false
+          },
+          themeVariables: {
+            primaryColor: '#FFFBF5',
+            primaryTextColor: '#1F1C18',
+            primaryBorderColor: '#8C2E22',
+            lineColor: '#8C2E22',
+            secondaryColor: '#FFFBF5',
+            tertiaryColor: '#FAF0E4',
+            fontSize: '16px'
+          }
+        });
+
         const id = `mermaid-${Math.random().toString(36).substring(2, 9)}`;
         const { svg } = await mermaid.render(id, trimmedCode);
         if (isMounted) {

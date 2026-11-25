@@ -351,6 +351,11 @@ app.post('/api/translate', async (req: Request, res: Response) => {
   }
 });
 
+// 健康检查路由，确保端口绑定后秒级响应就绪探针
+app.get('/api/health', (_req: Request, res: Response) => {
+  res.json({ ok: true });
+});
+
 // 开发模式挂载 Vite，生产模式托管 dist
 async function startServer() {
   if (process.env.NODE_ENV === 'production') {
@@ -359,15 +364,24 @@ async function startServer() {
       res.sendFile(path.resolve(__dirname, 'dist', 'index.html'));
     });
   } else {
-    const { createServer } = await import('vite');
-    const vite = await createServer({
-      server: {
-        middlewareMode: true,
-        hmr: false, // 禁用 HMR WebSocket 独立端口监听，避免 24678 端口冲突导致进程异常退出
-      },
-      appType: 'spa',
+    const viteReady = import('vite').then(({ createServer }) =>
+      createServer({
+        server: {
+          middlewareMode: true,
+          hmr: false, // 禁用 HMR WebSocket 独立端口监听，避免 24678 端口冲突导致进程异常退出
+        },
+        appType: 'spa',
+      })
+    );
+
+    app.use(async (req, res, next) => {
+      try {
+        const vite = await viteReady;
+        vite.middlewares(req, res, next);
+      } catch (err) {
+        next(err);
+      }
     });
-    app.use(vite.middlewares);
   }
 
   const server = app.listen(PORT, HOST, () => {

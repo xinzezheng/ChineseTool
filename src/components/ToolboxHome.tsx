@@ -3,9 +3,7 @@ import {
   ArrowRight,
   BookOpen,
   Clock,
-  TrendingUp,
   Languages,
-  FolderArchive,
   FileSpreadsheet,
   Map,
   Landmark,
@@ -22,6 +20,7 @@ import {
   FlaskConical,
   BookMarked
 } from 'lucide-react';
+import { preloadTool } from '../utils/toolLoaders';
 
 export type ToolType =
   | 'wenyan'
@@ -487,6 +486,8 @@ export const ToolboxHome: React.FC<ToolboxHomeProps> = ({
             <div
               key={tool.id}
               onClick={() => onSelectTool(tool.id)}
+              onMouseEnter={() => preloadTool(tool.id)}
+              onTouchStart={() => preloadTool(tool.id)}
               className={`group bg-white rounded-2xl border-2 ${tool.accentColor.border} ${tool.accentColor.hoverBorder} p-5 flex flex-col justify-between hover:shadow-lg transition-all duration-300 cursor-pointer space-y-4 animate-card-pop card-interactive ${staggerClass}`}
             >
               <div className="space-y-3">
