@@ -12,7 +12,7 @@ export default defineConfig(() => {
       },
     },
     optimizeDeps: {
-      include: ['react', 'react-dom', 'lucide-react', 'mermaid', 'jspdf', 'html-to-image'],
+      include: ['react', 'react-dom', 'lucide-react', 'jspdf', 'html-to-image'],
     },
     build: {
       rollupOptions: {
@@ -20,7 +20,6 @@ export default defineConfig(() => {
           manualChunks: {
             'react-vendor': ['react', 'react-dom'],
             'icons': ['lucide-react'],
-            'mermaid-vendor': ['mermaid'],
             'export-vendor': ['jspdf', 'html-to-image'],
           },
         },

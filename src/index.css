@@ -85,7 +85,9 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root, html, body {
+  :root:not(.dark-mode),
+  html:not(.dark-mode),
+  html:not(.dark-mode) body {
     color-scheme: light !important;
     background-color: #F8F5EE !important;
     color: #1F1C18 !important;
@@ -93,7 +95,8 @@
 
   .print-paper,
   .dictation-paper,
-  [data-dictation-paper] {
+  [data-dictation-paper],
+  .print-sheet {
     color-scheme: light !important;
     forced-color-adjust: none !important;
     -webkit-forced-color-adjust: none !important;
@@ -105,7 +108,8 @@
 
   .print-paper *,
   .dictation-paper *,
-  [data-dictation-paper] * {
+  [data-dictation-paper] *,
+  .print-sheet * {
     color-scheme: light !important;
     forced-color-adjust: none !important;
     -webkit-forced-color-adjust: none !important;
@@ -113,27 +117,31 @@
 
   .print-paper .bg-white,
   .dictation-paper .bg-white,
-  [data-dictation-paper] .bg-white {
+  [data-dictation-paper] .bg-white,
+  .print-sheet .bg-white {
     background-color: #ffffff !important;
     background: #ffffff !important;
   }
 
   .print-paper .bg-black,
   .dictation-paper .bg-black,
-  [data-dictation-paper] .bg-black {
+  [data-dictation-paper] .bg-black,
+  .print-sheet .bg-black {
     background-color: #000000 !important;
     background: #000000 !important;
   }
 
   .print-paper .text-black,
   .dictation-paper .text-black,
-  [data-dictation-paper] .text-black {
+  [data-dictation-paper] .text-black,
+  .print-sheet .text-black {
     color: #000000 !important;
   }
 
   .print-paper .border-black,
   .dictation-paper .border-black,
-  [data-dictation-paper] .border-black {
+  [data-dictation-paper] .border-black,
+  .print-sheet .border-black {
     border-color: #000000 !important;
   }
 }
@@ -452,6 +460,237 @@ rt, ruby rt, .ruby-rt {
     transition: none !important;
     transform: none !important;
   }
+}
+
+/* ================= 全站暗光模式 (html.dark-mode) ================= */
+/* 默认进入强制亮光模式；仅当用户主动点击切换为暗光模式时启用以下深色护眼主题 */
+html.dark-mode,
+html.dark-mode body {
+  color-scheme: dark !important;
+  background-color: #141210 !important;
+  color: #ECE6DC !important;
+  background-image: radial-gradient(rgba(255, 244, 224, 0.045) 1px, transparent 0) !important;
+}
+
+/* 1. 外层画布浅米色底 -> 深炭黑底 */
+html.dark-mode [class*="bg-[#F8F5EE]"]:not(.print-paper):not(.dictation-paper):not([data-dictation-paper]):not(.print-sheet),
+html.dark-mode [class*="bg-[#FAF7F0]"]:not(.print-paper):not(.dictation-paper):not([data-dictation-paper]):not(.print-sheet),
+html.dark-mode [class*="bg-[#FDFBF7]"]:not(.print-paper):not(.dictation-paper):not([data-dictation-paper]):not(.print-sheet),
+html.dark-mode [class*="bg-[#F9F6F0]"]:not(.print-paper):not(.dictation-paper):not([data-dictation-paper]):not(.print-sheet),
+html.dark-mode [class*="bg-[#FCFAF"]:not(.print-paper):not(.dictation-paper):not([data-dictation-paper]):not(.print-sheet),
+html.dark-mode [class*="bg-[#F4EFE6]"]:not(.print-paper):not(.dictation-paper):not([data-dictation-paper]):not(.print-sheet),
+html.dark-mode [class*="bg-stone-50"]:not(.print-paper):not(.dictation-paper):not([data-dictation-paper]):not(.print-sheet),
+html.dark-mode [class*="bg-stone-100"]:not(.print-paper):not(.dictation-paper):not([data-dictation-paper]):not(.print-sheet),
+html.dark-mode [class*="bg-neutral-50"]:not(.print-paper):not(.dictation-paper):not([data-dictation-paper]):not(.print-sheet),
+html.dark-mode [class*="bg-slate-50"]:not(.print-paper):not(.dictation-paper):not([data-dictation-paper]):not(.print-sheet) {
+  background-color: #161412 !important;
+}
+
+/* 2. 卡片纯白表面 -> 深墨岩卡片表面（排除默写纸、A4导出纸与纯白徽章） */
+html.dark-mode .bg-white:not(.print-paper):not(.dictation-paper):not([data-dictation-paper]):not(.print-sheet):not(.print-paper *):not(.dictation-paper *):not([data-dictation-paper] *):not(.print-sheet *),
+html.dark-mode [class*="bg-white/"]:not(.print-paper):not(.dictation-paper):not([data-dictation-paper]):not(.print-sheet):not(.print-paper *):not(.dictation-paper *):not([data-dictation-paper] *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#FFFFFF]"]:not(.print-paper):not(.dictation-paper):not([data-dictation-paper]):not(.print-sheet),
+html.dark-mode [class*="bg-[#FFFEFC]"]:not(.print-paper):not(.dictation-paper):not([data-dictation-paper]):not(.print-sheet) {
+  background-color: #1E1B18 !important;
+}
+
+/* 3. 次级嵌套面板 / 浅暖灰区块 -> 深暖灰面板 */
+html.dark-mode [class*="bg-[#FAF8F5]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#FAF5EE]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#FAF9F5]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#F5EFE6]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#F3EFE6]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#EFE9DC]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#EFE8DC]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#EAE0CE]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#E2D6C3]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#FAF1F0]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
+  background-color: #26221E !important;
+}
+
+/* 4. 学科浅色徽章与高亮底色 -> 暗调透光染色背景 */
+html.dark-mode [class*="bg-red-50"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-rose-50"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
+  background-color: rgba(185, 28, 28, 0.16) !important;
+}
+html.dark-mode [class*="bg-pink-50"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
+  background-color: rgba(219, 39, 119, 0.16) !important;
+}
+html.dark-mode [class*="bg-amber-50"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-yellow-50"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
+  background-color: rgba(217, 119, 6, 0.16) !important;
+}
+html.dark-mode [class*="bg-blue-50"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-indigo-50"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
+  background-color: rgba(37, 99, 235, 0.17) !important;
+}
+html.dark-mode [class*="bg-purple-50"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-purple-100"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
+  background-color: rgba(147, 51, 234, 0.18) !important;
+}
+html.dark-mode [class*="bg-emerald-50"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-green-50"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
+  background-color: rgba(5, 150, 105, 0.16) !important;
+}
+html.dark-mode [class*="bg-cyan-50"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-teal-50"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
+  background-color: rgba(8, 145, 178, 0.16) !important;
+}
+
+/* 5. 主文本深墨色 -> 暖白高可读文字 */
+html.dark-mode [class*="text-[#1F1C18]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#1E1B18]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#231F1B]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#2C2825]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#2C2520]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#241E19]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#3A2F24]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#3E3228]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode .text-black:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode .text-stone-900:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode .text-stone-800:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode .text-neutral-900:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode .text-slate-900:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
+  color: #ECE6DC !important;
+}
+
+/* 6. 次级文字与说明文字 -> 柔暖灰褐文字 */
+html.dark-mode [class*="text-[#5C4A3A]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#5C4D3E]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#5A4D3E]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#6A5A4A]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#695C4D]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#7A6959]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#7A6E5E]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#736353]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#8C7A68]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode .text-stone-700:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode .text-stone-600:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode .text-stone-500:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode .text-neutral-600:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode .text-neutral-500:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
+  color: #B8AFA2 !important;
+}
+
+/* 7. 暗光模式下彩色文字提亮，确保深底清晰可读（不改变 .text-white） */
+html.dark-mode [class*="text-[#8C2E22]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
+  color: #F08A7B !important;
+}
+html.dark-mode [class*="text-red-700"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-red-800"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-rose-700"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-rose-800"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-rose-900"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
+  color: #FCA5A5 !important;
+}
+html.dark-mode [class*="text-pink-600"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-pink-700"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
+  color: #F9A8D4 !important;
+}
+html.dark-mode [class*="text-amber-700"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-amber-800"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-amber-900"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
+  color: #FCD34D !important;
+}
+html.dark-mode [class*="text-blue-700"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-blue-800"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-blue-900"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
+  color: #93C5FD !important;
+}
+html.dark-mode [class*="text-purple-700"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-purple-800"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-purple-900"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-purple-950"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
+  color: #D8B4FE !important;
+}
+html.dark-mode [class*="text-emerald-700"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-emerald-900"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-teal-800"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-cyan-900"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
+  color: #6EE7B7 !important;
+}
+
+/* 8. 边框线统一降对比度为柔和深棕灰 */
+html.dark-mode [class*="border-[#E8DFC9]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="border-[#DDD0BE]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="border-[#DDD0BC]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="border-[#EADCC8]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="border-[#EADFCB]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="border-[#E3D8C8]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="border-[#E5DACB]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="border-[#E2D8C8]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="border-[#D8CEBC]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="border-[#D8CEBE]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="border-[#D5C8B4]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="border-[#F2ECE1]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="border-[#ECCDC7]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode .border-stone-100:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode .border-stone-200:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode .border-stone-300:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode .border-red-200:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode .border-pink-200:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode .border-amber-200:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode .border-blue-200:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode .border-purple-200:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode .border-emerald-200:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode .border-cyan-200:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode .border-rose-200:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
+  border-color: #38322B !important;
+}
+
+/* 9. 输入框 / 文本域 / 下拉框 */
+html.dark-mode input:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode textarea:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode select:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
+  background-color: #24201C !important;
+  color: #ECE6DC !important;
+  border-color: #4A4239 !important;
+}
+
+html.dark-mode input::placeholder,
+html.dark-mode textarea::placeholder {
+  color: #8A8074 !important;
+}
+
+/* 10. 表格与表头分割线 */
+html.dark-mode table:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) th {
+  background-color: #26221E !important;
+  color: #ECE6DC !important;
+  border-color: #3D362E !important;
+}
+html.dark-mode table:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) td {
+  border-color: #352F28 !important;
+}
+
+/* 11. 拼音注音、Mermaid 流程图画布与滚动条 */
+html.dark-mode .pinyin-char-component .pinyin-ruby-text,
+html.dark-mode .pinyin-integrated-char .pinyin-ruby-text,
+html.dark-mode rt,
+html.dark-mode ruby rt,
+html.dark-mode .ruby-rt {
+  color: #F87171 !important;
+}
+
+html.dark-mode .mermaid-chart-container {
+  background-color: #F6F1E7 !important;
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid #38322B;
+}
+
+html.dark-mode ::-webkit-scrollbar-track {
+  background: #201C18 !important;
+}
+html.dark-mode ::-webkit-scrollbar-thumb {
+  background: #4E463C !important;
+  border-color: #201C18 !important;
+}
+html.dark-mode ::-webkit-scrollbar-thumb:hover {
+  background: #6B6053 !important;
+}
+
+html.dark-mode button.bg-black:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
+  border-color: #786C5E !important;
 }
 
 

@@ -616,7 +616,7 @@ export const INITIAL_KNOWLEDGE_SUMMARY_DATA: HistoryKnowledgeItem[] = [
     semester: 'down',
     lessonId: 2,
     title: '彼得一世改革与亚历山大二世改革对比表',
-    type: 'table',
+    type: 'major',
     colorTheme: 'blue',
     tableData: {
       headers: ['对比', '彼得一世改革（1689）', '亚历山大二世改革（1861年）'],
@@ -705,7 +705,7 @@ export const INITIAL_KNOWLEDGE_SUMMARY_DATA: HistoryKnowledgeItem[] = [
     semester: 'down',
     lessonId: 5,
     title: '第一次工业革命与第二次工业革命对比表',
-    type: 'table',
+    type: 'major',
     colorTheme: 'emerald',
     tableData: {
       headers: ['项目', '标志', '产业', '基础', '时代'],
@@ -754,7 +754,7 @@ export const INITIAL_KNOWLEDGE_SUMMARY_DATA: HistoryKnowledgeItem[] = [
     semester: 'down',
     lessonId: 7,
     title: '近代科学与文化成就汇总表',
-    type: 'table',
+    type: 'major',
     colorTheme: 'purple',
     tableData: {
       headers: ['背景', '领域', '人物', '时间 + 成就'],
@@ -854,7 +854,7 @@ export const INITIAL_KNOWLEDGE_SUMMARY_DATA: HistoryKnowledgeItem[] = [
     semester: 'down',
     lessonId: 9,
     title: '课堂小结：巴黎和会与华盛顿会议对比表',
-    type: 'table',
+    type: 'major',
     colorTheme: 'amber',
     tableData: {
       headers: ['分类', '比较项', '巴黎和会', '华盛顿会议'],

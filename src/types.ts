@@ -164,6 +164,8 @@ export interface AncientPoemKeySentence {
   zhuyin?: { word: string; pinyin: string; note?: string }[]; // 重点字词注音（预留位置）
 }
 
+export type PoemCategory = '课内' | '课外古诗词诵读';
+
 export interface AncientPoem {
   id: string;
   title: string;
@@ -171,6 +173,7 @@ export interface AncientPoem {
   dynasty: string;
   grade: GradeType;
   volume: VolumeType;
+  category?: PoemCategory; // 课内 / 课外古诗词诵读
   lines: string[]; // 原文诗句
   translations: string[]; // 对应译文
   keySentences?: AncientPoemKeySentence[]; // 重点句及考点预留槽位

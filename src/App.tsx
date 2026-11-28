@@ -1,8 +1,8 @@
-import React, { useState, Suspense, lazy, ComponentType } from 'react';
+import React, { useState, useEffect, Suspense, lazy, ComponentType } from 'react';
 import { ToolboxHome, ToolType, SubjectCategory } from './components/ToolboxHome';
 import { HistoryKnowledgeSummary } from './components/HistoryKnowledgeSummary';
 import { safeStorage } from './utils/safeStorage';
-import { Smartphone, Monitor, ArrowLeft, Loader2 } from 'lucide-react';
+import { Smartphone, Monitor, ArrowLeft, Loader2, Sun, Moon } from 'lucide-react';
 
 function lazyWithRetry<T extends ComponentType<any>>(
   factory: () => Promise<{ default: T }>
@@ -52,6 +52,7 @@ const ClassicLiteratureTool = lazyWithRetry(() => import('./components/ClassicLi
 const ChemicalMassCalculator = lazyWithRetry(() => import('./components/ChemicalMassCalculator').then(m => ({ default: m.ChemicalMassCalculator })));
 const PeriodicTableTool = lazyWithRetry(() => import('./components/PeriodicTableTool').then(m => ({ default: m.PeriodicTableTool })));
 const ChemicalFormulaTool = lazyWithRetry(() => import('./components/ChemicalFormulaTool').then(m => ({ default: m.ChemicalFormulaTool })));
+const ChemistryKnowledgeSummary = lazyWithRetry(() => import('./components/ChemistryKnowledgeSummary').then(m => ({ default: m.ChemistryKnowledgeSummary })));
 const PomodoroTimer = lazyWithRetry(() => import('./components/PomodoroTimer').then(m => ({ default: m.PomodoroTimer })));
 
 const ToolLoadingFallback = () => (
@@ -76,6 +77,7 @@ const TOOL_SUBJECT_MAP: Record<ToolType, SubjectCategory> = {
   'chemistry-mass': 'chemistry',
   'periodic-table': 'chemistry',
   'chemical-formula': 'chemistry',
+  'chemistry-summary': 'chemistry',
   'dictation-sheet': 'other',
   'pomodoro': 'other',
 };
@@ -92,6 +94,22 @@ export function App() {
   const [showModeSelectorModal, setShowModeSelectorModal] = useState<boolean>(() => {
     return !safeStorage.getItem('app_device_mode');
   });
+
+  // 主题模式：每次默认进入网页一律强制为亮光模式 ('light')，绝不跟随系统/浏览器深色或护眼模式
+  const [themeMode, setThemeMode] = useState<'light' | 'dark'>('light');
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (themeMode === 'dark') {
+      root.classList.add('dark-mode');
+    } else {
+      root.classList.remove('dark-mode');
+    }
+  }, [themeMode]);
+
+  const handleToggleTheme = () => {
+    setThemeMode((prev) => (prev === 'light' ? 'dark' : 'light'));
+  };
 
   const handleSelectDeviceMode = (mode: 'mobile' | 'desktop') => {
     setDeviceMode(mode);
@@ -183,6 +201,8 @@ export function App() {
             onSelectDeviceMode={handleSelectDeviceMode}
             activeCategory={activeSubjectCategory}
             onSelectCategory={handleSelectCategory}
+            themeMode={themeMode}
+            onToggleTheme={handleToggleTheme}
           />
         )}
 
@@ -267,6 +287,10 @@ export function App() {
               <ChemicalFormulaTool onBack={() => handleBackToToolbox('chemistry')} deviceMode={deviceMode} />
             )}
 
+            {currentTool === 'chemistry-summary' && (
+              <ChemistryKnowledgeSummary onBack={() => handleBackToToolbox('chemistry')} deviceMode={deviceMode} />
+            )}
+
             {currentTool === 'pomodoro' && (
               <PomodoroTimer onBack={() => handleBackToToolbox('other')} deviceMode={deviceMode} />
             )}
@@ -280,6 +304,28 @@ export function App() {
             Mr.Zheng制作
           </div>
         </footer>
+      )}
+
+      {/* 子页面右下角悬浮明暗模式快捷切换按钮（打印时自动隐藏） */}
+      {currentTool !== 'toolbox' && (
+        <button
+          type="button"
+          onClick={handleToggleTheme}
+          className="no-print fixed bottom-4 right-4 z-[90] flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/95 hover:bg-[#FAF7F0] text-[#1F1C18] border border-[#DDD0BE] shadow-lg text-xs font-sans font-bold transition-all cursor-pointer active:scale-95 backdrop-blur-md"
+          title={themeMode === 'dark' ? '切换为亮光模式' : '切换为暗光模式'}
+        >
+          {themeMode === 'dark' ? (
+            <>
+              <Sun className="w-3.5 h-3.5 text-amber-400" />
+              <span>亮光</span>
+            </>
+          ) : (
+            <>
+              <Moon className="w-3.5 h-3.5 text-[#8C2E22]" />
+              <span>暗光</span>
+            </>
+          )}
+        </button>
       )}
 
       {showModeSelectorModal && (

@@ -410,7 +410,7 @@ export const KnowledgeMatrixModal: React.FC<KnowledgeMatrixModalProps> = ({
                       {w.functions.map((f, idx) => (
                         <div key={idx} className="p-2.5 bg-[#FAF7F0] rounded border border-[#E8DFC9] space-y-1">
                           <span className="font-bold text-[#563E5C] block font-serif">
-                            用法：{f.usage}
+                            用法：{f.meaning ? `${f.role}（${f.meaning}）` : f.role}
                           </span>
                           <span className="text-[#3F3931] font-content block leading-relaxed">
                             {f.sentence}

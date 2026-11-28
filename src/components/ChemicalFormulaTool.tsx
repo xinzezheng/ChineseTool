@@ -14,7 +14,8 @@ import {
   Check,
   RotateCcw,
   BookOpen,
-  Filter
+  Filter,
+  Wrench
 } from 'lucide-react';
 import {
   CHEMICAL_EQUATIONS,
@@ -108,7 +109,12 @@ export const ChemicalFormulaTool: React.FC<ChemicalFormulaToolProps> = ({
         item.title.toLowerCase().includes(q) ||
         item.balanced.fullText.toLowerCase().includes(q) ||
         item.unbalanced.fullText.toLowerCase().includes(q) ||
-        item.phenomenon.toLowerCase().includes(q)
+        item.phenomenon.toLowerCase().includes(q) ||
+        Boolean(
+          item.apparatus?.some(
+            (a) => a.name.toLowerCase().includes(q) || a.role.toLowerCase().includes(q)
+          )
+        )
       );
     });
   }, [selectedSemester, searchQuery]);
@@ -314,7 +320,7 @@ export const ChemicalFormulaTool: React.FC<ChemicalFormulaToolProps> = ({
                       </span>
 
                       <span className="flex items-center gap-0.5 text-xs sm:text-sm font-bold shrink-0 text-purple-700 group-hover:translate-x-1 transition-transform">
-                        <span>查看实验现象</span>
+                        <span>{item.apparatus?.length ? '现象与仪器' : '查看实验现象'}</span>
                         <ChevronRight className="w-4 h-4" />
                       </span>
                     </div>
@@ -456,6 +462,53 @@ export const ChemicalFormulaTool: React.FC<ChemicalFormulaToolProps> = ({
                 现象：{selectedEquation.phenomenon}
               </div>
             </div>
+
+            {/* 仪器作用（置于实验现象正下方） */}
+            {selectedEquation.apparatus && selectedEquation.apparatus.length > 0 && (
+              <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-[#F2FAF8] via-white to-[#EDF7F4] border-2 border-teal-200 shadow-sm space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-teal-800 font-bold text-base sm:text-lg">
+                    <Wrench className="w-5 h-5 text-teal-600" />
+                    <span>仪器作用</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleCopyText(
+                        selectedEquation.apparatus!
+                          .map((a) => `${a.name}：${a.role}`)
+                          .join('\n'),
+                        'apparatus-copy'
+                      )
+                    }
+                    className="text-xs font-bold text-teal-800 hover:text-teal-950 flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-100 hover:bg-teal-200 cursor-pointer"
+                  >
+                    {copiedId === 'apparatus-copy' ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    <span>复制仪器作用</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                  {selectedEquation.apparatus.map((item, idx) => (
+                    <div
+                      key={`${item.name}-${idx}`}
+                      className="flex items-start gap-2.5 p-3 rounded-2xl bg-white/90 border border-teal-100 shadow-2xs"
+                    >
+                      <span className="shrink-0 px-2.5 py-1 rounded-lg bg-teal-50 text-teal-900 border border-teal-200 font-bold text-xs sm:text-sm">
+                        {item.name}
+                      </span>
+                      <span className="text-sm sm:text-base font-medium text-[#1E1B18] leading-snug pt-0.5 select-text">
+                        {item.role}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* 底部前后快捷翻看 */}
             <div className="flex items-center justify-between pt-2">

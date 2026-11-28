@@ -535,7 +535,7 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack, device
         return (
           ev.title.toLowerCase().includes(q) ||
           ev.date.toLowerCase().includes(q) ||
-          (ev.location && ev.location.toLowerCase().includes(q)) ||
+          (ev.details?.location && ev.details.location.toLowerCase().includes(q)) ||
           (ev.era && ev.era.toLowerCase().includes(q))
         );
       }
@@ -701,10 +701,10 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack, device
                         <span>{ev.date}</span>
                       </span>
                     </div>
-                    {ev.location && (
+                    {ev.details?.location && (
                       <span className="text-[11px] text-[#7A6E60] font-sans flex items-center gap-1">
                         <MapPin className="w-3 h-3 text-[#2B4C7E]" />
-                        <span>{ev.location}</span>
+                        <span>{ev.details.location}</span>
                       </span>
                     )}
                   </div>
@@ -715,9 +715,9 @@ export const HistoryTimeline: React.FC<HistoryTimelineProps> = ({ onBack, device
                   </h3>
 
                   {/* 考点与意义摘要 */}
-                  {ev.significance && (
+                  {(ev.details?.impact || ev.details?.status || ev.details?.action) && (
                     <p className="text-xs text-[#6E6050] font-serif mt-1.5 leading-relaxed line-clamp-2">
-                      {ev.significance}
+                      {ev.details?.impact || ev.details?.status || ev.details?.action}
                     </p>
                   )}
 

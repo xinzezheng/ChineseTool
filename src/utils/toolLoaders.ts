@@ -14,6 +14,7 @@ const loaderMap: Partial<Record<ToolType, () => Promise<unknown>>> = {
   'chemistry-mass': () => import('../components/ChemicalMassCalculator'),
   'periodic-table': () => import('../components/PeriodicTableTool'),
   'chemical-formula': () => import('../components/ChemicalFormulaTool'),
+  'chemistry-summary': () => import('../components/ChemistryKnowledgeSummary'),
   'dictation-sheet': () => import('../components/DictationCenter'),
   'pomodoro': () => import('../components/PomodoroTimer'),
 };

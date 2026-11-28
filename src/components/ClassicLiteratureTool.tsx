@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   ArrowLeft,
   BookOpen,
@@ -6,7 +6,12 @@ import {
   Feather,
   Copy,
   Check,
-  ChevronRight
+  ChevronRight,
+  User,
+  Clock,
+  Tag,
+  Sparkles,
+  ListChecks
 } from 'lucide-react';
 import { CLASSIC_BOOKS, SEMESTERS, GradeKey, ClassicBook } from '../data/classicLiteratureData';
 
@@ -15,20 +20,37 @@ interface ClassicLiteratureToolProps {
   deviceMode?: 'mobile' | 'desktop';
 }
 
+function getSectionIcon(title: string) {
+  if (title.includes('作者介绍')) return User;
+  if (title.includes('创作背景')) return Clock;
+  if (title.includes('题目含义')) return Tag;
+  if (title.includes('主要内容')) return BookOpen;
+  if (title.includes('艺术特色')) return Sparkles;
+  if (title.includes('核心人物简介')) return Users;
+  return Feather;
+}
+
 export const ClassicLiteratureTool: React.FC<ClassicLiteratureToolProps> = ({
   onBack,
-  deviceMode = 'desktop',
 }) => {
   // 当前选中的学期（严格默认从七年级上册开始）
   const [activeGradeKey, setActiveGradeKey] = useState<GradeKey>('grade7-vol1');
 
-  // 当前点击进入查看详细内容的名著 ID（为 null 时展示当前学期的两本书籍卡片框）
+  // 当前点击进入查看详细内容的名著 ID（为 null 时展示当前学期的书籍卡片框）
   const [activeBookId, setActiveBookId] = useState<string | null>(null);
+
+  // 详情页知识点分类筛选：'all' | section.title | '__events__'
+  const [activeSectionFilter, setActiveSectionFilter] = useState<string>('all');
 
   // 复制反馈提示
   const [copied, setCopied] = useState<boolean>(false);
 
-  // 当前学期下的所有名著（通常为两本）
+  // 切换书籍时重置分类筛选为“全部”
+  useEffect(() => {
+    setActiveSectionFilter('all');
+  }, [activeBookId]);
+
+  // 当前学期下的所有名著
   const currentSemesterBooks = useMemo(() => {
     return CLASSIC_BOOKS.filter((b) => b.gradeKey === activeGradeKey);
   }, [activeGradeKey]);
@@ -44,24 +66,45 @@ export const ClassicLiteratureTool: React.FC<ClassicLiteratureToolProps> = ({
     return SEMESTERS.find((s) => s.key === activeGradeKey) || SEMESTERS[0];
   }, [activeGradeKey]);
 
-  // 一键复制名著完整研读内容
+  // 一键复制名著完整研读内容（原封不动包含全部知识点分类）
   const handleCopyBook = (book: ClassicBook) => {
-    const text = [
-      `${book.title}`,
-      `${book.authorLabel}：${book.author}`,
-      `主要人物：${book.characters}`,
-      '',
-      '主要事件：',
-      ...book.events.map((e, idx) => `${idx + 1}. 【${e.title}】\n${e.content}`),
-      '',
-      `主旨：${book.theme}`,
-    ].join('\n');
+    const parts: string[] = [
+      `${book.gradeLabel}${book.title}（${book.author}）`,
+    ];
 
-    navigator.clipboard.writeText(text).then(() => {
+    if (book.knowledgeSections && book.knowledgeSections.length > 0) {
+      book.knowledgeSections.forEach((sec) => {
+        if (sec.items && sec.items.length > 0) {
+          parts.push('', `${sec.title}：`, ...sec.items);
+        } else if (sec.content) {
+          parts.push('', `${sec.title}：${sec.content}`);
+        }
+      });
+    } else {
+      parts.push(
+        `${book.authorLabel}：${book.author}`,
+        `主要人物：${book.characters}`,
+        '',
+        `主旨：${book.theme}`
+      );
+      if (book.events && book.events.length > 0) {
+        parts.push(
+          '',
+          '主要事件：',
+          ...book.events.map((e, idx) => `${idx + 1}. 【${e.title}】\n${e.content}`)
+        );
+      }
+    }
+
+    navigator.clipboard.writeText(parts.join('\n')).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     });
   };
+
+  const hasKnowledgeSections = Boolean(
+    currentBook?.knowledgeSections && currentBook.knowledgeSections.length > 0
+  );
 
   return (
     <div className="min-h-screen bg-[#FAF7F0] text-[#1E1B18] font-sans antialiased pb-20">
@@ -73,10 +116,8 @@ export const ClassicLiteratureTool: React.FC<ClassicLiteratureToolProps> = ({
               type="button"
               onClick={() => {
                 if (activeBookId) {
-                  // 如果处于书籍详情页，返回当前学期的书籍列表
                   setActiveBookId(null);
                 } else {
-                  // 返回语文工具中心
                   onBack();
                 }
               }}
@@ -101,7 +142,6 @@ export const ClassicLiteratureTool: React.FC<ClassicLiteratureToolProps> = ({
             </div>
           </div>
 
-          {/* 右侧：若在详情页提供复制按钮 */}
           {currentBook && (
             <button
               type="button"
@@ -124,7 +164,7 @@ export const ClassicLiteratureTool: React.FC<ClassicLiteratureToolProps> = ({
           )}
         </div>
 
-        {/* 学期选择栏：严格按 七上、七下、八上、八下、九上、九下 排列（仅在非详情或详情页均清晰可见/支持快速切换） */}
+        {/* 学期选择栏：严格按 七上、七下、八上、八下、九上、九下 排列 */}
         <div className="bg-[#F4EFE6] border-t border-[#E8DFC9] px-4">
           <div className="max-w-6xl mx-auto flex items-center gap-2 overflow-x-auto py-2.5 no-scrollbar">
             {SEMESTERS.map((semester) => {
@@ -135,7 +175,7 @@ export const ClassicLiteratureTool: React.FC<ClassicLiteratureToolProps> = ({
                   type="button"
                   onClick={() => {
                     setActiveGradeKey(semester.key);
-                    setActiveBookId(null); // 切换学期时回到该学期的两本书籍卡片
+                    setActiveBookId(null);
                   }}
                   className={`px-4 py-2 rounded-xl text-sm sm:text-base font-serif font-bold transition-all whitespace-nowrap cursor-pointer ${
                     isActive
@@ -153,7 +193,7 @@ export const ClassicLiteratureTool: React.FC<ClassicLiteratureToolProps> = ({
 
       {/* 主体内容区域 */}
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        {/* ================= 视图 1：学期书籍卡片列表（两个框） ================= */}
+        {/* ================= 视图 1：学期书籍卡片列表 ================= */}
         {!activeBookId && (
           <div className="space-y-6 page-enter">
             <div className="flex items-center justify-between border-b border-[#E8DFC9] pb-3">
@@ -162,12 +202,11 @@ export const ClassicLiteratureTool: React.FC<ClassicLiteratureToolProps> = ({
                   {currentSemester.label}
                 </h2>
                 <p className="text-sm text-[#7A6959] mt-1 font-serif">
-                  请选择下方要研读的名著，点击卡片即可进入详细内容研读：
+                  请选择下方要研读的名著，点击卡片即可进入分类知识点研读：
                 </p>
               </div>
             </div>
 
-            {/* 两个书籍框（小工具卡片，弹起动效） */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 pt-2">
               {currentSemesterBooks.map((book, index) => (
                 <div
@@ -198,8 +237,10 @@ export const ClassicLiteratureTool: React.FC<ClassicLiteratureToolProps> = ({
                         <span className="font-bold text-[#1E1B18]">{book.author}</span>
                       </div>
                       <div className="text-sm sm:text-base text-[#5C4A3A] line-clamp-2 leading-relaxed">
-                        <span className="font-semibold text-[#7A6959]">主要人物：</span>
-                        {book.characters}
+                        <span className="font-semibold text-[#7A6959]">
+                          {book.knowledgeSections ? '主要内容：' : '主要人物：'}
+                        </span>
+                        {book.knowledgeSections?.find((s) => s.title.includes('主要内容'))?.content || book.characters}
                       </div>
                     </div>
                   </div>
@@ -214,12 +255,12 @@ export const ClassicLiteratureTool: React.FC<ClassicLiteratureToolProps> = ({
           </div>
         )}
 
-        {/* ================= 视图 2：名著详细内容视图（适中舒适字体） ================= */}
+        {/* ================= 视图 2：名著详细内容视图（按知识点分类展示） ================= */}
         {currentBook && (
-          <div className="space-y-6 page-enter">
+          <div className="space-y-5 page-enter">
             {/* 书籍信息大标题区 */}
             <div className="bg-white rounded-2xl p-5 sm:p-7 border border-[#DDD0BE] shadow-xs animate-card-pop stagger-1">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E8DFC9] pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <span className="text-xs font-serif font-bold text-[#8C2E22] bg-[#FAF1F0] px-2.5 py-0.5 rounded-full border border-[#ECCDC7]">
                     {currentBook.gradeLabel}
@@ -229,7 +270,7 @@ export const ClassicLiteratureTool: React.FC<ClassicLiteratureToolProps> = ({
                   </h2>
                 </div>
 
-                <div className="text-right sm:text-right">
+                <div className="text-left sm:text-right">
                   <div className="text-base sm:text-lg font-medium text-[#5C4A3A]">
                     <span className="text-[#8C7A68]">{currentBook.authorLabel}：</span>
                     <span className="font-serif font-bold text-[#1E1B18]">{currentBook.author}</span>
@@ -237,67 +278,157 @@ export const ClassicLiteratureTool: React.FC<ClassicLiteratureToolProps> = ({
                 </div>
               </div>
 
-              {/* 主要人物 */}
-              <div className="mt-4 bg-[#FAF7F0] rounded-xl p-3.5 sm:p-4 border border-[#E8DFC9]">
-                <div className="flex items-center gap-1.5 text-sm font-serif font-bold text-[#8C2E22] mb-1">
-                  <Users className="w-4 h-4" />
-                  <span>主要人物</span>
-                </div>
-                <div className="text-[15px] sm:text-base text-[#2C2520] font-sans leading-relaxed">
-                  {currentBook.characters}
-                </div>
-              </div>
-            </div>
-
-            {/* 主要事件板块（字体适中舒适、易读流畅） */}
-            <div className="bg-white rounded-2xl p-5 sm:p-7 border border-[#DDD0BE] shadow-xs space-y-4 animate-card-pop stagger-2">
-              <div className="flex items-center gap-2 border-b-2 border-[#8C2E22] pb-2.5">
-                <BookOpen className="w-5 h-5 text-[#8C2E22]" />
-                <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#1E1B18]">
-                  主要事件
-                </h3>
-              </div>
-
-              <div className="space-y-4">
-                {currentBook.events.map((event, index) => (
-                  <div
-                    key={index}
-                    className={`p-4 sm:p-5 rounded-xl bg-[#FAF8F5] border border-[#EADFCB] hover:border-[#D5C2A5] animate-card-pop card-interactive stagger-${Math.min(index + 1, 8)}`}
-                  >
-                    <div className="flex items-baseline gap-2 mb-2">
-                      <span className="w-6 h-6 rounded-md bg-[#8C2E22] text-white flex items-center justify-center font-bold text-xs shrink-0">
-                        {index + 1}
-                      </span>
-                      <h4 className="text-base sm:text-lg font-serif font-bold text-[#8C2E22] tracking-tight">
-                        {event.title}
-                      </h4>
-                    </div>
-                    {/* 舒适适中正文字体 */}
-                    <p className="text-[15px] sm:text-base text-[#241E19] leading-relaxed font-sans pl-0.5">
-                      {event.content}
-                    </p>
+              {!hasKnowledgeSections && (
+                <div className="mt-4 bg-[#FAF7F0] rounded-xl p-3.5 sm:p-4 border border-[#E8DFC9]">
+                  <div className="flex items-center gap-1.5 text-sm font-serif font-bold text-[#8C2E22] mb-1">
+                    <Users className="w-4 h-4" />
+                    <span>主要人物</span>
                   </div>
-                ))}
-              </div>
+                  <div className="text-[15px] sm:text-base text-[#2C2520] font-sans leading-relaxed">
+                    {currentBook.characters}
+                  </div>
+                </div>
+              )}
             </div>
 
-            {/* 主旨板块 */}
-            <div className="bg-white rounded-2xl p-5 sm:p-7 border border-[#DDD0BE] shadow-xs animate-card-pop stagger-3">
-              <div className="flex items-center gap-2 border-b-2 border-[#8C2E22] pb-2.5 mb-3">
-                <Feather className="w-5 h-5 text-[#8C2E22]" />
-                <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#1E1B18]">
-                  主旨
-                </h3>
-              </div>
+            {/* 知识点分类导航栏（严格按该名著所含知识点分类切换） */}
+            {hasKnowledgeSections && currentBook.knowledgeSections && (
+              <div className="bg-white rounded-2xl p-3 sm:p-4 border border-[#DDD0BE] shadow-xs">
+                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                  <button
+                    type="button"
+                    onClick={() => setActiveSectionFilter('all')}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-serif font-bold transition-all whitespace-nowrap cursor-pointer border ${
+                      activeSectionFilter === 'all'
+                        ? 'bg-[#8C2E22] text-white border-[#8C2E22] shadow-xs'
+                        : 'bg-[#FAF7F0] text-[#5C4A3A] border-[#DDD0BE] hover:border-[#8C2E22] hover:text-[#8C2E22]'
+                    }`}
+                  >
+                    全部知识点
+                  </button>
 
-              <div className="p-4 sm:p-5 rounded-xl bg-[#FAF1F0]/70 border border-[#ECCDC7]">
-                <p className="text-[15px] sm:text-base text-[#241E19] leading-relaxed font-sans font-medium">
-                  {currentBook.theme}
-                </p>
+                  {currentBook.knowledgeSections.map((sec) => {
+                    const isActive = activeSectionFilter === sec.title;
+                    return (
+                      <button
+                        key={sec.title}
+                        type="button"
+                        onClick={() => setActiveSectionFilter(sec.title)}
+                        className={`px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-serif font-bold transition-all whitespace-nowrap cursor-pointer border ${
+                          isActive
+                            ? 'bg-[#8C2E22] text-white border-[#8C2E22] shadow-xs'
+                            : 'bg-[#FAF7F0] text-[#5C4A3A] border-[#DDD0BE] hover:border-[#8C2E22] hover:text-[#8C2E22]'
+                        }`}
+                      >
+                        {sec.title}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
+            )}
 
-            {/* 底部返回与快速切换按钮 */}
+            {/* 分类知识点内容卡片列表（100% 原封不动展示） */}
+            {hasKnowledgeSections && currentBook.knowledgeSections && (
+              <div className="space-y-4">
+                {currentBook.knowledgeSections
+                  .filter(
+                    (sec) =>
+                      activeSectionFilter === 'all' || activeSectionFilter === sec.title
+                  )
+                  .map((sec, idx) => {
+                    const SectionIcon = getSectionIcon(sec.title);
+                    return (
+                      <div
+                        key={sec.title}
+                        className={`bg-white rounded-2xl p-5 sm:p-7 border border-[#DDD0BE] shadow-xs space-y-3.5 animate-card-pop stagger-${Math.min(
+                          idx + 1,
+                          8
+                        )}`}
+                      >
+                        <div className="flex items-center gap-2 border-b-2 border-[#8C2E22] pb-2.5">
+                          <SectionIcon className="w-5 h-5 text-[#8C2E22] shrink-0" />
+                          <h3 className="text-lg sm:text-xl font-serif font-bold text-[#1E1B18]">
+                            {sec.title}
+                          </h3>
+                        </div>
+
+                        {sec.items && sec.items.length > 0 ? (
+                          <div className="space-y-2.5">
+                            {sec.items.map((itemText, itemIdx) => (
+                              <div
+                                key={itemIdx}
+                                className="p-3.5 sm:p-4 rounded-xl bg-[#FAF8F5] border border-[#EADFCB] text-[15px] sm:text-base text-[#241E19] leading-relaxed font-sans select-text"
+                              >
+                                {itemText}
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="p-4 sm:p-5 rounded-xl bg-[#FAF8F5] border border-[#EADFCB] text-[15px] sm:text-base text-[#241E19] leading-relaxed font-sans select-text">
+                            {sec.content}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+              </div>
+            )}
+
+            {/* 仅针对无新版分类数据的书目（如《红星照耀中国》）保留原事件与主旨展示 */}
+            {!hasKnowledgeSections && currentBook.events.length > 0 && (
+              <div className="bg-white rounded-2xl p-5 sm:p-7 border border-[#DDD0BE] shadow-xs space-y-4 animate-card-pop stagger-2">
+                <div className="flex items-center gap-2 border-b-2 border-[#8C2E22] pb-2.5">
+                  <ListChecks className="w-5 h-5 text-[#8C2E22]" />
+                  <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#1E1B18]">
+                    主要事件
+                  </h3>
+                </div>
+
+                <div className="space-y-4">
+                  {currentBook.events.map((event, index) => (
+                    <div
+                      key={index}
+                      className={`p-4 sm:p-5 rounded-xl bg-[#FAF8F5] border border-[#EADFCB] hover:border-[#D5C2A5] animate-card-pop card-interactive stagger-${Math.min(
+                        index + 1,
+                        8
+                      )}`}
+                    >
+                      <div className="flex items-baseline gap-2 mb-2">
+                        <span className="w-6 h-6 rounded-md bg-[#8C2E22] text-white flex items-center justify-center font-bold text-xs shrink-0">
+                          {index + 1}
+                        </span>
+                        <h4 className="text-base sm:text-lg font-serif font-bold text-[#8C2E22] tracking-tight">
+                          {event.title}
+                        </h4>
+                      </div>
+                      <p className="text-[15px] sm:text-base text-[#241E19] leading-relaxed font-sans pl-0.5 select-text">
+                        {event.content}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {!hasKnowledgeSections && (
+              <div className="bg-white rounded-2xl p-5 sm:p-7 border border-[#DDD0BE] shadow-xs animate-card-pop stagger-3">
+                <div className="flex items-center gap-2 border-b-2 border-[#8C2E22] pb-2.5 mb-3">
+                  <Feather className="w-5 h-5 text-[#8C2E22]" />
+                  <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#1E1B18]">
+                    主旨
+                  </h3>
+                </div>
+
+                <div className="p-4 sm:p-5 rounded-xl bg-[#FAF1F0]/70 border border-[#ECCDC7]">
+                  <p className="text-[15px] sm:text-base text-[#241E19] leading-relaxed font-sans font-medium select-text">
+                    {currentBook.theme}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* 底部返回按钮 */}
             <div className="flex items-center justify-between pt-2">
               <button
                 type="button"
@@ -314,3 +445,4 @@ export const ClassicLiteratureTool: React.FC<ClassicLiteratureToolProps> = ({
     </div>
   );
 };
+

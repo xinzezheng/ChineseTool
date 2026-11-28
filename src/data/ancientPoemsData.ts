@@ -11,6 +11,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '东汉',
     grade: 'grade7',
     volume: 'vol1',
+    category: '课内',
     lines: [
       '东临碣石，以观沧海。',
       '水何澹澹，山岛竦峙。',
@@ -39,13 +40,14 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '唐代',
     grade: 'grade7',
     volume: 'vol1',
+    category: '课内',
     lines: [
       '杨花落尽子规啼，闻道龙标过五溪。',
-      '我寄愁心与明月，随风直到夜郎西。',
+      '我寄愁心与明月，随君直到夜郎西。',
     ],
     translations: [
       '杨花柳絮落尽，子规杜鹃哀啼不停，听说你被贬为龙标尉，要跋山涉水越过五溪。',
-      '我把我对你满腔的愁思与牵挂寄托给天上的明月，愿它随风一路陪伴你，直到遥远的夜郎以西。',
+      '我把我对你满腔的愁思与牵挂寄托给天上的明月，愿它陪伴你一路前行，直到遥远的夜郎以西。',
     ],
     keySentences: [],
     zhuyinList: [],
@@ -57,6 +59,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '唐代',
     grade: 'grade7',
     volume: 'vol1',
+    category: '课内',
     lines: [
       '客路青山外，行舟绿水前。',
       '潮平两岸阔，风正一帆悬。',
@@ -79,6 +82,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '元代',
     grade: 'grade7',
     volume: 'vol1',
+    category: '课内',
     lines: [
       '枯藤老树昏鸦，',
       '小桥流水人家，',
@@ -103,6 +107,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '唐代',
     grade: 'grade7',
     volume: 'vol1',
+    category: '课外古诗词诵读',
     lines: [
       '峨眉山月半轮秋，影入平羌江水流。',
       '夜发清溪向三峡，思君不见下渝州。',
@@ -121,6 +126,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '唐代',
     grade: 'grade7',
     volume: 'vol1',
+    category: '课外古诗词诵读',
     lines: [
       '岐王宅里寻常见，崔九堂前几度闻。',
       '正是江南好风景，落花时节又逢君。',
@@ -139,6 +145,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '唐代',
     grade: 'grade7',
     volume: 'vol1',
+    category: '课外古诗词诵读',
     lines: [
       '强欲登高去，无人送酒来。',
       '遥怜故园菊，应傍战场开。',
@@ -157,6 +164,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '唐代',
     grade: 'grade7',
     volume: 'vol1',
+    category: '课外古诗词诵读',
     lines: [
       '回乐烽前沙似雪，受降城外月如霜。',
       '不知何处吹芦管，一夜征人尽望乡。',
@@ -175,6 +183,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '唐代',
     grade: 'grade7',
     volume: 'vol1',
+    category: '课外古诗词诵读',
     lines: [
       '自古逢秋悲寂寥，我言秋日胜春朝。',
       '晴空一鹤排云上，便引诗情到碧霄。',
@@ -193,6 +202,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '唐代',
     grade: 'grade7',
     volume: 'vol1',
+    category: '课外古诗词诵读',
     lines: [
       '君问归期未有期，巴山夜雨涨秋池。',
       '何当共剪西窗烛，却话巴山夜雨时。',
@@ -211,6 +221,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '南宋',
     grade: 'grade7',
     volume: 'vol1',
+    category: '课外古诗词诵读',
     lines: [
       '僵卧孤村不自哀，尚思为国戍轮台。',
       '夜阑卧听风吹雨，铁马冰河入梦来。',
@@ -229,6 +240,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '清代',
     grade: 'grade7',
     volume: 'vol1',
+    category: '课外古诗词诵读',
     lines: [
       '终古高云簇此城，秋风吹散马蹄声。',
       '河流大野犹嫌束，山入潼关不解平。',
@@ -240,61 +252,17 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     keySentences: [],
     zhuyinList: [],
   },
-
   // ==========================================
-  // 七年级下册（14首）
+  // 七年级下册（13首）
   // ==========================================
   {
     id: 'poem-g7-v2-1',
-    title: '木兰诗',
-    author: '北朝民歌',
-    dynasty: '南北朝',
-    grade: 'grade7',
-    volume: 'vol2',
-    lines: [
-      '唧唧复唧唧，木兰当户织。不闻机杼声，唯闻女叹息。',
-      '问女何所思，问女何所忆。女亦无所思，女亦无所忆。',
-      '昨夜见军帖，可汗大点兵，军书十二卷，卷卷有爷名。',
-      '阿爷无大儿，木兰无长兄，愿为市鞍马，从此替爷征。',
-      '东市买骏马，西市买鞍鞯，南市买辔头，北市买长鞭。',
-      '旦辞爷娘去，暮宿黄河边。不闻爷娘唤女声，但闻黄河流水鸣溅溅。',
-      '旦辞黄河去，暮至黑山头。不闻爷娘唤女声，但闻燕山胡骑鸣啾啾。',
-      '万里赴戎机，关山度若飞。朔气传金柝，寒光照铁衣。',
-      '将军百战死，壮士十年归。',
-      '归来见天子，天子坐明堂。策勋十二转，赏赐百千强。',
-      '可汗问所欲，木兰不用尚书郎，愿驰千里足，送儿还故乡。',
-      '爷娘闻女来，出郭相扶将；阿姊闻妹来，当户理红妆；小弟闻姊来，磨刀霍霍向猪羊。',
-      '开我东阁门，坐我西阁床。脱我战时袍，著我旧时裳。',
-      '当窗理云鬓，对镜帖花黄。出门看火伴，火伴皆惊忙：同行十二年，不知木兰是女郎。',
-      '雄兔脚扑朔，雌兔眼迷离；双兔傍地走，安能辨我是雄雌？',
-    ],
-    translations: [
-      '叹息声一声接着一声，木兰正对着门户织布。听不到织布机发出的织布声，只听到木兰一声声的叹息。',
-      '问姑娘在思念什么，问姑娘在挂念什么。木兰回答说自己也没有思念什么，也没有挂念什么。',
-      '昨天夜里看见征兵的文告，可汗大规模征兵，征兵的名册卷帙浩繁，每一卷上都有父亲的名字。',
-      '父亲没有成年的大儿子，木兰没有成年的长兄，我愿意为此去买马和马鞍，从此代替年迈的父亲去出征。',
-      '到东市买来骏马，到西市买来马鞍和鞍垫，到南市买来嚼子和缰绳，到北市买来长马鞭。',
-      '清晨辞别父母出发，黄昏时就宿营在奔腾的黄河岸边。听不到父母呼唤女儿的声音，只听到黄河流水发出溅溅的水声。',
-      '清晨辞别黄河继续前行，黄昏时到达了高耸的黑山头。听不到父母呼唤女儿的声音，只听到燕山脚下胡人的战马发出啾啾的鸣叫。',
-      '远行万里奔赴残酷的战场，翻越崇山峻岭关隘如飞一般迅速。北方的寒气传送着打更的刁斗声，清冷的月光映照着冰冷的铁甲战衣。',
-      '将领们身经百战多已牺牲，英勇的壮士征战十年胜利归来。',
-      '凯旋归来朝见天子，天子高坐于威严的明堂之上。给木兰记功升官最高功勋，赏赐的财物达百千以上。',
-      '可汗询问木兰想要什么，木兰说不愿做尚书郎这样的高官，只希望借一匹能日行千里的骏马，送我返回久别的故乡。',
-      '父母听说女儿归来，互相搀扶着走出城外迎接；姐姐听说妹妹归来，对着门户重新梳妆打扮；小弟听说姐姐归来，霍霍磨刀准备宰杀猪羊犒赏。',
-      '打开我东阁闺房的门，坐回我西阁熟悉的床。脱下我战时穿的战袍，穿上我昔日做女儿时的衣装。',
-      '当着窗户梳理如云的鬓发，对着明镜贴上美丽的额黄。走出门去探望并肩作战的战友，战友们一个个又惊又慌：同行征战整整十二年，竟不知木兰是一位女郎！',
-      '雄兔跑动时脚掌跳跃抓动，雌兔静卧时眼睛眯缝迷离；当两只兔子贴着地面飞奔时，谁又能分辨哪一只是雄哪一只是雌呢？',
-    ],
-    keySentences: [],
-    zhuyinList: [],
-  },
-  {
-    id: 'poem-g7-v2-2',
     title: '登幽州台歌',
     author: '陈子昂',
     dynasty: '唐代',
     grade: 'grade7',
     volume: 'vol2',
+    category: '课内',
     lines: [
       '前不见古人，后不见来者。',
       '念天地之悠悠，独怆然而涕下！',
@@ -307,12 +275,13 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     zhuyinList: [],
   },
   {
-    id: 'poem-g7-v2-3',
+    id: 'poem-g7-v2-2',
     title: '望岳',
     author: '杜甫',
     dynasty: '唐代',
     grade: 'grade7',
     volume: 'vol2',
+    category: '课内',
     lines: [
       '岱宗夫如何？齐鲁青未了。',
       '造化钟神秀，阴阳割昏晓。',
@@ -329,12 +298,13 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     zhuyinList: [],
   },
   {
-    id: 'poem-g7-v2-4',
+    id: 'poem-g7-v2-3',
     title: '登飞来峰',
     author: '王安石',
     dynasty: '北宋',
     grade: 'grade7',
     volume: 'vol2',
+    category: '课内',
     lines: [
       '飞来山上千寻塔，闻说鸡鸣见日升。',
       '不畏浮云遮望眼，自缘身在最高层。',
@@ -347,12 +317,13 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     zhuyinList: [],
   },
   {
-    id: 'poem-g7-v2-5',
+    id: 'poem-g7-v2-4',
     title: '游山西村',
     author: '陆游',
     dynasty: '南宋',
     grade: 'grade7',
     volume: 'vol2',
+    category: '课内',
     lines: [
       '莫笑农家腊酒浑，丰年留客足鸡豚。',
       '山重水复疑无路，柳暗花明又一村。',
@@ -369,12 +340,13 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     zhuyinList: [],
   },
   {
-    id: 'poem-g7-v2-6',
+    id: 'poem-g7-v2-5',
     title: '己亥杂诗（其五）',
     author: '龚自珍',
     dynasty: '清代',
     grade: 'grade7',
     volume: 'vol2',
+    category: '课内',
     lines: [
       '浩荡离愁白日斜，吟鞭东指即天涯。',
       '落红不是无情物，化作春泥更护花。',
@@ -387,12 +359,13 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     zhuyinList: [],
   },
   {
-    id: 'poem-g7-v2-7',
+    id: 'poem-g7-v2-6',
     title: '竹里馆',
     author: '王维',
     dynasty: '唐代',
     grade: 'grade7',
     volume: 'vol2',
+    category: '课外古诗词诵读',
     lines: [
       '独坐幽篁里，弹琴复长啸。',
       '深林人不知，明月来相照。',
@@ -405,12 +378,13 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     zhuyinList: [],
   },
   {
-    id: 'poem-g7-v2-8',
+    id: 'poem-g7-v2-7',
     title: '春夜洛城闻笛',
     author: '李白',
     dynasty: '唐代',
     grade: 'grade7',
     volume: 'vol2',
+    category: '课外古诗词诵读',
     lines: [
       '谁家玉笛暗飞声，散入春风满洛城。',
       '此夜曲中闻折柳，何人不起故园情。',
@@ -423,12 +397,13 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     zhuyinList: [],
   },
   {
-    id: 'poem-g7-v2-9',
+    id: 'poem-g7-v2-8',
     title: '逢入京使',
     author: '岑参',
     dynasty: '唐代',
     grade: 'grade7',
     volume: 'vol2',
+    category: '课外古诗词诵读',
     lines: [
       '故园东望路漫漫，双袖龙钟泪不干。',
       '马上相逢无纸笔，凭君传语报平安。',
@@ -441,12 +416,13 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     zhuyinList: [],
   },
   {
-    id: 'poem-g7-v2-10',
+    id: 'poem-g7-v2-9',
     title: '晚春',
     author: '韩愈',
     dynasty: '唐代',
     grade: 'grade7',
     volume: 'vol2',
+    category: '课外古诗词诵读',
     lines: [
       '草树知春不久归，百般红紫斗芳菲。',
       '杨花榆荚无才思，惟解漫天作雪飞。',
@@ -459,12 +435,13 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     zhuyinList: [],
   },
   {
-    id: 'poem-g7-v2-11',
+    id: 'poem-g7-v2-10',
     title: '泊秦淮',
     author: '杜牧',
     dynasty: '唐代',
     grade: 'grade7',
     volume: 'vol2',
+    category: '课外古诗词诵读',
     lines: [
       '烟笼寒水月笼沙，夜泊秦淮近酒家。',
       '商女不知亡国恨，隔江犹唱后庭花。',
@@ -477,12 +454,13 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     zhuyinList: [],
   },
   {
-    id: 'poem-g7-v2-12',
+    id: 'poem-g7-v2-11',
     title: '贾生',
     author: '李商隐',
     dynasty: '唐代',
     grade: 'grade7',
     volume: 'vol2',
+    category: '课外古诗词诵读',
     lines: [
       '宣室求贤访逐臣，贾生才调更无伦。',
       '可怜夜半虚前席，不问苍生问鬼神。',
@@ -495,12 +473,13 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     zhuyinList: [],
   },
   {
-    id: 'poem-g7-v2-13',
+    id: 'poem-g7-v2-12',
     title: '过松源晨炊漆公店（其五）',
     author: '杨万里',
     dynasty: '南宋',
     grade: 'grade7',
     volume: 'vol2',
+    category: '课外古诗词诵读',
     lines: [
       '莫言下岭便无难，赚得行人错喜欢。',
       '政入万山围子里，一山放出一山拦。',
@@ -513,12 +492,13 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     zhuyinList: [],
   },
   {
-    id: 'poem-g7-v2-14',
+    id: 'poem-g7-v2-13',
     title: '约客',
     author: '赵师秀',
     dynasty: '南宋',
     grade: 'grade7',
     volume: 'vol2',
+    category: '课外古诗词诵读',
     lines: [
       '黄梅时节家家雨，青草池塘处处蛙。',
       '有约不来过夜半，闲敲棋子落灯花。',
@@ -530,7 +510,6 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     keySentences: [],
     zhuyinList: [],
   },
-
   // ==========================================
   // 八年级上册（18首）
   // ==========================================
@@ -541,6 +520,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '唐代',
     grade: 'grade8',
     volume: 'vol1',
+    category: '课内',
     lines: [
       '东皋薄暮望，徙倚欲何依。',
       '树树皆秋色，山山唯落晖。',
@@ -563,6 +543,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '唐代',
     grade: 'grade8',
     volume: 'vol1',
+    category: '课内',
     lines: [
       '昔人已乘黄鹤去，此地空余黄鹤楼。',
       '黄鹤一去不复返，白云千载空悠悠。',
@@ -585,6 +566,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '唐代',
     grade: 'grade8',
     volume: 'vol1',
+    category: '课内',
     lines: [
       '单车欲问边，属国过居延。',
       '征蓬出汉塞，归雁入胡天。',
@@ -607,6 +589,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '唐代',
     grade: 'grade8',
     volume: 'vol1',
+    category: '课内',
     lines: [
       '渡远荆门外，来从楚国游。',
       '山随平野尽，江入大荒流。',
@@ -629,6 +612,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '唐代',
     grade: 'grade8',
     volume: 'vol1',
+    category: '课内',
     lines: [
       '孤山寺北贾亭西，水面初平云脚低。',
       '几处早莺争暖树，谁家新燕啄春泥。',
@@ -651,6 +635,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '东晋',
     grade: 'grade8',
     volume: 'vol1',
+    category: '课内',
     lines: [
       '结庐在人境，而无车马喧。',
       '问君何能尔？心远地自偏。',
@@ -675,6 +660,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '唐代',
     grade: 'grade8',
     volume: 'vol1',
+    category: '课内',
     lines: [
       '国破山河在，城春草木深。',
       '感时花溅泪，恨别鸟惊心。',
@@ -697,6 +683,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '唐代',
     grade: 'grade8',
     volume: 'vol1',
+    category: '课内',
     lines: [
       '黑云压城城欲摧，甲光向日金鳞开。',
       '角声满天秋色里，塞上燕脂凝夜紫。',
@@ -719,6 +706,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '唐代',
     grade: 'grade8',
     volume: 'vol1',
+    category: '课内',
     lines: [
       '折戟沉沙铁未销，自将磨洗认前朝。',
       '东风不与周郎便，铜雀春深锁二乔。',
@@ -737,6 +725,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '宋代',
     grade: 'grade8',
     volume: 'vol1',
+    category: '课内',
     lines: [
       '天接云涛连晓雾，星河欲转千帆舞。仿佛梦魂归帝所。闻天语，殷勤问我归何处。',
       '我报路长嗟日暮，学诗谩有惊人句。九万里风鹏正举。风休住，蓬舟吹取三山去！',
@@ -755,6 +744,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '汉代',
     grade: 'grade8',
     volume: 'vol1',
+    category: '课外古诗词诵读',
     lines: [
       '庭中有奇树，绿叶发华滋。',
       '攀条折其荣，将以遗所思。',
@@ -765,7 +755,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
       '庭院之中有一棵珍奇美好的树木，碧绿的叶片间绽放出繁盛娇艳的花朵。',
       '攀着枝条折下一朵美丽的花儿，想要把它寄赠给我日夜思念的人。',
       '花儿浓郁的清香落满了我的衣怀衣袖，山高路远却无从将它送到远方你的身旁。',
-    '这株花朵本身哪里值得如何珍贵？只不过是深切感伤我们离别的时间实在太久太长。',
+      '这株花朵本身哪里值得如何珍贵？只不过是深切感伤我们离别的时间实在太久太长。',
     ],
     keySentences: [],
     zhuyinList: [],
@@ -777,6 +767,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '东汉',
     grade: 'grade8',
     volume: 'vol1',
+    category: '课外古诗词诵读',
     lines: [
       '神龟虽寿，犹有竟时。',
       '腾蛇乘雾，终为土灰。',
@@ -805,6 +796,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '汉末',
     grade: 'grade8',
     volume: 'vol1',
+    category: '课外古诗词诵读',
     lines: [
       '亭亭山上松，瑟瑟谷中风。',
       '风声一何盛，松枝一何劲！',
@@ -827,6 +819,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '三国',
     grade: 'grade8',
     volume: 'vol1',
+    category: '课外古诗词诵读',
     lines: [
       '八方各异气，千里殊风雨。',
       '剧哉边海民，寄身于草野。',
@@ -849,6 +842,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '北宋',
     grade: 'grade8',
     volume: 'vol1',
+    category: '课外古诗词诵读',
     lines: [
       '一曲新词酒一杯，去年天气旧亭台。夕阳西下几时回？',
       '无可奈何花落去，似曾相识燕归来。小园香径独徘徊。',
@@ -867,6 +861,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '北宋',
     grade: 'grade8',
     volume: 'vol1',
+    category: '课外古诗词诵读',
     lines: [
       '轻舟短棹西湖好，绿水逶迤。芳草长堤，隐隐笙歌处处随。',
       '无风水面琉璃滑，不觉船移。微动涟漪，惊起沙禽掠岸飞。',
@@ -885,6 +880,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '南宋',
     grade: 'grade8',
     volume: 'vol1',
+    category: '课外古诗词诵读',
     lines: [
       '金陵城上西楼，倚清秋。万里夕阳垂地大江流。',
       '中原乱，簪缨散，几时收？试倩悲风吹泪过扬州。',
@@ -903,6 +899,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '宋代',
     grade: 'grade8',
     volume: 'vol1',
+    category: '课外古诗词诵读',
     lines: [
       '常记溪亭日暮，沉醉不知归路。兴尽晚回舟，误入藕花深处。争渡，争渡，惊起一滩鸥鹭。',
     ],
@@ -912,7 +909,6 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     keySentences: [],
     zhuyinList: [],
   },
-
   // ==========================================
   // 八年级下册（13首）
   // ==========================================
@@ -923,6 +919,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '先秦',
     grade: 'grade8',
     volume: 'vol2',
+    category: '课内',
     lines: [
       '关关雎鸠，在河之洲。窈窕淑女，君子好逑。',
       '参差荇菜，左右流之。窈窕淑女，寤寐求之。',
@@ -947,6 +944,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '先秦',
     grade: 'grade8',
     volume: 'vol2',
+    category: '课内',
     lines: [
       '蒹葭苍苍，白露为霜。所谓伊人，在水一方。',
       '溯洄从之，道阻且长。溯游从之，宛在水中央。',
@@ -970,6 +968,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '唐代',
     grade: 'grade8',
     volume: 'vol2',
+    category: '课内',
     lines: [
       '暮投石壕村，有吏夜捉人。老翁逾墙走，老妇出门看。',
       '吏呼一何怒！妇啼一何苦！',
@@ -992,6 +991,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '唐代',
     grade: 'grade8',
     volume: 'vol2',
+    category: '课内',
     lines: [
       '八月秋高风怒号，卷我屋上三重茅。茅飞渡江洒江郊，高者挂罥长林梢，下者飘转沉塘坳。',
       '南村群童欺我老无力，忍能对面为盗贼。公然抱茅入竹去，唇焦口燥呼不得，归来倚杖自叹息。',
@@ -1014,6 +1014,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '唐代',
     grade: 'grade8',
     volume: 'vol2',
+    category: '课内',
     lines: [
       '卖炭翁，伐薪烧炭南山中。满面尘灰烟火色，两鬓苍苍十指黑。',
       '卖炭得钱何所营？身上衣裳口中食。',
@@ -1046,6 +1047,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '先秦',
     grade: 'grade8',
     volume: 'vol2',
+    category: '课外古诗词诵读',
     lines: [
       '式微式微，胡不归？微君之故，胡为乎中露？',
       '式微式微，胡不归？微君之躬，胡为乎泥中？',
@@ -1064,6 +1066,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '先秦',
     grade: 'grade8',
     volume: 'vol2',
+    category: '课外古诗词诵读',
     lines: [
       '青青子衿，悠悠我心。纵我不往，子宁不嗣音？',
       '青青子佩，悠悠我思。纵我不往，子宁不来？',
@@ -1084,6 +1087,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '唐代',
     grade: 'grade8',
     volume: 'vol2',
+    category: '课外古诗词诵读',
     lines: [
       '城阙辅三秦，风烟望五津。',
       '与君离别意，同是宦游人。',
@@ -1106,6 +1110,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '唐代',
     grade: 'grade8',
     volume: 'vol2',
+    category: '课外古诗词诵读',
     lines: [
       '八月湖水平，涵虚混太清。',
       '气蒸云梦泽，波撼岳阳城。',
@@ -1128,6 +1133,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '唐代',
     grade: 'grade8',
     volume: 'vol2',
+    category: '课外古诗词诵读',
     lines: [
       '清晨入古寺，初日照高林。',
       '曲径通幽处，禅房花木深。',
@@ -1150,6 +1156,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '唐代',
     grade: 'grade8',
     volume: 'vol2',
+    category: '课外古诗词诵读',
     lines: [
       '青山横北郭，白水绕东城。',
       '此地一为别，孤蓬万里征。',
@@ -1172,6 +1179,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '北宋',
     grade: 'grade8',
     volume: 'vol2',
+    category: '课外古诗词诵读',
     lines: [
       '缺月挂疏桐，漏断人初静。谁见幽人独往来，缥缈孤鸿影。',
       '惊起却回头，有恨无人省。拣尽寒枝不肯栖，寂寞沙洲冷。',
@@ -1190,6 +1198,7 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     dynasty: '南宋',
     grade: 'grade8',
     volume: 'vol2',
+    category: '课外古诗词诵读',
     lines: [
       '驿外断桥边，寂寞开无主。已是黄昏独自愁，更著风和雨。',
       '无意苦争春，一任群芳妒。零落成泥碾作尘，只有香如故。',
@@ -1201,17 +1210,36 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     keySentences: [],
     zhuyinList: [],
   },
-
   // ==========================================
-  // 九年级上册（11首）
+  // 九年级上册（17首）
   // ==========================================
   {
     id: 'poem-g9-v1-1',
+    title: '沁园春·雪',
+    author: '毛泽东',
+    dynasty: '现代',
+    grade: 'grade9',
+    volume: 'vol1',
+    category: '课内',
+    lines: [
+      '北国风光，千里冰封，万里雪飘。望长城内外，惟余莽莽；大河上下，顿失滔滔。山舞银蛇，原驰蜡象，欲与天公试比高。须晴日，看红装素裹，分外妖娆。',
+      '江山如此多娇，引无数英雄竞折腰。惜秦皇汉武，略输文采；唐宗宋祖，稍逊风骚。一代天骄，成吉思汗，只识弯弓射大雕。俱往矣，数风流人物，还看今朝。',
+    ],
+    translations: [
+      '北方的风光，千万里冰封冻，千万里雪花飘。看长城内外，只剩下白茫茫一片；黄河上下，顿时失去了滔滔奔腾的水势。群山好像一条条银蛇在舞动，高原好像一群群白象在奔跑，想要与老天比比高低。等到晴天的时候，看那红日与白雪交相辉映，显得格外艳丽多姿。',
+      '祖国江山如此美好娇艳，吸引了无数英雄竞相为它倾倒。可惜秦始皇、汉武帝，在文学才华上略微差些；唐太宗、宋太祖，在文治方面也稍逊一筹。称雄一世的天之骄子成吉思汗，只懂得拉弓射大雕。这些历史人物都过去了，要称得上真正的英雄人物，还得看今天的无产阶级和人民大众。',
+    ],
+    keySentences: [],
+    zhuyinList: [],
+  },
+  {
+    id: 'poem-g9-v1-2',
     title: '行路难（其一）',
     author: '李白',
     dynasty: '唐代',
     grade: 'grade9',
     volume: 'vol1',
+    category: '课内',
     lines: [
       '金樽清酒斗十千，玉盘珍羞直万钱。',
       '停杯投箸不能食，拔剑四顾心茫然。',
@@ -1232,12 +1260,13 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     zhuyinList: [],
   },
   {
-    id: 'poem-g9-v1-2',
+    id: 'poem-g9-v1-3',
     title: '酬乐天扬州初逢席上见赠',
     author: '刘禹锡',
     dynasty: '唐代',
     grade: 'grade9',
     volume: 'vol1',
+    category: '课内',
     lines: [
       '巴山楚水凄凉地，二十三年弃置身。',
       '怀旧空吟闻笛赋，到乡翻似烂柯人。',
@@ -1254,12 +1283,13 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     zhuyinList: [],
   },
   {
-    id: 'poem-g9-v1-3',
+    id: 'poem-g9-v1-4',
     title: '水调歌头（明月几时有）',
     author: '苏轼',
     dynasty: '北宋',
     grade: 'grade9',
     volume: 'vol1',
+    category: '课内',
     lines: [
       '明月几时有？把酒问青天。不知天上宫阙，今夕是何年。我欲乘风归去，又恐琼楼玉宇，高处不胜寒。起舞弄清影，何似在人间。',
       '转朱阁，低绮户，照无眠。不应有恨，何事长向别时圆？人有悲欢离合，月有阴晴圆缺，此事古难全。但愿人长久，千里共婵娟。',
@@ -1272,256 +1302,13 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     zhuyinList: [],
   },
   {
-    id: 'poem-g9-v1-4',
-    title: '月夜忆舍弟',
-    author: '杜甫',
-    dynasty: '唐代',
-    grade: 'grade9',
-    volume: 'vol1',
-    lines: [
-      '戍鼓断人行，边秋一雁声。',
-      '露从今夜白，月是故乡明。',
-      '有弟皆分散，无家问死生。',
-      '寄书长不达，况乃未休兵。',
-    ],
-    translations: [
-      '更楼上的戍鼓擂响禁绝了路人的行踪，边关凄冷的秋夜里传来孤雁哀伤的鸣叫。',
-      '从今夜起节气进入白露清霜渐白，天上的明月依然是故乡的月光最皎洁明亮。',
-      '亲生的兄弟全都流离四散，没有一个固定的家所可以探问生死安危。',
-      '寄出的家信经常长久无法送达，更何况眼下边关战火依然未曾停息。',
-    ],
-    keySentences: [],
-    zhuyinList: [],
-  },
-  {
     id: 'poem-g9-v1-5',
-    title: '长沙过贾谊宅',
-    author: '刘长卿',
-    dynasty: '唐代',
-    grade: 'grade9',
-    volume: 'vol1',
-    lines: [
-      '三年谪宦此栖迟，万古惟留楚客悲。',
-      '秋草独寻人去后，寒林空见日斜时。',
-      '汉文有道恩犹薄，湘水无情吊岂知？',
-      '寂寂江山摇落处，怜君何事到天涯！',
-    ],
-    translations: [
-      '你被贬官居于此地孤单栖身了整整三年，千秋万古唯独留下了楚国游子的万古长悲。',
-      '在衰草凄迷中独自寻访故人离去后的遗宅，在寒林萧瑟处只见夕阳惨淡西斜。',
-      '汉文帝虽是有道明君对你的恩遇依然凉薄，湘水无情又怎知屈原曾投江自尽而你在长叹吊念？',
-      '在这寂静无声江山凋敝零落的穷困边陲，令人怜惜你究竟犯下了何事竟被放逐到这荒远的天涯！',
-    ],
-    keySentences: [],
-    zhuyinList: [],
-  },
-  {
-    id: 'poem-g9-v1-6',
-    title: '左迁至蓝关示侄孙湘',
-    author: '韩愈',
-    dynasty: '唐代',
-    grade: 'grade9',
-    volume: 'vol1',
-    lines: [
-      '一封朝奏九重天，夕贬潮州路八千。',
-      '欲为圣明除弊事，肯将衰朽惜残年！',
-      '云横秦岭家何在？雪拥蓝关马不前。',
-      '知汝远来应有意，好收吾骨瘴江边。',
-    ],
-    translations: [
-      '早晨刚刚向天子九重宫阙呈递了一封规谏的奏章，傍晚就被严旨贬往八千里外蛮荒的潮州。',
-      '本想为英明的天子革除祸乱国家的弊事，岂肯因顾惜衰老病弱的残年之躯而保持沉默苟安！',
-      '重重阴云横亘在秦岭之上回首望去故乡何在？大雪封冻了险峻的蓝关战马踌躇难行不肯向前。',
-      '我知道你不辞艰险远道赶来必定深怀心意，正好为我收殓埋葬暴死在瘴气弥漫的江边的枯骨。',
-    ],
-    keySentences: [],
-    zhuyinList: [],
-  },
-  {
-    id: 'poem-g9-v1-7',
-    title: '商山早行',
-    author: '温庭筠',
-    dynasty: '唐代',
-    grade: 'grade9',
-    volume: 'vol1',
-    lines: [
-      '晨起动征铎，客行悲故乡。',
-      '鸡声茅店月，人迹板桥霜。',
-      '槲叶落山路，枳花明驿墙。',
-      '因思杜陵梦，凫雁满回塘。',
-    ],
-    translations: [
-      '清晨早早起身摇响了车马上的行铃，远行的游子满怀对故乡的深切悲思。',
-      '雄鸡清脆报晓之时茅草客店上方残月高挂，旅客踩过的足迹留在覆满白霜的木板桥上。',
-      '枯黄的槲树叶纷飞飘落在崎岖的山路上，洁白的枳树花明亮照耀着古驿站的土墙。',
-      '因而又回想起了昨夜梦见长安杜陵的美梦，成群的凫鸟大雁嬉戏欢聚在故乡曲折的池塘。',
-    ],
-    keySentences: [],
-    zhuyinList: [],
-  },
-  {
-    id: 'poem-g9-v1-8',
-    title: '咸阳城东楼',
-    author: '许浑',
-    dynasty: '唐代',
-    grade: 'grade9',
-    volume: 'vol1',
-    lines: [
-      '一上高城万里愁，蒹葭杨柳似汀洲。',
-      '溪云初起日沉阁，山雨欲来风满楼。',
-      '鸟下绿芜秦苑夕，蝉鸣黄叶汉宫秋。',
-      '行人莫问当年事，故国东来渭水流。',
-    ],
-    translations: [
-      '一旦登上咸阳的高楼便涌起了万里无穷的愁思，眼前的芦苇与杨柳仿佛江南水乡凄凉的汀洲。',
-      '溪谷中乌云初生红日沉入了慈福寺阁，滂沱山雨将至狂风早已吹满了整座东楼。',
-      '暮色里群鸟降落在长满青草的荒凉秦苑，深秋中晚蝉在泛黄的树叶间哀鸣着汉宫的荒秋。',
-      '过往的行人切莫探问当年繁华的旧事，唯有历经沧桑的故国依然横亘，滔滔渭水日夜不息地向东奔流。',
-    ],
-    keySentences: [],
-    zhuyinList: [],
-  },
-  {
-    id: 'poem-g9-v1-9',
-    title: '无题',
-    author: '李商隐',
-    dynasty: '唐代',
-    grade: 'grade9',
-    volume: 'vol1',
-    lines: [
-      '相见时难别亦难，东风无力百花残。',
-      '春蚕到死丝方尽，蜡炬成灰泪始干。',
-      '晓镜但愁云鬓改，夜吟应觉月光寒。',
-      '蓬山此去无多路，青鸟殷勤为探看。',
-    ],
-    translations: [
-      '相逢相见是何等艰难分别时更是难舍难分，暮春的春风软弱无力百花纷纷凋残零落。',
-      '春蚕直到吐尽了腹中的丝缕生命终结才肯罢休，蜡烛直到燃烧化作了灰烬泪滴才真正流干。',
-      '清晨对着明镜梳妆只发愁如云的鬓发改变了容颜，深夜独自苦吟应会觉得清冷的月光透骨凄寒。',
-      '对方居住的神山蓬莱从这里去本没有太多的路程，期盼那传递信讯的青鸟能够殷勤地替我前去探望探问。',
-    ],
-    keySentences: [],
-    zhuyinList: [],
-  },
-  {
-    id: 'poem-g9-v1-10',
-    title: '行香子（树绕村庄）',
-    author: '秦观',
-    dynasty: '北宋',
-    grade: 'grade9',
-    volume: 'vol1',
-    lines: [
-      '树绕村庄，水满陂塘。倚东风，豪兴徜徉。小园几许，收尽春光。有桃花红，李花白，菜花黄。',
-      '远远围墙，隐隐茅堂。飏青旗，流水桥旁。偶然乘兴，步过东冈。正莺儿啼，燕儿舞，蝶儿忙。',
-    ],
-    translations: [
-      '绿树环绕着宁静的小小村庄，一汪汪池塘水满春波荡漾。迎着温暖的东风，满怀豪迈闲雅的兴致漫步徜徉。小小的园林虽只有几许宽广，却收尽了初春所有的明媚春光。你看有桃花的鲜红，李花的雪白，油菜花的金黄。',
-      '远远望见长长的庭院围墙，隐约可见几处简朴的茅屋草堂。酒家的青色旗幡随风招展飘扬，斜立在潺潺流水的溪桥之旁。偶然趁着诗兴逸致，信步登上了东面的山冈。耳畔正传来黄莺的清啼，眼前燕子正在轻盈飞舞，五彩的蝴蝶正在花间采蜜奔忙。',
-    ],
-    keySentences: [],
-    zhuyinList: [],
-  },
-  {
-    id: 'poem-g9-v1-11',
-    title: '丑奴儿·书博山道中壁',
-    author: '辛弃疾',
-    dynasty: '南宋',
-    grade: 'grade9',
-    volume: 'vol1',
-    lines: [
-      '少年不识愁滋味，爱上层楼。爱上层楼，为赋新词强说愁。',
-      '而今识尽愁滋味，欲说还休。欲说还休，却道天凉好个秋。',
-    ],
-    translations: [
-      '年少的时候不懂得世间愁苦的滋味，偏偏喜欢登上高楼远眺。喜欢登上高楼啊，为了填写新词勉强装模作样硬说自己满腹忧愁。',
-      '而到了如今尝尽了人间所有的愁苦滋味，想要诉说内心的悲愤却又停顿咽了回去。想要诉说却又欲说还休啊，转口却只是轻轻感叹：秋天天气转凉，真是个好秋凉天气啊！',
-    ],
-    keySentences: [],
-    zhuyinList: [],
-  },
-
-  // ==========================================
-  // 九年级下册（17首）
-  // ==========================================
-  {
-    id: 'poem-g9-v2-1',
-    title: '渔家傲·秋思',
-    author: '范仲淹',
-    dynasty: '北宋',
-    grade: 'grade9',
-    volume: 'vol2',
-    lines: [
-      '塞下秋来风景异，衡阳雁去无留意。四面边声连角起，千嶂里，长烟落日孤城闭。',
-      '浊酒一杯家万里，燕然未勒归无计。羌管悠悠霜满地，人不寐，将军白发征夫泪。',
-    ],
-    translations: [
-      '边塞的秋天一来景色大不相同，飞往衡阳的大雁毫无留恋之意迅速南飞。四面边塞特有的悲凉声响连着号角声骤然响起，在千重万重的崇山峻岭中，落日西斜孤城在滚滚炊烟中紧紧关闭。',
-      '饮下一杯浑浊的美酒思念着万里之外的故土家园，边患未平燕然勒功的志向未遂根本没有归家的良策。悠扬凄清的羌笛声吹响整夜白霜铺满了大地，久久难以入眠，将军鬓边泛起白发征夫眼里淌着思乡的热泪。',
-    ],
-    keySentences: [],
-    zhuyinList: [],
-  },
-  {
-    id: 'poem-g9-v2-2',
-    title: '江城子·密州出猎',
-    author: '苏轼',
-    dynasty: '北宋',
-    grade: 'grade9',
-    volume: 'vol2',
-    lines: [
-      '老夫聊发少年狂，左牵黄，右擎苍，锦帽貂裘，千骑卷平冈。为报倾城随太守，亲射虎，看孙郎。',
-      '酒酣胸胆尚开张。鬓微霜，又何妨！持节云中，何日遣冯唐？会挽雕弓如满月，西北望，射天狼。',
-    ],
-    translations: [
-      '我这年迈老臣姑且抒发一下少年的狂放豪气，左手牵着黄犬，右手托着苍鹰，头戴锦帽身披貂皮大衣，率领上千骑兵如狂风般席卷平缓的山冈。为了报答全城百姓倾城出动跟随太守出猎的盛情，我要亲手射杀猛虎，让大伙儿瞧瞧我这宛如当年孙权般的英武风采！',
-      '畅饮酣醉之后胸怀坦荡胆气更加昂扬豪迈。鬓边稍有微白如霜，这又有什么妨碍！手持皇帝的符节前往云中宣旨，不知何时皇帝才能派冯唐那样的人前来赦免并起用我？我定当拉满雕弓如一轮圆满的明月，面向西北方向奋勇搭箭，狠狠射下那象征侵略的灾星天狼！',
-    ],
-    keySentences: [],
-    zhuyinList: [],
-  },
-  {
-    id: 'poem-g9-v2-3',
-    title: '破阵子·为陈同甫赋壮词以寄之',
-    author: '辛弃疾',
-    dynasty: '南宋',
-    grade: 'grade9',
-    volume: 'vol2',
-    lines: [
-      '醉里挑灯看剑，梦回吹角连营。八百里分麾下炙，五十弦翻塞外声，沙场秋点兵。',
-      '马作的卢飞快，弓如霹雳弦惊。了却君王天下事，赢得生前身后名。可怜白发生！',
-    ],
-    translations: [
-      '醉梦之中挑亮油灯仔细端详着当年的宝剑，梦境回到了军号连连吹响联结成片的雄伟军营。把烤熟的牛肉分发给部下将士们享用，乐器翻奏着苍凉雄壮的塞外军歌，秋风肃杀的沙场上大军威武列阵点兵。',
-      '战马奔驰如同名马的卢一般飞快，战弓拉响如同霹雳雷霆惊天动地。我本要替君王完成收复中原一统天下的宏图大业，为自己赢得生前与身后的千古英名。可怜我如今却已是两鬓斑白、岁月虚度英雄白发！',
-    ],
-    keySentences: [],
-    zhuyinList: [],
-  },
-  {
-    id: 'poem-g9-v2-4',
-    title: '满江红（小住京华）',
-    author: '秋瑾',
-    dynasty: '清代',
-    grade: 'grade9',
-    volume: 'vol2',
-    lines: [
-      '小住京华，早又是中秋佳节。为篱下黄花开遍，秋容如拭。四面歌残终破楚，八年风味徒思浙。苦将侬强派作蛾眉，殊未屑！',
-      '身不得，男儿列，心却比，男儿烈。算平生肝胆，因人常热。俗子胸襟谁识我？英雄末路当磨折。莽红尘何处觅知音？青衫湿！',
-    ],
-    translations: [
-      '在繁华的京城暂且小住，不知不觉又迎来了中秋佳节。篱笆下金黄的菊花开遍四野，秋天的景色明净宛如刚被擦拭过一般清爽。四面楚歌已残破楚军终于败亡，羁留京城八年回味空自苦苦思念江南故乡。命运偏偏苦苦强行把我安排成一名娇弱的蛾眉女子，这绝非我内心所甘心和屑于接受的！',
-      '身体虽然不能列入男儿的大丈夫行列，心中的英雄壮烈豪气却比男儿更加热烈勇武！自忖平生的赤诚肝胆，常常为了天下苍生的疾苦而滚烫热烈。世俗平庸之徒的心胸又有谁能够真正懂得理解我？真正的英雄身处末路逆境更应当经受得起百般磨难摧折。在这茫茫混沌的红尘人世间何处才能觅得真正的知音？泪水早已把青衫浸透湿透！',
-    ],
-    keySentences: [],
-    zhuyinList: [],
-  },
-  {
-    id: 'poem-g9-v2-5',
     title: '十五从军征',
     author: '汉乐府',
     dynasty: '两汉',
     grade: 'grade9',
-    volume: 'vol2',
+    volume: 'vol1',
+    category: '课内',
     lines: [
       '十五从军征，八十始得归。',
       '道逢乡里人：“家中有阿谁？”',
@@ -1546,12 +1333,13 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     zhuyinList: [],
   },
   {
-    id: 'poem-g9-v2-6',
+    id: 'poem-g9-v1-6',
     title: '白雪歌送武判官归京',
     author: '岑参',
     dynasty: '唐代',
     grade: 'grade9',
-    volume: 'vol2',
+    volume: 'vol1',
+    category: '课内',
     lines: [
       '北风卷地白草折，胡天八月即飞雪。',
       '忽如一夜春风来，千树万树梨花开。',
@@ -1578,12 +1366,13 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     zhuyinList: [],
   },
   {
-    id: 'poem-g9-v2-7',
+    id: 'poem-g9-v1-7',
     title: '南乡子·登京口北固亭有怀',
     author: '辛弃疾',
     dynasty: '南宋',
     grade: 'grade9',
-    volume: 'vol2',
+    volume: 'vol1',
+    category: '课内',
     lines: [
       '何处望神州？满眼风光北固楼。千古兴亡多少事？悠悠。不尽长江滚滚流。',
       '年少万兜鍪，坐断东南战未休。天下英雄谁敌手？曹刘。生子当如孙仲谋。',
@@ -1596,12 +1385,13 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     zhuyinList: [],
   },
   {
-    id: 'poem-g9-v2-8',
+    id: 'poem-g9-v1-8',
     title: '过零丁洋',
     author: '文天祥',
     dynasty: '南宋',
     grade: 'grade9',
-    volume: 'vol2',
+    volume: 'vol1',
+    category: '课内',
     lines: [
       '辛苦遭逢起一经，干戈寥落四周星。',
       '山河破碎风飘絮，身世浮沉雨打萍。',
@@ -1618,12 +1408,13 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     zhuyinList: [],
   },
   {
-    id: 'poem-g9-v2-9',
+    id: 'poem-g9-v1-9',
     title: '山坡羊·潼关怀古',
     author: '张养浩',
     dynasty: '元代',
     grade: 'grade9',
-    volume: 'vol2',
+    volume: 'vol1',
+    category: '课内',
     lines: [
       '峰峦如聚，波涛如怒，山河表里潼关路。望西都，意踌躇。伤心秦汉经行处，宫阙万间都做了土。兴，百姓苦；亡，百姓苦。',
     ],
@@ -1634,12 +1425,268 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     zhuyinList: [],
   },
   {
-    id: 'poem-g9-v2-10',
+    id: 'poem-g9-v1-10',
+    title: '月夜忆舍弟',
+    author: '杜甫',
+    dynasty: '唐代',
+    grade: 'grade9',
+    volume: 'vol1',
+    category: '课外古诗词诵读',
+    lines: [
+      '戍鼓断人行，边秋一雁声。',
+      '露从今夜白，月是故乡明。',
+      '有弟皆分散，无家问死生。',
+      '寄书长不达，况乃未休兵。',
+    ],
+    translations: [
+      '更楼上的戍鼓擂响禁绝了路人的行踪，边关凄冷的秋夜里传来孤雁哀伤的鸣叫。',
+      '从今夜起节气进入白露清霜渐白，天上的明月依然是故乡的月光最皎洁明亮。',
+      '亲生的兄弟全都流离四散，没有一个固定的家所可以探问生死安危。',
+      '寄出的家信经常长久无法送达，更何况眼下边关战火依然未曾停息。',
+    ],
+    keySentences: [],
+    zhuyinList: [],
+  },
+  {
+    id: 'poem-g9-v1-11',
+    title: '长沙过贾谊宅',
+    author: '刘长卿',
+    dynasty: '唐代',
+    grade: 'grade9',
+    volume: 'vol1',
+    category: '课外古诗词诵读',
+    lines: [
+      '三年谪宦此栖迟，万古惟留楚客悲。',
+      '秋草独寻人去后，寒林空见日斜时。',
+      '汉文有道恩犹薄，湘水无情吊岂知？',
+      '寂寂江山摇落处，怜君何事到天涯！',
+    ],
+    translations: [
+      '你被贬官居于此地孤单栖身了整整三年，千秋万古唯独留下了楚国游子的万古长悲。',
+      '在衰草凄迷中独自寻访故人离去后的遗宅，在寒林萧瑟处只见夕阳惨淡西斜。',
+      '汉文帝虽是有道明君对你的恩遇依然凉薄，湘水无情又怎知屈原曾投江自尽而你在长叹吊念？',
+      '在这寂静无声江山凋敝零落的穷困边陲，令人怜惜你究竟犯下了何事竟被放逐到这荒远的天涯！',
+    ],
+    keySentences: [],
+    zhuyinList: [],
+  },
+  {
+    id: 'poem-g9-v1-12',
+    title: '左迁至蓝关示侄孙湘',
+    author: '韩愈',
+    dynasty: '唐代',
+    grade: 'grade9',
+    volume: 'vol1',
+    category: '课外古诗词诵读',
+    lines: [
+      '一封朝奏九重天，夕贬潮州路八千。',
+      '欲为圣明除弊事，肯将衰朽惜残年！',
+      '云横秦岭家何在？雪拥蓝关马不前。',
+      '知汝远来应有意，好收吾骨瘴江边。',
+    ],
+    translations: [
+      '早晨刚刚向天子九重宫阙呈递了一封规谏的奏章，傍晚就被严旨贬往八千里外蛮荒的潮州。',
+      '本想为英明的天子革除祸乱国家的弊事，岂肯因顾惜衰老病弱的残年之躯而保持沉默苟安！',
+      '重重阴云横亘在秦岭之上回首望去故乡何在？大雪封冻了险峻的蓝关战马踌躇难行不肯向前。',
+      '我知道你不辞艰险远道赶来必定深怀心意，正好为我收殓埋葬暴死在瘴气弥漫的江边的枯骨。',
+    ],
+    keySentences: [],
+    zhuyinList: [],
+  },
+  {
+    id: 'poem-g9-v1-13',
+    title: '商山早行',
+    author: '温庭筠',
+    dynasty: '唐代',
+    grade: 'grade9',
+    volume: 'vol1',
+    category: '课外古诗词诵读',
+    lines: [
+      '晨起动征铎，客行悲故乡。',
+      '鸡声茅店月，人迹板桥霜。',
+      '槲叶落山路，枳花明驿墙。',
+      '因思杜陵梦，凫雁满回塘。',
+    ],
+    translations: [
+      '清晨早早起身摇响了车马上的行铃，远行的游子满怀对故乡的深切悲思。',
+      '雄鸡清脆报晓之时茅草客店上方残月高挂，旅客踩过的足迹留在覆满白霜的木板桥上。',
+      '枯黄的槲树叶纷飞飘落在崎岖的山路上，洁白的枳树花明亮照耀着古驿站的土墙。',
+      '因而又回想起了昨夜梦见长安杜陵的美梦，成群的凫鸟大雁嬉戏欢聚在故乡曲折的池塘。',
+    ],
+    keySentences: [],
+    zhuyinList: [],
+  },
+  {
+    id: 'poem-g9-v1-14',
+    title: '咸阳城东楼',
+    author: '许浑',
+    dynasty: '唐代',
+    grade: 'grade9',
+    volume: 'vol1',
+    category: '课外古诗词诵读',
+    lines: [
+      '一上高城万里愁，蒹葭杨柳似汀洲。',
+      '溪云初起日沉阁，山雨欲来风满楼。',
+      '鸟下绿芜秦苑夕，蝉鸣黄叶汉宫秋。',
+      '行人莫问当年事，故国东来渭水流。',
+    ],
+    translations: [
+      '一旦登上咸阳的高楼便涌起了万里无穷的愁思，眼前的芦苇与杨柳仿佛江南水乡凄凉的汀洲。',
+      '溪谷中乌云初生红日沉入了慈福寺阁，滂沱山雨将至狂风早已吹满了整座东楼。',
+      '暮色里群鸟降落在长满青草的荒凉秦苑，深秋中晚蝉在泛黄的树叶间哀鸣着汉宫的荒秋。',
+      '过往的行人切莫探问当年繁华的旧事，唯有历经沧桑的故国依然横亘，滔滔渭水日夜不息地向东奔流。',
+    ],
+    keySentences: [],
+    zhuyinList: [],
+  },
+  {
+    id: 'poem-g9-v1-15',
+    title: '无题（相见时难别亦难）',
+    author: '李商隐',
+    dynasty: '唐代',
+    grade: 'grade9',
+    volume: 'vol1',
+    category: '课外古诗词诵读',
+    lines: [
+      '相见时难别亦难，东风无力百花残。',
+      '春蚕到死丝方尽，蜡炬成灰泪始干。',
+      '晓镜但愁云鬓改，夜吟应觉月光寒。',
+      '蓬山此去无多路，青鸟殷勤为探看。',
+    ],
+    translations: [
+      '相逢相见是何等艰难分别时更是难舍难分，暮春的春风软弱无力百花纷纷凋残零落。',
+      '春蚕直到吐尽了腹中的丝缕生命终结才肯罢休，蜡烛直到燃烧化作了灰烬泪滴才真正流干。',
+      '清晨对着明镜梳妆只发愁如云的鬓发改变了容颜，深夜独自苦吟应会觉得清冷的月光透骨凄寒。',
+      '对方居住的神山蓬莱从这里去本没有太多的路程，期盼那传递信讯的青鸟能够殷勤地替我前去探望探问。',
+    ],
+    keySentences: [],
+    zhuyinList: [],
+  },
+  {
+    id: 'poem-g9-v1-16',
+    title: '浣溪沙（漠漠轻寒上小楼）',
+    author: '秦观',
+    dynasty: '北宋',
+    grade: 'grade9',
+    volume: 'vol1',
+    category: '课外古诗词诵读',
+    lines: [
+      '漠漠轻寒上小楼，晓阴无赖似穷秋。淡烟流水画屏幽。',
+      '自在飞花轻似梦，无边丝雨细如愁。宝帘闲挂小银钩。',
+    ],
+    translations: [
+      '薄薄春寒漫上小楼，清晨阴沉的天气恼人得像深秋。画屏上淡烟流水，意境清幽。',
+      '落花自由飘飞，轻盈得像梦；细雨无边无际，细密得像愁。珠帘静静地挂在小银钩上。',
+    ],
+    keySentences: [],
+    zhuyinList: [],
+  },
+  {
+    id: 'poem-g9-v1-17',
+    title: '丑奴儿·书博山道中壁',
+    author: '辛弃疾',
+    dynasty: '南宋',
+    grade: 'grade9',
+    volume: 'vol1',
+    category: '课外古诗词诵读',
+    lines: [
+      '少年不识愁滋味，爱上层楼。爱上层楼，为赋新词强说愁。',
+      '而今识尽愁滋味，欲说还休。欲说还休，却道天凉好个秋。',
+    ],
+    translations: [
+      '年少的时候不懂得世间愁苦的滋味，偏偏喜欢登上高楼远眺。喜欢登上高楼啊，为了填写新词勉强装模作样硬说自己满腹忧愁。',
+      '而到了如今尝尽了人间所有的愁苦滋味，想要诉说内心的悲愤却又停顿咽了回去。想要诉说却又欲说还休啊，转口却只是轻轻感叹：秋天天气转凉，真是个好秋凉天气啊！',
+    ],
+    keySentences: [],
+    zhuyinList: [],
+  },
+  // ==========================================
+  // 九年级下册（12首）
+  // ==========================================
+  {
+    id: 'poem-g9-v2-1',
+    title: '渔家傲·秋思',
+    author: '范仲淹',
+    dynasty: '北宋',
+    grade: 'grade9',
+    volume: 'vol2',
+    category: '课内',
+    lines: [
+      '塞下秋来风景异，衡阳雁去无留意。四面边声连角起，千嶂里，长烟落日孤城闭。',
+      '浊酒一杯家万里，燕然未勒归无计。羌管悠悠霜满地，人不寐，将军白发征夫泪。',
+    ],
+    translations: [
+      '边塞的秋天一来景色大不相同，飞往衡阳的大雁毫无留恋之意迅速南飞。四面边塞特有的悲凉声响连着号角声骤然响起，在千重万重的崇山峻岭中，落日西斜孤城在滚滚炊烟中紧紧关闭。',
+      '饮下一杯浑浊的美酒思念着万里之外的故土家园，边患未平燕然勒功的志向未遂根本没有归家的良策。悠扬凄清的羌笛声吹响整夜白霜铺满了大地，久久难以入眠，将军鬓边泛起白发征夫眼里淌着思乡的热泪。',
+    ],
+    keySentences: [],
+    zhuyinList: [],
+  },
+  {
+    id: 'poem-g9-v2-2',
+    title: '江城子·密州出猎',
+    author: '苏轼',
+    dynasty: '北宋',
+    grade: 'grade9',
+    volume: 'vol2',
+    category: '课内',
+    lines: [
+      '老夫聊发少年狂，左牵黄，右擎苍，锦帽貂裘，千骑卷平冈。为报倾城随太守，亲射虎，看孙郎。',
+      '酒酣胸胆尚开张。鬓微霜，又何妨！持节云中，何日遣冯唐？会挽雕弓如满月，西北望，射天狼。',
+    ],
+    translations: [
+      '我这年迈老臣姑且抒发一下少年的狂放豪气，左手牵着黄犬，右手托着苍鹰，头戴锦帽身披貂皮大衣，率领上千骑兵如狂风般席卷平缓的山冈。为了报答全城百姓倾城出动跟随太守出猎的盛情，我要亲手射杀猛虎，让大伙儿瞧瞧我这宛如当年孙权般的英武风采！',
+      '畅饮酣醉之后胸怀坦荡胆气更加昂扬豪迈。鬓边稍有微白如霜，这又有什么妨碍！手持皇帝的符节前往云中宣旨，不知何时皇帝才能派冯唐那样的人前来赦免并起用我？我定当拉满雕弓如一轮圆满的明月，面向西北方向奋勇搭箭，狠狠射下那象征侵略的灾星天狼！',
+    ],
+    keySentences: [],
+    zhuyinList: [],
+  },
+  {
+    id: 'poem-g9-v2-3',
+    title: '破阵子·为陈同甫赋壮词以寄之',
+    author: '辛弃疾',
+    dynasty: '南宋',
+    grade: 'grade9',
+    volume: 'vol2',
+    category: '课内',
+    lines: [
+      '醉里挑灯看剑，梦回吹角连营。八百里分麾下炙，五十弦翻塞外声，沙场秋点兵。',
+      '马作的卢飞快，弓如霹雳弦惊。了却君王天下事，赢得生前身后名。可怜白发生！',
+    ],
+    translations: [
+      '醉梦之中挑亮油灯仔细端详着当年的宝剑，梦境回到了军号连连吹响联结成片的雄伟军营。把烤熟的牛肉分发给部下将士们享用，乐器翻奏着苍凉雄壮的塞外军歌，秋风肃杀的沙场上大军威武列阵点兵。',
+      '战马奔驰如同名马的卢一般飞快，战弓拉响如同霹雳雷霆惊天动地。我本要替君王完成收复中原一统天下的宏图大业，为自己赢得生前与身后的千古英名。可怜我如今却已是两鬓斑白、岁月虚度英雄白发！',
+    ],
+    keySentences: [],
+    zhuyinList: [],
+  },
+  {
+    id: 'poem-g9-v2-4',
+    title: '满江红（小住京华）',
+    author: '秋瑾',
+    dynasty: '清代',
+    grade: 'grade9',
+    volume: 'vol2',
+    category: '课内',
+    lines: [
+      '小住京华，早又是中秋佳节。为篱下黄花开遍，秋容如拭。四面歌残终破楚，八年风味徒思浙。苦将侬强派作蛾眉，殊未屑！',
+      '身不得，男儿列，心却比，男儿烈。算平生肝胆，因人常热。俗子胸襟谁识我？英雄末路当磨折。莽红尘何处觅知音？青衫湿！',
+    ],
+    translations: [
+      '在繁华的京城暂且小住，不知不觉又迎来了中秋佳节。篱笆下金黄的菊花开遍四野，秋天的景色明净宛如刚被擦拭过一般清爽。四面楚歌已残破楚军终于败亡，羁留京城八年回味空自苦苦思念江南故乡。命运偏偏苦苦强行把我安排成一名娇弱的蛾眉女子，这绝非我内心所甘心和屑于接受的！',
+      '身体虽然不能列入男儿的大丈夫行列，心中的英雄壮烈豪气却比男儿更加热烈勇武！自忖平生的赤诚肝胆，常常为了天下苍生的疾苦而滚烫热烈。世俗平庸之徒的心胸又有谁能够真正懂得理解我？真正的英雄身处末路逆境更应当经受得起百般磨难摧折。在这茫茫混沌的红尘人世间何处才能觅得真正的知音？泪水早已把青衫浸透湿透！',
+    ],
+    keySentences: [],
+    zhuyinList: [],
+  },
+  {
+    id: 'poem-g9-v2-5',
     title: '定风波（莫听穿林打叶声）',
     author: '苏轼',
     dynasty: '北宋',
     grade: 'grade9',
     volume: 'vol2',
+    category: '课外古诗词诵读',
     lines: [
       '莫听穿林打叶声，何妨吟啸且徐行。竹杖芒鞋轻胜马，谁怕？一蓑烟雨任平生。',
       '料峭春风吹酒醒，微冷，山头斜照却相迎。回首向来萧瑟处，归去，也无风雨也无晴。',
@@ -1652,12 +1699,13 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     zhuyinList: [],
   },
   {
-    id: 'poem-g9-v2-11',
-    title: '临江仙·夜登小阁，忆洛中旧游',
+    id: 'poem-g9-v2-6',
+    title: '临江仙·夜登小阁忆洛中旧游',
     author: '陈与义',
     dynasty: '南宋',
     grade: 'grade9',
     volume: 'vol2',
+    category: '课外古诗词诵读',
     lines: [
       '忆昔午桥桥上饮，坐中多是豪英。长沟流月去无声。杏花疏影里，吹笛到天明。',
       '二十余年如一梦，此身虽在堪惊。闲登小阁看新晴。古今多少事，渔唱起三更。',
@@ -1670,12 +1718,13 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     zhuyinList: [],
   },
   {
-    id: 'poem-g9-v2-12',
+    id: 'poem-g9-v2-7',
     title: '太常引·建康中秋夜为吕叔潜赋',
     author: '辛弃疾',
     dynasty: '南宋',
     grade: 'grade9',
     volume: 'vol2',
+    category: '课外古诗词诵读',
     lines: [
       '一轮秋影转金波，飞镜又重磨。把酒问姮娥：被白发，欺人奈何？',
       '乘风好去，长空万里，直下看山河。斫去桂婆娑，人道是，清光更多。',
@@ -1688,12 +1737,13 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     zhuyinList: [],
   },
   {
-    id: 'poem-g9-v2-13',
+    id: 'poem-g9-v2-8',
     title: '浣溪沙（身向云山那畔行）',
     author: '纳兰性德',
     dynasty: '清代',
     grade: 'grade9',
     volume: 'vol2',
+    category: '课外古诗词诵读',
     lines: [
       '身向云山那畔行，北风吹断马嘶声。深秋远塞若为情！',
       '一抹晚烟荒戍垒，半竿斜日旧关城。古今幽恨几时平！',
@@ -1706,12 +1756,13 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     zhuyinList: [],
   },
   {
-    id: 'poem-g9-v2-14',
+    id: 'poem-g9-v2-9',
     title: '南安军',
     author: '文天祥',
     dynasty: '南宋',
     grade: 'grade9',
     volume: 'vol2',
+    category: '课外古诗词诵读',
     lines: [
       '梅花南北路，风雨湿征衣。',
       '出岭同谁出？归乡如不归！',
@@ -1728,12 +1779,13 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     zhuyinList: [],
   },
   {
-    id: 'poem-g9-v2-15',
+    id: 'poem-g9-v2-10',
     title: '别云间',
     author: '夏完淳',
     dynasty: '明末清初',
     grade: 'grade9',
     volume: 'vol2',
+    category: '课外古诗词诵读',
     lines: [
       '三年羁旅客，今日又南冠。',
       '无限山河泪，谁言天地宽。',
@@ -1750,12 +1802,13 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     zhuyinList: [],
   },
   {
-    id: 'poem-g9-v2-16',
+    id: 'poem-g9-v2-11',
     title: '山坡羊·骊山怀古',
     author: '张养浩',
     dynasty: '元代',
     grade: 'grade9',
     volume: 'vol2',
+    category: '课外古诗词诵读',
     lines: [
       '骊山四顾，阿房一炬，当时奢侈今何处？只见草萧疏，水萦纡。至今遗恨迷烟树。列国周齐秦汉楚。赢，都变做了土；输，都变做了土。',
     ],
@@ -1766,12 +1819,13 @@ export const ANCIENT_POEMS: AncientPoem[] = [
     zhuyinList: [],
   },
   {
-    id: 'poem-g9-v2-17',
+    id: 'poem-g9-v2-12',
     title: '朝天子·咏喇叭',
     author: '王磐',
     dynasty: '明代',
     grade: 'grade9',
     volume: 'vol2',
+    category: '课外古诗词诵读',
     lines: [
       '喇叭，唢呐，曲儿小腔儿大。官船来往乱如麻，全仗你抬声价。军听了军愁，民听了民怕。哪里去辨甚么真共假？眼见的吹翻了这家，吹伤了那家，只吹的水尽鹅飞罢！',
     ],

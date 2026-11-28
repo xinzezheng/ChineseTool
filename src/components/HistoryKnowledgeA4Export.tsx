@@ -13,14 +13,7 @@ import {
   HistorySemester,
   getLessonsBySemester,
 } from '../data/historyKnowledgeSummaryData';
-
-let printMermaidPromise: Promise<typeof import('mermaid')['default']> | null = null;
-function getPrintMermaid() {
-  if (!printMermaidPromise) {
-    printMermaidPromise = import('mermaid').then((m) => m.default);
-  }
-  return printMermaidPromise;
-}
+import { renderMermaidSvg } from '../utils/mermaidLoader';
 
 interface HistoryKnowledgeA4ExportProps {
   selectedItems: HistoryKnowledgeItem[];
@@ -55,15 +48,7 @@ const PrintableMermaidDiagram: React.FC<{ code: string; title?: string }> = ({ c
       }
 
       try {
-        const mermaid = await getPrintMermaid();
-        if (!active) return;
-        mermaid.initialize({
-          startOnLoad: false,
-          securityLevel: 'loose',
-        });
-
-        const id = `print-mermaid-${Math.random().toString(36).slice(2, 10)}`;
-        const { svg } = await mermaid.render(id, cleanCode);
+        const svg = await renderMermaidSvg('print-mermaid', cleanCode, {});
         if (active) {
           setSvgMarkup(svg);
           setRenderFailed(false);

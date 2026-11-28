@@ -1703,7 +1703,7 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
             <div
               ref={paperRef}
               data-dictation-paper="true"
-              style={{ colorScheme: 'light', forcedColorAdjust: 'none', WebkitForcedColorAdjust: 'none' as any, backgroundColor: '#ffffff', color: '#000000' }}
+              style={{ colorScheme: 'light', forcedColorAdjust: 'none', backgroundColor: '#ffffff', color: '#000000' }}
               className="print-paper bg-white text-black border-2 border-black p-8 sm:p-10 w-[800px] min-h-[1130px] flex flex-col justify-between shadow-2xl shrink-0 font-serif select-text"
             >
               <div className="py-24 text-center text-neutral-400 font-serif font-bold text-base space-y-2">
@@ -1737,7 +1737,7 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
                       if (pageIdx === 0) paperRef.current = el;
                     }}
                     data-dictation-paper="true"
-                    style={{ colorScheme: 'light', forcedColorAdjust: 'none', WebkitForcedColorAdjust: 'none' as any, backgroundColor: '#ffffff', color: '#000000' }}
+                    style={{ colorScheme: 'light', forcedColorAdjust: 'none', backgroundColor: '#ffffff', color: '#000000' }}
                     className="print-paper bg-white text-black border-2 border-black p-8 sm:p-10 w-[800px] min-h-[1130px] flex flex-col justify-between shadow-2xl shrink-0 font-serif select-text"
                   >
                     {/* 试卷标头 */}
@@ -1875,7 +1875,7 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
                       if (pageIdx === 0) paperRef.current = el;
                     }}
                     data-dictation-paper="true"
-                    style={{ colorScheme: 'light', forcedColorAdjust: 'none', WebkitForcedColorAdjust: 'none' as any, backgroundColor: '#ffffff', color: '#000000' }}
+                    style={{ colorScheme: 'light', forcedColorAdjust: 'none', backgroundColor: '#ffffff', color: '#000000' }}
                     className="print-paper bg-white text-black border-2 border-black p-8 sm:p-10 w-[800px] min-h-[1130px] flex flex-col justify-between shadow-2xl shrink-0 font-serif select-text"
                   >
                     {/* 试卷标头 */}

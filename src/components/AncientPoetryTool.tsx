@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { AncientPoem, GradeType, VolumeType } from '../types';
+import { AncientPoem, GradeType, PoemCategory, VolumeType } from '../types';
 import { ANCIENT_POEMS } from '../data/ancientPoemsData';
 import { POEM_ZHUYIN_MAP } from '../data/poemZhuyinData';
 import { POEM_KEY_SENTENCES_MAP } from '../data/poemKeySentencesData';
@@ -18,6 +18,7 @@ import {
   Printer,
   Edit3,
   Target,
+  Languages,
 } from 'lucide-react';
 
 interface AncientPoetryToolProps {
@@ -39,6 +40,7 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
   // 筛选与视图状态
   const [selectedGrade, setSelectedGrade] = useState<GradeType | 'all'>('all');
   const [selectedVolume, setSelectedVolume] = useState<VolumeType | 'all'>('all');
+  const [selectedCategory, setSelectedCategory] = useState<PoemCategory | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
@@ -105,19 +107,56 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
     );
   }, [selectedPoem]);
 
-  // 构建针对本首诗的 Ruby 拼音规则
+  // 构建针对本首诗的 Ruby 拼音规则（支持多字注音与按长度降序优先匹配）
   const rubyRules = useMemo<RubyPhraseRule[]>(() => {
     if (!currentPoemZhuyin.length) return [];
-    return currentPoemZhuyin.map((item) => ({
-      phrase: item.word,
-      charPinyins: { 0: item.pinyin },
-    }));
+    return currentPoemZhuyin
+      .map((item) => {
+        const cleanWord = item.word.trim();
+        const pyParts = item.pinyin.trim().split(/\s+/).filter(Boolean);
+        const charPinyins: { [index: number]: string } = {};
+        if (cleanWord.length === pyParts.length && pyParts.length > 0) {
+          pyParts.forEach((py, i) => {
+            charPinyins[i] = py;
+          });
+        } else if (pyParts.length > 0) {
+          charPinyins[0] = item.pinyin;
+        }
+        return {
+          phrase: cleanWord,
+          charPinyins,
+        };
+      })
+      .sort((a, b) => b.phrase.length - a.phrase.length);
   }, [currentPoemZhuyin]);
 
   // 渲染带有生字注音的诗句
   const renderPoemLine = (line: string) => {
     return renderParagraphWithRuby(line, rubyRules, showPinyin);
   };
+
+  // 动态统计各年级篇数
+  const gradeCounts = useMemo(() => {
+    return {
+      grade7: ANCIENT_POEMS.filter((p) => p.grade === 'grade7').length,
+      grade8: ANCIENT_POEMS.filter((p) => p.grade === 'grade8').length,
+      grade9: ANCIENT_POEMS.filter((p) => p.grade === 'grade9').length,
+    };
+  }, []);
+
+  // 动态统计当前年级/分册下的类别篇数
+  const categoryCounts = useMemo(() => {
+    const scoped = ANCIENT_POEMS.filter((poem) => {
+      if (selectedGrade !== 'all' && poem.grade !== selectedGrade) return false;
+      if (selectedVolume !== 'all' && poem.volume !== selectedVolume) return false;
+      return true;
+    });
+    return {
+      all: scoped.length,
+      inClass: scoped.filter((p) => p.category === '课内').length,
+      extra: scoped.filter((p) => p.category === '课外古诗词诵读').length,
+    };
+  }, [selectedGrade, selectedVolume]);
 
   // 过滤诗篇列表
   const filteredPoems = useMemo(() => {
@@ -126,6 +165,9 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
         return false;
       }
       if (selectedVolume !== 'all' && poem.volume !== selectedVolume) {
+        return false;
+      }
+      if (selectedCategory !== 'all' && poem.category !== selectedCategory) {
         return false;
       }
       if (searchQuery.trim()) {
@@ -139,7 +181,7 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
       }
       return true;
     });
-  }, [selectedGrade, selectedVolume, searchQuery]);
+  }, [selectedGrade, selectedVolume, selectedCategory, searchQuery]);
 
   const handleSelectPoem = (poem: AncientPoem) => {
     setSelectedPoemId(poem.id);
@@ -290,6 +332,17 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
                   · {getGradeLabel(selectedPoem.grade)}
                   {getVolumeLabel(selectedPoem.volume)}
                 </span>
+                {selectedPoem.category && (
+                  <span
+                    className={`text-[11px] px-2 py-0.5 rounded border font-serif font-bold whitespace-nowrap ${
+                      selectedPoem.category === '课内'
+                        ? 'bg-[#EEF5F2] text-[#2B5E52] border-[#BFD9CE]'
+                        : 'bg-[#FBF3E8] text-[#8A5A2B] border-[#E5D2B5]'
+                    }`}
+                  >
+                    {selectedPoem.category}
+                  </span>
+                )}
               </div>
 
               {/* 标题右侧添加打印按钮，点进去直接跳转至默写表页面 */}
@@ -453,40 +506,30 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
               </div>
             )}
 
-            {/* 3. 译文全览模式 */}
+            {/* 3. 译文全览模式（仅显示逐行白话译文，与文言文样式一致） */}
             {displayMode === 'translation' && (
-              <div className="py-2 sm:py-4 px-1 sm:px-4 max-w-4xl mx-auto space-y-4">
-                <div className="border-b border-[#EADFCF] pb-2.5 mb-4 flex items-center justify-between">
-                  <span className="text-xs sm:text-sm px-3 py-1 rounded bg-[#FAF1F0] text-[#963826] font-bold">
-                    现代译文全篇解析
-                  </span>
-                  <span className="text-xs text-[#8C7A68]">
-                    共 {selectedPoem.lines.length} 句
-                  </span>
+              <div className="space-y-5 pt-2 max-w-4xl mx-auto">
+                <div className="text-center pb-3 border-b border-[#EFE7DA]">
+                  <div className="flex items-center justify-center gap-1.5 text-xs text-[#8A5A2B] font-serif font-bold mb-1">
+                    <Languages className="w-3.5 h-3.5" />
+                    <span>现代白话文通译</span>
+                  </div>
+                  <h3 className="text-2xl font-serif font-bold text-[#1F1C18]">
+                    《{selectedPoem.title}》 · 白话译文全览
+                  </h3>
                 </div>
 
-                <div className="space-y-3.5 sm:space-y-4">
+                <div className="space-y-3 font-sans text-[#332D26] px-1 sm:px-3">
                   {selectedPoem.translations.map((trans, idx) => (
-                    <div
+                    <p
                       key={idx}
-                      className="p-4 sm:p-5 rounded-xl bg-[#FAF5ED] border border-[#E9DFD0] flex items-start gap-3 sm:gap-4 shadow-2xs"
+                      className={`leading-[1.85] font-medium break-words ${translationFontClass}`}
                     >
-                      <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#E4D5C0] text-[#554636] text-xs sm:text-sm font-sans font-bold flex items-center justify-center shrink-0 mt-1">
-                        {idx + 1}
+                      <span className="text-xs font-mono tabular-nums text-[#8C7B68] mr-2.5 font-bold select-none">
+                        [{idx + 1}]
                       </span>
-                      <div className="space-y-1.5 flex-1 min-w-0">
-                        <p
-                          className={`font-serif font-bold text-[#3B2F23] tracking-wide ${originalFontClass}`}
-                        >
-                          {renderPoemLine(selectedPoem.lines[idx])}
-                        </p>
-                        <p
-                          className={`font-sans text-[#1F1C18] font-medium leading-relaxed ${translationFontClass}`}
-                        >
-                          {trans}
-                        </p>
-                      </div>
-                    </div>
+                      {trans}
+                    </p>
                   ))}
                 </div>
               </div>
@@ -650,7 +693,7 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
                       : 'bg-[#F4EEE2] text-[#4A433A] border-[#DFD5C5] hover:bg-[#EBE2D2] font-semibold'
                   }`}
                 >
-                  七年级 (26首)
+                  七年级 ({gradeCounts.grade7}首)
                 </button>
                 <button
                   type="button"
@@ -661,7 +704,7 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
                       : 'bg-[#F4EEE2] text-[#4A433A] border-[#DFD5C5] hover:bg-[#EBE2D2] font-semibold'
                   }`}
                 >
-                  八年级 (31首)
+                  八年级 ({gradeCounts.grade8}首)
                 </button>
                 <button
                   type="button"
@@ -672,7 +715,7 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
                       : 'bg-[#F4EEE2] text-[#4A433A] border-[#DFD5C5] hover:bg-[#EBE2D2] font-semibold'
                   }`}
                 >
-                  九年级 (28首)
+                  九年级 ({gradeCounts.grade9}首)
                 </button>
               </div>
 
@@ -797,6 +840,47 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
                 </div>
               </div>
             </div>
+
+            {/* 篇目分类筛选（课内 / 课外古诗词诵读） */}
+            <div className="flex items-center gap-1.5 border-t border-[#EFE7DA] pt-2 overflow-x-auto scrollbar-none">
+              <span className="text-xs font-serif text-[#786E63] flex items-center gap-1 font-semibold px-0.5 shrink-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#8A5A2B]"></span>
+                分类：
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedCategory('all')}
+                className={`whitespace-nowrap px-2.5 py-1 text-xs font-serif rounded-lg transition-all cursor-pointer shrink-0 ${
+                  selectedCategory === 'all'
+                    ? 'bg-[#2B2824] text-[#F9F6F0] font-bold shadow-xs'
+                    : 'bg-[#F2ECE1] text-[#696156] hover:bg-[#E8E0D2] font-semibold'
+                }`}
+              >
+                全部 ({categoryCounts.all}首)
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedCategory('课内')}
+                className={`whitespace-nowrap px-2.5 py-1 text-xs font-serif rounded-lg transition-all border cursor-pointer shrink-0 ${
+                  selectedCategory === '课内'
+                    ? 'bg-[#2B5E52] text-[#FAF6F0] border-[#1F453B] font-bold shadow-xs'
+                    : 'bg-[#F4EEE2] text-[#4A433A] border-[#DFD5C5] hover:bg-[#EBE2D2] font-semibold'
+                }`}
+              >
+                课内 ({categoryCounts.inClass}首)
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedCategory('课外古诗词诵读')}
+                className={`whitespace-nowrap px-2.5 py-1 text-xs font-serif rounded-lg transition-all border cursor-pointer shrink-0 ${
+                  selectedCategory === '课外古诗词诵读'
+                    ? 'bg-[#8A5A2B] text-[#FAF6F0] border-[#6E4620] font-bold shadow-xs'
+                    : 'bg-[#F4EEE2] text-[#4A433A] border-[#DFD5C5] hover:bg-[#EBE2D2] font-semibold'
+                }`}
+              >
+                课外古诗词诵读 ({categoryCounts.extra}首)
+              </button>
+            </div>
           </div>
 
           {/* 诗篇列表 */}
@@ -837,6 +921,17 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
                           {getGradeLabel(poem.grade)}
                           {getVolumeLabel(poem.volume)}
                         </span>
+                        {poem.category && (
+                          <span
+                            className={`text-[11px] px-2 py-0.5 rounded border font-serif ${
+                              poem.category === '课内'
+                                ? 'bg-[#EEF5F2] text-[#2B5E52] border-[#BFD9CE]'
+                                : 'bg-[#FBF3E8] text-[#8A5A2B] border-[#E5D2B5]'
+                            }`}
+                          >
+                            {poem.category === '课内' ? '课内' : '课外诵读'}
+                          </span>
+                        )}
                       </div>
 
                       <button
@@ -928,10 +1023,23 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
                             </p>
                           </div>
                         </div>
-                        <span className="text-[11px] px-2 py-0.5 rounded bg-[#F4EEE2] text-[#695B4A] border border-[#DFD5C5] font-serif shrink-0">
-                          {getGradeLabel(poem.grade)}
-                          {getVolumeLabel(poem.volume)}
-                        </span>
+                        <div className="flex flex-col items-end gap-1 shrink-0">
+                          <span className="text-[11px] px-2 py-0.5 rounded bg-[#F4EEE2] text-[#695B4A] border border-[#DFD5C5] font-serif">
+                            {getGradeLabel(poem.grade)}
+                            {getVolumeLabel(poem.volume)}
+                          </span>
+                          {poem.category && (
+                            <span
+                              className={`text-[10px] px-1.5 py-0.5 rounded border font-serif ${
+                                poem.category === '课内'
+                                  ? 'bg-[#EEF5F2] text-[#2B5E52] border-[#BFD9CE]'
+                                  : 'bg-[#FBF3E8] text-[#8A5A2B] border-[#E5D2B5]'
+                              }`}
+                            >
+                              {poem.category === '课内' ? '课内' : '课外诵读'}
+                            </span>
+                          )}
+                        </div>
                       </div>
 
                       {/* 诗句预览 */}
@@ -1016,6 +1124,17 @@ export const AncientPoetryTool: React.FC<AncientPoetryToolProps> = ({
                             {getGradeLabel(poem.grade)}
                             {getVolumeLabel(poem.volume)}
                           </span>
+                          {poem.category && (
+                            <span
+                              className={`text-[10px] px-1.5 py-0.5 rounded border font-serif ${
+                                poem.category === '课内'
+                                  ? 'bg-[#EEF5F2] text-[#2B5E52] border-[#BFD9CE]'
+                                  : 'bg-[#FBF3E8] text-[#8A5A2B] border-[#E5D2B5]'
+                              }`}
+                            >
+                              {poem.category === '课内' ? '课内' : '课外诵读'}
+                            </span>
+                          )}
                         </div>
                         <p className="text-xs text-[#6B5E4F] font-serif truncate mt-0.5">
                           {poem.lines.slice(0, 2).join(' ')}

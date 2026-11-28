@@ -62,39 +62,19 @@ export const POEM_ZHUYIN_MAP: Record<string, { word: string; pinyin: string }[]>
 
   // 七年级下册
   'poem-g7-v2-1': [
-    { word: '杼', pinyin: 'zhù' },
-    { word: '可', pinyin: 'kè' },
-    { word: '汗', pinyin: 'hán' },
-    { word: '鞍', pinyin: 'ān' },
-    { word: '鞯', pinyin: 'jiān' },
-    { word: '辔', pinyin: 'pèi' },
-    { word: '溅', pinyin: 'jiān' },
-    { word: '燕', pinyin: 'yān' },
-    { word: '啾', pinyin: 'jiū' },
-    { word: '戎', pinyin: 'róng' },
-    { word: '朔', pinyin: 'shuò' },
-    { word: '柝', pinyin: 'tuò' },
-    { word: '姊', pinyin: 'zǐ' },
-    { word: '霍', pinyin: 'huò' },
-    { word: '著', pinyin: 'zhuó' },
-    { word: '帖', pinyin: 'tiē' },
-    { word: '鬓', pinyin: 'bìn' },
-    { word: '傍', pinyin: 'bàng' },
-  ],
-  'poem-g7-v2-2': [
     { word: '怆', pinyin: 'chuàng' },
     { word: '涕', pinyin: 'tì' },
   ],
-  'poem-g7-v2-3': [
+  'poem-g7-v2-2': [
     { word: '岱', pinyin: 'dài' },
     { word: '眦', pinyin: 'zì' },
     { word: '凌', pinyin: 'líng' },
   ],
-  'poem-g7-v2-4': [
+  'poem-g7-v2-3': [
     { word: '塔', pinyin: 'tǎ' },
     { word: '缘', pinyin: 'yuán' },
   ],
-  'poem-g7-v2-5': [
+  'poem-g7-v2-4': [
     { word: '浑', pinyin: 'hún' },
     { word: '豚', pinyin: 'tún' },
     { word: '箫', pinyin: 'xiāo' },
@@ -102,49 +82,49 @@ export const POEM_ZHUYIN_MAP: Record<string, { word: string; pinyin: string }[]>
     { word: '拄', pinyin: 'zhǔ' },
     { word: '杖', pinyin: 'zhàng' },
   ],
-  'poem-g7-v2-6': [
+  'poem-g7-v2-5': [
     { word: '荡', pinyin: 'dàng' },
     { word: '吟', pinyin: 'yín' },
     { word: '鞭', pinyin: 'biān' },
   ],
-  'poem-g7-v2-7': [
+  'poem-g7-v2-6': [
     { word: '篁', pinyin: 'huáng' },
     { word: '啸', pinyin: 'xiào' },
   ],
-  'poem-g7-v2-8': [
+  'poem-g7-v2-7': [
     { word: '笛', pinyin: 'dí' },
     { word: '折', pinyin: 'zhé' },
     { word: '柳', pinyin: 'liǔ' },
   ],
-  'poem-g7-v2-9': [
+  'poem-g7-v2-8': [
     { word: '龙', pinyin: 'lóng' },
     { word: '钟', pinyin: 'zhōng' },
     { word: '凭', pinyin: 'píng' },
   ],
-  'poem-g7-v2-10': [
+  'poem-g7-v2-9': [
     { word: '菲', pinyin: 'fēi' },
     { word: '榆', pinyin: 'yú' },
     { word: '荚', pinyin: 'jiá' },
     { word: '惟', pinyin: 'wéi' },
     { word: '解', pinyin: 'jiě' },
   ],
-  'poem-g7-v2-11': [
+  'poem-g7-v2-10': [
     { word: '笼', pinyin: 'lǒng' },
     { word: '淮', pinyin: 'huái' },
     { word: '商', pinyin: 'shāng' },
   ],
-  'poem-g7-v2-12': [
+  'poem-g7-v2-11': [
     { word: '逐', pinyin: 'zhú' },
     { word: '臣', pinyin: 'chén' },
     { word: '调', pinyin: 'diào' },
     { word: '虚', pinyin: 'xū' },
   ],
-  'poem-g7-v2-13': [
+  'poem-g7-v2-12': [
     { word: '赚', pinyin: 'zuàn' },
     { word: '政', pinyin: 'zhèng' },
     { word: '围', pinyin: 'wéi' },
   ],
-  'poem-g7-v2-14': [
+  'poem-g7-v2-13': [
     { word: '梅', pinyin: 'méi' },
     { word: '敲', pinyin: 'qiāo' },
     { word: '棋', pinyin: 'qí' },
@@ -374,6 +354,17 @@ export const POEM_ZHUYIN_MAP: Record<string, { word: string; pinyin: string }[]>
 
   // 九年级上册
   'poem-g9-v1-1': [
+    { word: '莽', pinyin: 'mǎng' },
+    { word: '滔', pinyin: 'tāo' },
+    { word: '娆', pinyin: 'ráo' },
+    { word: '折', pinyin: 'zhé' },
+    { word: '逊', pinyin: 'xùn' },
+    { word: '骚', pinyin: 'sāo' },
+    { word: '汗', pinyin: 'hán' },
+    { word: '数', pinyin: 'shǔ' },
+    { word: '朝', pinyin: 'zhāo' },
+  ],
+  'poem-g9-v1-2': [
     { word: '樽', pinyin: 'zūn' },
     { word: '羞', pinyin: 'xiū' },
     { word: '箸', pinyin: 'zhù' },
@@ -381,67 +372,106 @@ export const POEM_ZHUYIN_MAP: Record<string, { word: string; pinyin: string }[]>
     { word: '行', pinyin: 'háng' },
     { word: '歧', pinyin: 'qí' },
   ],
-  'poem-g9-v1-2': [
+  'poem-g9-v1-3': [
     { word: '置', pinyin: 'zhì' },
     { word: '赋', pinyin: 'fù' },
     { word: '柯', pinyin: 'kē' },
     { word: '畔', pinyin: 'pàn' },
   ],
-  'poem-g9-v1-3': [
+  'poem-g9-v1-4': [
     { word: '阙', pinyin: 'què' },
     { word: '琼', pinyin: 'qióng' },
     { word: '绮', pinyin: 'qǐ' },
     { word: '婵', pinyin: 'chán' },
     { word: '娟', pinyin: 'juān' },
   ],
-  'poem-g9-v1-4': [
+  'poem-g9-v1-5': [
+    { word: '冢', pinyin: 'zhǒng' },
+    { word: '窦', pinyin: 'dòu' },
+    { word: '雉', pinyin: 'zhì' },
+    { word: '旅', pinyin: 'lǚ' },
+    { word: '舂', pinyin: 'chōng' },
+    { word: '羹', pinyin: 'gēng' },
+    { word: '贻', pinyin: 'yí' },
+  ],
+  'poem-g9-v1-6': [
+    { word: '岑', pinyin: 'cén' },
+    { word: '参', pinyin: 'shēn' },
+    { word: '裘', pinyin: 'qiú' },
+    { word: '衾', pinyin: 'qīn' },
+    { word: '瀚', pinyin: 'hàn' },
+    { word: '阑', pinyin: 'lán' },
+    { word: '辕', pinyin: 'yuán' },
+    { word: '掣', pinyin: 'chè' },
+    { word: '羌', pinyin: 'qiāng' },
+  ],
+  'poem-g9-v1-7': [
+    { word: '兜', pinyin: 'dōu' },
+    { word: '鍪', pinyin: 'móu' },
+    { word: '曹', pinyin: 'cáo' },
+    { word: '谋', pinyin: 'móu' },
+  ],
+  'poem-g9-v1-8': [
+    { word: '寥', pinyin: 'liáo' },
+    { word: '絮', pinyin: 'xù' },
+    { word: '惶', pinyin: 'huáng' },
+    { word: '恐', pinyin: 'kǒng' },
+    { word: '汗', pinyin: 'hàn' },
+    { word: '青', pinyin: 'qīng' },
+  ],
+  'poem-g9-v1-9': [
+    { word: '峦', pinyin: 'luán' },
+    { word: '踌', pinyin: 'chóu' },
+    { word: '躇', pinyin: 'chú' },
+    { word: '阙', pinyin: 'què' },
+  ],
+  'poem-g9-v1-10': [
     { word: '戍', pinyin: 'shù' },
     { word: '舍', pinyin: 'shè' },
     { word: '况', pinyin: 'kuàng' },
     { word: '乃', pinyin: 'nǎi' },
   ],
-  'poem-g9-v1-5': [
+  'poem-g9-v1-11': [
     { word: '谊', pinyin: 'yì' },
     { word: '谪', pinyin: 'zhé' },
     { word: '宦', pinyin: 'huàn' },
     { word: '栖', pinyin: 'qī' },
     { word: '湘', pinyin: 'xiāng' },
   ],
-  'poem-g9-v1-6': [
+  'poem-g9-v1-12': [
     { word: '奏', pinyin: 'zòu' },
     { word: '衰', pinyin: 'shuāi' },
     { word: '朽', pinyin: 'xiǔ' },
     { word: '瘴', pinyin: 'zhàng' },
   ],
-  'poem-g9-v1-7': [
+  'poem-g9-v1-13': [
     { word: '铎', pinyin: 'duó' },
     { word: '槲', pinyin: 'hú' },
     { word: '枳', pinyin: 'zhǐ' },
     { word: '凫', pinyin: 'fú' },
   ],
-  'poem-g9-v1-8': [
+  'poem-g9-v1-14': [
     { word: '蒹', pinyin: 'jiān' },
     { word: '葭', pinyin: 'jiā' },
     { word: '汀', pinyin: 'tīng' },
     { word: '芜', pinyin: 'wú' },
     { word: '苑', pinyin: 'yuàn' },
   ],
-  'poem-g9-v1-9': [
+  'poem-g9-v1-15': [
     { word: '炬', pinyin: 'jù' },
     { word: '鬓', pinyin: 'bìn' },
     { word: '蓬', pinyin: 'péng' },
     { word: '殷', pinyin: 'yīn' },
     { word: '勤', pinyin: 'qín' },
   ],
-  'poem-g9-v1-10': [
-    { word: '陂', pinyin: 'bēi' },
-    { word: '塘', pinyin: 'táng' },
-    { word: '徜', pinyin: 'cháng' },
-    { word: '徉', pinyin: 'yáng' },
-    { word: '飏', pinyin: 'yáng' },
-    { word: '冈', pinyin: 'gāng' },
+  'poem-g9-v1-16': [
+    { word: '漠', pinyin: 'mò' },
+    { word: '赖', pinyin: 'lài' },
+    { word: '淡', pinyin: 'dàn' },
+    { word: '屏', pinyin: 'píng' },
+    { word: '钩', pinyin: 'gōu' },
   ],
-  'poem-g9-v1-11': [
+  'poem-g9-v1-17': [
     { word: '博', pinyin: 'bó' },
     { word: '强', pinyin: 'qiǎng' },
   ],
@@ -480,46 +510,6 @@ export const POEM_ZHUYIN_MAP: Record<string, { word: string; pinyin: string }[]>
     { word: '衫', pinyin: 'shān' },
   ],
   'poem-g9-v2-5': [
-    { word: '冢', pinyin: 'zhǒng' },
-    { word: '窦', pinyin: 'dòu' },
-    { word: '雉', pinyin: 'zhì' },
-    { word: '旅', pinyin: 'lǚ' },
-    { word: '舂', pinyin: 'chōng' },
-    { word: '羹', pinyin: 'gēng' },
-    { word: '贻', pinyin: 'yí' },
-  ],
-  'poem-g9-v2-6': [
-    { word: '岑', pinyin: 'cén' },
-    { word: '参', pinyin: 'shēn' },
-    { word: '裘', pinyin: 'qiú' },
-    { word: '衾', pinyin: 'qīn' },
-    { word: '瀚', pinyin: 'hàn' },
-    { word: '阑', pinyin: 'lán' },
-    { word: '辕', pinyin: 'yuán' },
-    { word: '掣', pinyin: 'chè' },
-    { word: '羌', pinyin: 'qiāng' },
-  ],
-  'poem-g9-v2-7': [
-    { word: '兜', pinyin: 'dōu' },
-    { word: '鍪', pinyin: 'móu' },
-    { word: '曹', pinyin: 'cáo' },
-    { word: '谋', pinyin: 'móu' },
-  ],
-  'poem-g9-v2-8': [
-    { word: '寥', pinyin: 'liáo' },
-    { word: '絮', pinyin: 'xù' },
-    { word: '惶', pinyin: 'huáng' },
-    { word: '恐', pinyin: 'kǒng' },
-    { word: '汗', pinyin: 'hàn' },
-    { word: '青', pinyin: 'qīng' },
-  ],
-  'poem-g9-v2-9': [
-    { word: '峦', pinyin: 'luán' },
-    { word: '踌', pinyin: 'chóu' },
-    { word: '躇', pinyin: 'chú' },
-    { word: '阙', pinyin: 'què' },
-  ],
-  'poem-g9-v2-10': [
     { word: '吟', pinyin: 'yín' },
     { word: '啸', pinyin: 'xiào' },
     { word: '芒', pinyin: 'máng' },
@@ -527,14 +517,14 @@ export const POEM_ZHUYIN_MAP: Record<string, { word: string; pinyin: string }[]>
     { word: '料', pinyin: 'liào' },
     { word: '峭', pinyin: 'qiào' },
   ],
-  'poem-g9-v2-11': [
+  'poem-g9-v2-6': [
     { word: '午', pinyin: 'wǔ' },
     { word: '豪', pinyin: 'háo' },
     { word: '疏', pinyin: 'shū' },
     { word: '渔', pinyin: 'yú' },
     { word: '唱', pinyin: 'chàng' },
   ],
-  'poem-g9-v2-12': [
+  'poem-g9-v2-7': [
     { word: '波', pinyin: 'bō' },
     { word: '姮', pinyin: 'héng' },
     { word: '娥', pinyin: 'é' },
@@ -542,7 +532,7 @@ export const POEM_ZHUYIN_MAP: Record<string, { word: string; pinyin: string }[]>
     { word: '婆', pinyin: 'pó' },
     { word: '娑', pinyin: 'suō' },
   ],
-  'poem-g9-v2-13': [
+  'poem-g9-v2-8': [
     { word: '畔', pinyin: 'pàn' },
     { word: '嘶', pinyin: 'sī' },
     { word: '戍', pinyin: 'shù' },
@@ -550,11 +540,11 @@ export const POEM_ZHUYIN_MAP: Record<string, { word: string; pinyin: string }[]>
     { word: '萦', pinyin: 'yíng' },
     { word: '纡', pinyin: 'yū' },
   ],
-  'poem-g9-v2-14': [
+  'poem-g9-v2-9': [
     { word: '冠', pinyin: 'guān' },
     { word: '薇', pinyin: 'wēi' },
   ],
-  'poem-g9-v2-15': [
+  'poem-g9-v2-10': [
     { word: '羁', pinyin: 'jī' },
     { word: '旅', pinyin: 'lǚ' },
     { word: '冠', pinyin: 'guān' },
@@ -563,7 +553,7 @@ export const POEM_ZHUYIN_MAP: Record<string, { word: string; pinyin: string }[]>
     { word: '灵', pinyin: 'líng' },
     { word: '旗', pinyin: 'qí' },
   ],
-  'poem-g9-v2-16': [
+  'poem-g9-v2-11': [
     { word: '骊', pinyin: 'lí' },
     { word: '阿', pinyin: 'ē' },
     { word: '房', pinyin: 'páng' },
@@ -573,7 +563,7 @@ export const POEM_ZHUYIN_MAP: Record<string, { word: string; pinyin: string }[]>
     { word: '萧', pinyin: 'xiāo' },
     { word: '疏', pinyin: 'shū' },
   ],
-  'poem-g9-v2-17': [
+  'poem-g9-v2-12': [
     { word: '喇', pinyin: 'lǎ' },
     { word: '叭', pinyin: 'ba' },
     { word: '唢', pinyin: 'suǒ' },

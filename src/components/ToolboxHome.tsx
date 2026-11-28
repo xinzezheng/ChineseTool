@@ -18,7 +18,9 @@ import {
   FileCheck,
   Shield,
   FlaskConical,
-  BookMarked
+  BookMarked,
+  Sun,
+  Moon
 } from 'lucide-react';
 import { preloadTool } from '../utils/toolLoaders';
 
@@ -37,6 +39,7 @@ export type ToolType =
   | 'chemistry-mass'
   | 'periodic-table'
   | 'chemical-formula'
+  | 'chemistry-summary'
   | 'dictation-sheet'
   | 'pomodoro';
 
@@ -48,6 +51,8 @@ interface ToolboxHomeProps {
   onSelectDeviceMode?: (mode: 'mobile' | 'desktop') => void;
   activeCategory?: SubjectCategory;
   onSelectCategory?: (category: SubjectCategory) => void;
+  themeMode?: 'light' | 'dark';
+  onToggleTheme?: () => void;
 }
 
 interface ToolDefinition {
@@ -303,6 +308,22 @@ const ALL_TOOLS: ToolDefinition[] = [
       actionText: 'text-purple-700 group-hover:text-purple-800',
     },
   },
+  {
+    id: 'chemistry-summary',
+    title: '化学重要知识点',
+    subject: 'chemistry',
+    subjectName: '化学',
+    actionText: '查阅汇总',
+    icon: BookmarkCheck,
+    accentColor: {
+      bg: 'bg-purple-50',
+      border: 'border-purple-200',
+      text: 'text-purple-700',
+      hoverBorder: 'hover:border-purple-600',
+      badge: 'bg-purple-50 text-purple-700 border-purple-200',
+      actionText: 'text-purple-700 group-hover:text-purple-800',
+    },
+  },
 
   // ================= 6. 其他工具（黑色） =================
   {
@@ -396,6 +417,8 @@ export const ToolboxHome: React.FC<ToolboxHomeProps> = ({
   onSelectDeviceMode,
   activeCategory: propCategory,
   onSelectCategory,
+  themeMode = 'light',
+  onToggleTheme,
 }) => {
   const [internalCategory, setInternalCategory] = useState<SubjectCategory>('all');
 
@@ -423,8 +446,43 @@ export const ToolboxHome: React.FC<ToolboxHomeProps> = ({
           </h1>
         </div>
 
-        {/* 顶部右侧：设备模式切换按钮 */}
+        {/* 顶部右侧：明暗模式切换 + 设备模式切换按钮 */}
         <div className="flex flex-wrap items-center gap-3">
+          {onToggleTheme && (
+            <div className="flex items-center bg-[#EFE8DC] p-1 rounded-xl border border-[#DDD0BE]">
+              <button
+                type="button"
+                onClick={() => {
+                  if (themeMode !== 'light') onToggleTheme();
+                }}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-sans font-bold transition-all cursor-pointer ${
+                  themeMode === 'light'
+                    ? 'bg-white text-[#8C2E22] shadow-xs'
+                    : 'text-[#6A5A4A] hover:text-black'
+                }`}
+                title="切换为亮光模式"
+              >
+                <Sun className="w-3.5 h-3.5" />
+                <span>亮光</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (themeMode !== 'dark') onToggleTheme();
+                }}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-sans font-bold transition-all cursor-pointer ${
+                  themeMode === 'dark'
+                    ? 'bg-white text-[#8C2E22] shadow-xs'
+                    : 'text-[#6A5A4A] hover:text-black'
+                }`}
+                title="切换为暗光模式"
+              >
+                <Moon className="w-3.5 h-3.5" />
+                <span>暗光</span>
+              </button>
+            </div>
+          )}
+
           {onSelectDeviceMode && (
             <div className="flex items-center bg-[#EFE8DC] p-1 rounded-xl border border-[#DDD0BE]">
               <button

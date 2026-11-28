@@ -1024,7 +1024,6 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
               style={{
                 colorScheme: 'light',
                 forcedColorAdjust: 'none',
-                WebkitForcedColorAdjust: 'none' as any,
                 backgroundColor: '#ffffff',
                 color: '#000000',
                 borderColor: '#000000',

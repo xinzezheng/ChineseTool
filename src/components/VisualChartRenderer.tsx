@@ -10,16 +10,10 @@ import {
   RotateCw,
   ZoomIn,
   ZoomOut,
-  RotateCcw
+  RotateCcw,
+  Loader2
 } from 'lucide-react';
-
-let mermaidModulePromise: Promise<typeof import('mermaid')['default']> | null = null;
-function getMermaid() {
-  if (!mermaidModulePromise) {
-    mermaidModulePromise = import('mermaid').then((m) => m.default);
-  }
-  return mermaidModulePromise;
-}
+import { renderMermaidSvg } from '../utils/mermaidLoader';
 
 interface VisualChartRendererProps {
   code: string;
@@ -84,13 +78,8 @@ export const VisualChartRenderer: React.FC<VisualChartRendererProps> = ({
       }
 
       try {
-        const mermaid = await getMermaid();
-        if (!isMounted) return;
-
-        mermaid.initialize({
-          startOnLoad: false,
+        const svg = await renderMermaidSvg('mermaid', trimmedCode, {
           theme: 'default',
-          securityLevel: 'loose',
           fontFamily: 'system-ui, -apple-system, "Noto Serif SC", sans-serif',
           flowchart: {
             curve: 'basis',
@@ -110,9 +99,6 @@ export const VisualChartRenderer: React.FC<VisualChartRendererProps> = ({
             fontSize: '16px'
           }
         });
-
-        const id = `mermaid-${Math.random().toString(36).substring(2, 9)}`;
-        const { svg } = await mermaid.render(id, trimmedCode);
         if (isMounted) {
           setSvgContent(svg);
           setError(null);
@@ -315,10 +301,9 @@ export const VisualChartRenderer: React.FC<VisualChartRendererProps> = ({
               </pre>
             </div>
           ) : (
-            <div className="w-full">
-              <pre className="p-2.5 md:p-3 rounded-lg md:rounded-xl bg-white border border-[#DDD0BC] text-xs md:text-sm font-mono text-[#332A20] whitespace-pre-wrap leading-relaxed shadow-inner">
-                {code}
-              </pre>
+            <div className="w-full py-6 flex items-center justify-center gap-2 text-xs md:text-sm text-[#7A6E5E] font-serif">
+              <Loader2 className="w-4 h-4 animate-spin text-[#8C2E22]" />
+              <span>正在渲染流程图...</span>
             </div>
           )
         ) : (
