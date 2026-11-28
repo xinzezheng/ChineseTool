@@ -467,12 +467,12 @@ rt, ruby rt, .ruby-rt {
 html.dark-mode,
 html.dark-mode body {
   color-scheme: dark !important;
-  background-color: #141210 !important;
-  color: #ECE6DC !important;
-  background-image: radial-gradient(rgba(255, 244, 224, 0.045) 1px, transparent 0) !important;
+  background-color: #121418 !important;
+  color: #E6E8EC !important;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0) !important;
 }
 
-/* 1. 外层画布浅米色底 -> 深炭黑底 */
+/* 1. 外层背景底色 -> #121418 */
 html.dark-mode [class*="bg-[#F8F5EE]"]:not(.print-paper):not(.dictation-paper):not([data-dictation-paper]):not(.print-sheet),
 html.dark-mode [class*="bg-[#FAF7F0]"]:not(.print-paper):not(.dictation-paper):not([data-dictation-paper]):not(.print-sheet),
 html.dark-mode [class*="bg-[#FDFBF7]"]:not(.print-paper):not(.dictation-paper):not([data-dictation-paper]):not(.print-sheet),
@@ -483,18 +483,19 @@ html.dark-mode [class*="bg-stone-50"]:not(.print-paper):not(.dictation-paper):no
 html.dark-mode [class*="bg-stone-100"]:not(.print-paper):not(.dictation-paper):not([data-dictation-paper]):not(.print-sheet),
 html.dark-mode [class*="bg-neutral-50"]:not(.print-paper):not(.dictation-paper):not([data-dictation-paper]):not(.print-sheet),
 html.dark-mode [class*="bg-slate-50"]:not(.print-paper):not(.dictation-paper):not([data-dictation-paper]):not(.print-sheet) {
-  background-color: #161412 !important;
+  background-color: #121418 !important;
 }
 
-/* 2. 卡片纯白表面 -> 深墨岩卡片表面（排除默写纸、A4导出纸与纯白徽章） */
+/* 2. 一级卡片/表面：#1B1E24，带 1px 细边框 */
 html.dark-mode .bg-white:not(.print-paper):not(.dictation-paper):not([data-dictation-paper]):not(.print-sheet):not(.print-paper *):not(.dictation-paper *):not([data-dictation-paper] *):not(.print-sheet *),
 html.dark-mode [class*="bg-white/"]:not(.print-paper):not(.dictation-paper):not([data-dictation-paper]):not(.print-sheet):not(.print-paper *):not(.dictation-paper *):not([data-dictation-paper] *):not(.print-sheet *),
 html.dark-mode [class*="bg-[#FFFFFF]"]:not(.print-paper):not(.dictation-paper):not([data-dictation-paper]):not(.print-sheet),
 html.dark-mode [class*="bg-[#FFFEFC]"]:not(.print-paper):not(.dictation-paper):not([data-dictation-paper]):not(.print-sheet) {
-  background-color: #1E1B18 !important;
+  background-color: #1B1E24 !important;
+  border: 1px solid #2A2F3A !important;
 }
 
-/* 3. 次级嵌套面板 / 浅暖灰区块 -> 深暖灰面板 */
+/* 3. 二级嵌套面板/区块：#252931，带 1px 细边框 */
 html.dark-mode [class*="bg-[#FAF8F5]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode [class*="bg-[#FAF5EE]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode [class*="bg-[#FAF9F5]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
@@ -505,39 +506,40 @@ html.dark-mode [class*="bg-[#EFE8DC]"]:not(.print-paper *):not(.dictation-paper 
 html.dark-mode [class*="bg-[#EAE0CE]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode [class*="bg-[#E2D6C3]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode [class*="bg-[#FAF1F0]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
-  background-color: #26221E !important;
+  background-color: #252931 !important;
+  border: 1px solid #333842 !important;
 }
 
-/* 4. 学科浅色徽章与高亮底色 -> 暗调透光染色背景 */
+/* 4. 学科浅色徽章与高亮底色 -> 柔和通透的暗色色调 */
 html.dark-mode [class*="bg-red-50"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode [class*="bg-rose-50"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
-  background-color: rgba(185, 28, 28, 0.16) !important;
+  background-color: rgba(239, 68, 68, 0.15) !important;
 }
 html.dark-mode [class*="bg-pink-50"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
-  background-color: rgba(219, 39, 119, 0.16) !important;
+  background-color: rgba(236, 72, 153, 0.15) !important;
 }
 html.dark-mode [class*="bg-amber-50"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode [class*="bg-yellow-50"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
-  background-color: rgba(217, 119, 6, 0.16) !important;
+  background-color: rgba(245, 158, 11, 0.15) !important;
 }
 html.dark-mode [class*="bg-blue-50"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode [class*="bg-indigo-50"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
-  background-color: rgba(37, 99, 235, 0.17) !important;
+  background-color: rgba(59, 130, 246, 0.15) !important;
 }
 html.dark-mode [class*="bg-purple-50"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode [class*="bg-purple-100"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
-  background-color: rgba(147, 51, 234, 0.18) !important;
+  background-color: rgba(168, 85, 247, 0.15) !important;
 }
 html.dark-mode [class*="bg-emerald-50"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode [class*="bg-green-50"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
-  background-color: rgba(5, 150, 105, 0.16) !important;
+  background-color: rgba(16, 185, 129, 0.15) !important;
 }
 html.dark-mode [class*="bg-cyan-50"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode [class*="bg-teal-50"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
-  background-color: rgba(8, 145, 178, 0.16) !important;
+  background-color: rgba(6, 182, 212, 0.15) !important;
 }
 
-/* 5. 主文本深墨色 -> 暖白高可读文字 */
+/* 5. 主文本颜色 -> #E6E8EC */
 html.dark-mode [class*="text-[#1F1C18]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode [class*="text-[#1E1B18]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode [class*="text-[#231F1B]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
@@ -551,10 +553,10 @@ html.dark-mode .text-stone-900:not(.print-paper *):not(.dictation-paper *):not(.
 html.dark-mode .text-stone-800:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode .text-neutral-900:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode .text-slate-900:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
-  color: #ECE6DC !important;
+  color: #E6E8EC !important;
 }
 
-/* 6. 次级文字与说明文字 -> 柔暖灰褐文字 */
+/* 6. 次要文字颜色 -> 至少 4.5:1 对比度的柔和中灰 #9BA3AF */
 html.dark-mode [class*="text-[#5C4A3A]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode [class*="text-[#5C4D3E]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode [class*="text-[#5A4D3E]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
@@ -569,12 +571,12 @@ html.dark-mode .text-stone-600:not(.print-paper *):not(.dictation-paper *):not(.
 html.dark-mode .text-stone-500:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode .text-neutral-600:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode .text-neutral-500:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
-  color: #B8AFA2 !important;
+  color: #9BA3AF !important;
 }
 
-/* 7. 暗光模式下彩色文字提亮，确保深底清晰可读（不改变 .text-white） */
+/* 7. 暗光模式下彩色文字与高亮适配（WCAG AA 柔和配色） */
 html.dark-mode [class*="text-[#8C2E22]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
-  color: #F08A7B !important;
+  color: #F87171 !important;
 }
 html.dark-mode [class*="text-red-700"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode [class*="text-red-800"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
@@ -585,32 +587,32 @@ html.dark-mode [class*="text-rose-900"]:not(.print-paper *):not(.dictation-paper
 }
 html.dark-mode [class*="text-pink-600"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode [class*="text-pink-700"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
-  color: #F9A8D4 !important;
+  color: #F472B6 !important;
 }
 html.dark-mode [class*="text-amber-700"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode [class*="text-amber-800"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode [class*="text-amber-900"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
-  color: #FCD34D !important;
+  color: #FBBF24 !important;
 }
 html.dark-mode [class*="text-blue-700"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode [class*="text-blue-800"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode [class*="text-blue-900"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
-  color: #93C5FD !important;
+  color: #60A5FA !important;
 }
 html.dark-mode [class*="text-purple-700"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode [class*="text-purple-800"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode [class*="text-purple-900"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode [class*="text-purple-950"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
-  color: #D8B4FE !important;
+  color: #C084FC !important;
 }
 html.dark-mode [class*="text-emerald-700"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode [class*="text-emerald-900"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode [class*="text-teal-800"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode [class*="text-cyan-900"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
-  color: #6EE7B7 !important;
+  color: #34D399 !important;
 }
 
-/* 8. 边框线统一降对比度为柔和深棕灰 */
+/* 8. 边框线统一渲染为 #2A2F3A 或 #333842 (1px 细腻边框) */
 html.dark-mode [class*="border-[#E8DFC9]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode [class*="border-[#DDD0BE]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode [class*="border-[#DDD0BC]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
@@ -635,31 +637,31 @@ html.dark-mode .border-purple-200:not(.print-paper *):not(.dictation-paper *):no
 html.dark-mode .border-emerald-200:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode .border-cyan-200:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode .border-rose-200:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
-  border-color: #38322B !important;
+  border-color: #2A2F3A !important;
 }
 
 /* 9. 输入框 / 文本域 / 下拉框 */
 html.dark-mode input:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode textarea:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
 html.dark-mode select:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
-  background-color: #24201C !important;
-  color: #ECE6DC !important;
-  border-color: #4A4239 !important;
+  background-color: #252931 !important;
+  color: #E6E8EC !important;
+  border: 1px solid #333842 !important;
 }
 
 html.dark-mode input::placeholder,
 html.dark-mode textarea::placeholder {
-  color: #8A8074 !important;
+  color: #6B7280 !important;
 }
 
 /* 10. 表格与表头分割线 */
 html.dark-mode table:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) th {
-  background-color: #26221E !important;
-  color: #ECE6DC !important;
-  border-color: #3D362E !important;
+  background-color: #252931 !important;
+  color: #E6E8EC !important;
+  border-bottom: 1px solid #333842 !important;
 }
 html.dark-mode table:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) td {
-  border-color: #352F28 !important;
+  border-bottom: 1px solid #2A2F3A !important;
 }
 
 /* 11. 拼音注音、Mermaid 流程图画布与滚动条 */
@@ -672,25 +674,28 @@ html.dark-mode .ruby-rt {
 }
 
 html.dark-mode .mermaid-chart-container {
-  background-color: #F6F1E7 !important;
+  background-color: #1B1E24 !important;
   border-radius: 0.75rem;
   padding: 0.75rem;
-  border: 1px solid #38322B;
+  border: 1px solid #2A2F3A;
 }
 
 html.dark-mode ::-webkit-scrollbar-track {
-  background: #201C18 !important;
+  background: #121418 !important;
 }
 html.dark-mode ::-webkit-scrollbar-thumb {
-  background: #4E463C !important;
-  border-color: #201C18 !important;
+  background: #333842 !important;
+  border: 1px solid #121418 !important;
+  border-radius: 4px;
 }
 html.dark-mode ::-webkit-scrollbar-thumb:hover {
-  background: #6B6053 !important;
+  background: #4B5563 !important;
 }
 
 html.dark-mode button.bg-black:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
-  border-color: #786C5E !important;
+  background-color: #252931 !important;
+  border: 1px solid #333842 !important;
+  color: #E6E8EC !important;
 }
 
 
