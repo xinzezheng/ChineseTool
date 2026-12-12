@@ -795,8 +795,9 @@ export const GRADE8_VOL2_ARTICLES: Article[] = [
     knowledge: {
       tongjia: [
         { id: 'lj-tj-1', char: '兑', originalChar: '说', meaning: '商朝名相傅说', sentence: '《兑命》曰' },
-        { id: 'lj-tj-2', char: '与', originalChar: '举', meaning: '推举', sentence: '选贤与能' },
-        { id: 'lj-tj-3', char: '矜', originalChar: '鳏', meaning: '老而无妻的人', sentence: '矜、寡、孤、独' }
+        { id: 'lj-tj-2', char: '学', originalChar: '敩', meaning: '教导', sentence: '学学半' },
+        { id: 'lj-tj-3', char: '与', originalChar: '举', meaning: '推举', sentence: '选贤与能' },
+        { id: 'lj-tj-4', char: '矜', originalChar: '鳏', meaning: '老而无妻的人', sentence: '矜、寡、孤、独' }
       ],
       gujin: [
         { id: 'lj-gj-1', word: '虽', ancientMeaning: '即使', modernMeaning: '虽然', sentence: '虽有嘉肴' },
@@ -983,6 +984,7 @@ export const GRADE8_VOL2_ARTICLES: Article[] = [
     ],
     knowledge: {
       tongjia: [
+        { id: 'ms-tj-0', char: '祗', originalChar: '只', meaning: '只、仅', sentence: '祗辱于奴隶人之手' },
         { id: 'ms-tj-1', char: '食', originalChar: '饲', meaning: '喂', sentence: '食马者不知其能千里而食也' },
         { id: 'ms-tj-2', char: '见', originalChar: '现', meaning: '表现，显现', sentence: '才美不外见' },
         { id: 'ms-tj-3', char: '材', originalChar: '才', meaning: '才能', sentence: '不能尽其材' },

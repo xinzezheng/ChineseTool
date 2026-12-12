@@ -698,5 +698,148 @@ html.dark-mode button.bg-black:not(.print-paper *):not(.dictation-paper *):not(.
   color: #E6E8EC !important;
 }
 
+/* 大量字词卡片平滑渲染优化 */
+.knowledge-tile-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 225px;
+}
 
+/* 补充文言研习 / 重点字词 / 选择背诵面板在暗光模式下的表面、文字与边框适配 */
+html.dark-mode [class*="bg-[#FCFAF5]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#FCFAF6]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#FFFDF9]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#FBF8F3]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#FBF9F5]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#FDFBF8]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#F8F9FA]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
+  background-color: #1B1E24 !important;
+}
 
+html.dark-mode [class*="bg-[#FAF6EE]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#FAF6EC]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#FAF7F1]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#FAF8F3]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#FAF8F4]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#FAF4EA]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#F9F5EC]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#F7F1E7]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#F7F2EA]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#F6EFE3]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#F4EEE2]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#F4ECE0]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#F3ECE0]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#F2ECE1]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#F0EAE0]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#F0E8DC]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#F0E7D8]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#F0EBE1]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#EFE9DD]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#EFE7DA]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#EDE3D3]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#EBE7DF]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#EBE2D3]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#EBE2D2]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#E8E0D2]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#E8DDD0]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#E5DCD0]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#E5DDCF]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#FDF6F4]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#FDF1EF]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#F7E7E4]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#FBF8F2]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#F0F6F4]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#F2F8F5]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#EDF5F0]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#F3F6F8]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#EFF4F8]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="bg-[#EAF0F6]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
+  background-color: #252931 !important;
+}
+
+html.dark-mode [class*="text-[#2A2520]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#2C2723]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#2B251F]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#38322B]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#3B2F23]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#3F372E]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#4A433A]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#473E33]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#4F463D]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
+  color: #E6E8EC !important;
+}
+
+html.dark-mode [class*="text-[#55473A]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#554E44]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#5A4B3C]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#5A4F42]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#5A5045]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#5B5043]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#5C5043]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#5C5245]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#5C5347]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#61594F]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#695E50]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#696156]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#6B6154]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#6B6357]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#786955]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#786B5D]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#786E63]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#7A6B56]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#7A6F62]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#7A7063]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#7A7164]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#8A7E70]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#8A8073]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#8C7B68]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#8C7E6E]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#8C7F70]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#8C8070]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#8C8071]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
+  color: #9BA3AF !important;
+}
+
+html.dark-mode [class*="text-[#7C2D12]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#6B2D22]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#9C413D]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#A33526]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
+  color: #F87171 !important;
+}
+
+html.dark-mode [class*="text-[#8A5A2B]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#8C5D2B]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#B45309]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
+  color: #FBBF24 !important;
+}
+
+html.dark-mode [class*="text-[#2B5E52]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#245448]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#1E4E42]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#1F453B]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#345944]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
+  color: #34D399 !important;
+}
+
+html.dark-mode [class*="text-[#2E4A68]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#3A506B]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#294361]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="text-[#1B4965]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
+  color: #60A5FA !important;
+}
+
+html.dark-mode [class*="border-[#E5DDD0]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="border-[#E2D7C6]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="border-[#E2D8C7]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="border-[#E2D6C3]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="border-[#E7C6BF]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="border-[#EDE4D6]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="border-[#EFE7DA]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="border-[#DFD5C5]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="border-[#DFD2BE]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="border-[#D8CCB8]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="border-[#E6DDCE]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="border-[#E5DDCE]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="border-[#DCD1C0]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *),
+html.dark-mode [class*="border-[#D8CEBF]"]:not(.print-paper *):not(.dictation-paper *):not(.print-sheet *) {
+  border-color: #2A2F3A !important;
+}

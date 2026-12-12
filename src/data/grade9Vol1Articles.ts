@@ -964,8 +964,9 @@ export const GRADE9_VOL1_ARTICLES: Article[] = [
       tongjia: [
         { id: 'g9v1-cssj-tj-1', char: '適', originalChar: '谪', meaning: '发配、流放', sentence: '適戍渔阳' },
         { id: 'g9v1-cssj-tj-2', char: '唱', originalChar: '倡', meaning: '倡导、发起', sentence: '为天下唱' },
-        { id: 'g9v1-cssj-tj-3', char: '以', originalChar: '已', meaning: '已经', sentence: '固以怪之矣' },
-        { id: 'g9v1-cssj-tj-4', char: '被', originalChar: '披', meaning: '穿着', sentence: '身被坚执锐' }
+        { id: 'g9v1-cssj-tj-3', char: '指', originalChar: '旨', meaning: '意图', sentence: '卜者知其指意' },
+        { id: 'g9v1-cssj-tj-4', char: '以', originalChar: '已', meaning: '已经', sentence: '固以怪之矣' },
+        { id: 'g9v1-cssj-tj-5', char: '被', originalChar: '披', meaning: '穿着', sentence: '身被坚执锐' }
       ],
       gujin: [
         { id: 'g9v1-cssj-gj-1', word: '会', ancientMeaning: '适逢、恰巧遇到', modernMeaning: '会议、集会', sentence: '会天大雨' },

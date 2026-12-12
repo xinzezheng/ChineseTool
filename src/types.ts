@@ -99,7 +99,30 @@ export interface ShengciZhuyinItem {
 }
 export type ShengciZhuyin = ShengciZhuyinItem;
 
-// 汇总文言知识八大核心分类（前七类 + 生词注音第八类）
+// 9. 重点字词（含选择题题库条目）
+export interface ZhongdianZiciItem {
+  id: string;
+  word: string;            // 重点字词
+  meaning: string;         // 核心释义
+  sentence: string;        // 原文例句（含【】标注）
+  isTongjia?: boolean;     // 是否为通假字
+  options?: [string, string, string, string, string, string]; // 6个现代语意义选项
+  answerBrief?: string;    // 简明答案
+}
+
+export interface ZiciChoiceQuestion {
+  id: string;
+  word: string;            // 考查的重点字词（不带【】）
+  articleId: string;       // 所属课文ID
+  articleTitle: string;    // 篇名（无书名号）
+  gradeLabel: string;      // 年级分册标签
+  sentenceWithMark: string;// 含【】加点字标记的原句
+  options: [string, string, string, string, string, string]; // 严格6个选项，index 0 为正确答案
+  answerBrief: string;     // 答案括号内简要释义
+  isTongjia?: boolean;
+}
+
+// 汇总文言知识核心分类（重要考点 + 考点）
 export interface SevenKnowledgeCategories {
   tongjia: TongjiaWord[];            // 1. 通假字
   gujin: GujinWord[];                // 2. 古今异义
@@ -109,6 +132,7 @@ export interface SevenKnowledgeCategories {
   teshuJushi: TeshuJushiItem[];      // 6. 特殊句式
   gudingJiegou: GudingJiegouItem[];  // 7. 文言固定结构
   shengciZhuyin: ShengciZhuyinItem[];// 8. 生词注音
+  zhongdianZici?: ZhongdianZiciItem[];// 9. 重点字词
 }
 
 export type KnowledgePoints = SevenKnowledgeCategories;

@@ -17,13 +17,21 @@ import {
   Edit3,
   Download,
   Type,
-  Shuffle
+  Shuffle,
+  ListChecks
 } from 'lucide-react';
 import { ANCIENT_POEMS } from '../data/ancientPoemsData';
 import { DEFAULT_ARTICLES } from '../data/defaultArticles';
 import { POEM_KEY_SENTENCES_MAP } from '../data/poemKeySentencesData';
 import { getArticleKeySentences } from '../data/keySentencesData';
 import { matchesPinyinOrText, getPinyinInitials } from '../utils/pinyinUtils';
+import { GradeType, VolumeType } from '../types';
+import {
+  buildZiciChoiceQuestions,
+  paginateZiciChoiceQuestions,
+  ZiciChoiceControls,
+  ZiciChoicePaperPages,
+} from './ZiciChoiceSheet';
 
 export interface DictationLinePair {
   id: string;
@@ -178,8 +186,11 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
   onBack,
   initialItem
 }) => {
-  // 默写表版面模式：'translation_twocol' (原文译文) | 'fill_blank' (古诗上下句) | 'recitation_twocol' (背诵译文)
-  const [sheetFormat, setSheetFormat] = useState<'translation_twocol' | 'fill_blank' | 'recitation_twocol'>(() => {
+  // 默写表版面模式：'translation_twocol' | 'fill_blank' | 'recitation_twocol' | 'zici_choice'
+  const [sheetFormat, setSheetFormat] = useState<'translation_twocol' | 'fill_blank' | 'recitation_twocol' | 'zici_choice'>(() => {
+    if (initialItem && (initialItem.type === 'zici_choice' || initialItem.mode === 'zici_choice')) {
+      return 'zici_choice';
+    }
     if (initialItem && initialItem.mode) {
       if (initialItem.mode === 'fill_blank') return 'fill_blank';
       if (initialItem.mode === 'recitation_twocol') return 'recitation_twocol';
@@ -196,6 +207,9 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
 
   // 试卷大标题
   const [sheetTitle, setSheetTitle] = useState(() => {
+    if (initialItem && (initialItem.type === 'zici_choice' || initialItem.mode === 'zici_choice')) {
+      return '中考语文 文言文重点字词六选一专项测试卷';
+    }
     if (initialItem && (initialItem.type === 'poem' || initialItem.type === 'batch_poem')) {
       if (initialItem.data && initialItem.data.title) {
         return `《${initialItem.data.title}》 古诗上下句乱序默写测试卷`;
@@ -212,11 +226,28 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
   const paperRef = useRef<HTMLDivElement | null>(null);
   const pageRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [isExporting, setIsExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
 
   // 统一的已选默写篇目列表
   const [entries, setEntries] = useState<DictationEntry[]>([]);
   // 当前处于编辑状态的篇目索引
   const [activeEntryIndex, setActiveEntryIndex] = useState<number>(0);
+
+  // 重点字词六选一专项测试配置
+  const [ziciSelectedWords, setZiciSelectedWords] = useState<string[]>(() =>
+    Array.isArray(initialItem?.selectedWords) ? [...initialItem.selectedWords] : []
+  );
+  const [ziciQuestionsPerWord, setZiciQuestionsPerWord] = useState<number>(() =>
+    typeof initialItem?.questionsPerWord === 'number'
+      ? Math.max(1, Math.min(20, initialItem.questionsPerWord))
+      : 20
+  );
+  const [ziciShuffleOptions, setZiciShuffleOptions] = useState<boolean>(true);
+  const [ziciShuffleSeed, setZiciShuffleSeed] = useState<number>(1);
+  const [ziciShowAnswers, setZiciShowAnswers] = useState<boolean>(true);
+  const [ziciScopedGrade, setZiciScopedGrade] = useState<GradeType | 'all'>(initialItem?.grade || 'all');
+  const [ziciScopedVolume, setZiciScopedVolume] = useState<VolumeType | 'all'>(initialItem?.volume || 'all');
+  const [ziciOnlyScopedScope, setZiciOnlyScopedScope] = useState<boolean>(false);
 
   // 全文搜索关键词
   const [searchQuery, setSearchQuery] = useState('');
@@ -536,6 +567,18 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
       const fmt = initialItem.mode === 'recitation_twocol' ? 'recitation_twocol' : 'translation_twocol';
       setSheetFormat(fmt);
       setSheetTitle(`《${art.title}》 文言文重点名句译文默写测试卷`);
+    } else if (initialItem.type === 'zici_choice' || initialItem.mode === 'zici_choice') {
+      setZiciSelectedWords(Array.isArray(initialItem.selectedWords) ? [...initialItem.selectedWords] : []);
+      setZiciQuestionsPerWord(
+        typeof initialItem.questionsPerWord === 'number'
+          ? Math.max(1, Math.min(20, initialItem.questionsPerWord))
+          : 20
+      );
+      setZiciScopedGrade(initialItem.grade || 'all');
+      setZiciScopedVolume(initialItem.volume || 'all');
+      setZiciOnlyScopedScope(false);
+      setSheetFormat('zici_choice');
+      setSheetTitle('中考语文 文言文重点字词六选一专项测试卷');
     }
   }, [initialItem]);
 
@@ -757,6 +800,7 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
     }
     if (activePages.length === 0) return;
 
+    setExportError(null);
     setIsExporting(true);
     try {
       const { toPng } = await import('html-to-image');
@@ -781,7 +825,7 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
       }
     } catch (err) {
       console.error('Failed to export image:', err);
-      alert('导出高清图片失败，请重试');
+      setExportError('导出高清图片失败，请重试或改用打印另存为 PDF');
     } finally {
       setIsExporting(false);
     }
@@ -873,12 +917,41 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
   // 字体字号排版与单页/省纸策略：'auto' (智能单页自适应：1页内优先放大，超出时开第2页舒适排版) | 'large' (大字易读) | 'medium' (标准适中) | 'compact' (紧凑省纸)
   const [fontDensity, setFontDensity] = useState<'auto' | 'large' | 'medium' | 'compact'>('auto');
 
+  // 重点字词六选一题目构建
+  const ziciQuestions = useMemo(() => {
+    if (sheetFormat !== 'zici_choice') return [];
+    return buildZiciChoiceQuestions({
+      selectedWords: ziciSelectedWords,
+      questionsPerWord: ziciQuestionsPerWord,
+      shuffleOptions: ziciShuffleOptions,
+      shuffleSeed: ziciShuffleSeed,
+      scopedGrade: ziciScopedGrade,
+      scopedVolume: ziciScopedVolume,
+      onlyScopedScope: ziciOnlyScopedScope,
+    });
+  }, [
+    sheetFormat,
+    ziciSelectedWords,
+    ziciQuestionsPerWord,
+    ziciShuffleOptions,
+    ziciShuffleSeed,
+    ziciScopedGrade,
+    ziciScopedVolume,
+    ziciOnlyScopedScope,
+  ]);
+
   // 计算智能自适应字号策略：
   // 1. 若在1页内能容纳：优先最大化放大字号(large)；若放不下但medium能装下则用medium以节省纸张。
   // 2. 若超出1页：立即开辟第2页，绝不硬挤紧凑，并在各页中尽量采用舒适的大字号或适中字号。
   const resolvedDensity = useMemo<'large' | 'medium' | 'compact'>(() => {
     if (fontDensity !== 'auto') {
       return fontDensity;
+    }
+
+    if (sheetFormat === 'zici_choice') {
+      if (ziciQuestions.length <= 7) return 'large';
+      if (ziciQuestions.length <= 22) return 'medium';
+      return 'compact';
     }
 
     if (sheetFormat === 'fill_blank') {
@@ -916,7 +989,12 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
     }
 
     return 'compact';
-  }, [fontDensity, allFlatTranslationItems, sheetFormat, entries]);
+  }, [fontDensity, allFlatTranslationItems, sheetFormat, entries, ziciQuestions.length]);
+
+  const paginatedZiciPages = useMemo(() => {
+    if (sheetFormat !== 'zici_choice') return [];
+    return paginateZiciChoiceQuestions(ziciQuestions, resolvedDensity);
+  }, [sheetFormat, ziciQuestions, resolvedDensity]);
 
   // 将译文默写/背诵表项目智能分割到各张 A4 纸 (满一张则开第二张，每张纸均衡优雅排版)
   const paginatedTranslationPages = useMemo(() => {
@@ -1003,7 +1081,10 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
 
   // 根据当前排版密度匹配具体样式配置
   const densityConfig = useMemo(() => {
-    const isMultiPage = paginatedTranslationPages.length > 1;
+    const isMultiPage =
+      sheetFormat === 'zici_choice'
+        ? paginatedZiciPages.length > 1
+        : paginatedTranslationPages.length > 1;
     switch (resolvedDensity) {
       case 'large':
         return {
@@ -1052,7 +1133,17 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
           fillBlankText: 'text-xs leading-normal',
         };
     }
-  }, [resolvedDensity, paginatedTranslationPages.length]);
+  }, [resolvedDensity, paginatedTranslationPages.length, paginatedZiciPages.length, sheetFormat]);
+
+  const activePageCount =
+    sheetFormat === 'zici_choice'
+      ? paginatedZiciPages.length
+      : sheetFormat === 'fill_blank'
+        ? paginatedFillBlankPages.length
+        : paginatedTranslationPages.length;
+  const hasPrintableContent =
+    sheetFormat === 'zici_choice' ? ziciQuestions.length > 0 : entries.length > 0;
+  pageRefs.current.length = Math.max(0, activePageCount);
 
   return (
     <div className="w-full min-h-screen bg-[#FDFBF7] flex flex-col font-serif select-none pb-12">
@@ -1150,7 +1241,7 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
             <button
               type="button"
               onClick={handlePrint}
-              disabled={entries.length === 0}
+              disabled={!hasPrintableContent}
               className="px-3 py-2 rounded-xl bg-white hover:bg-[#F3ECE0] text-[#4A3B2C] border border-[#DDD0BC] text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-40"
               title="使用系统打印"
             >
@@ -1160,7 +1251,7 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
             <button
               type="button"
               onClick={handleExportImage}
-              disabled={entries.length === 0 || isExporting}
+              disabled={!hasPrintableContent || isExporting}
               className="px-4 py-2 rounded-xl bg-black text-white hover:bg-neutral-800 text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-40 transition-all"
               title="直接生成最清晰的原图高清图供用户下载"
             >
@@ -1168,9 +1259,9 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
               <span>
                 {isExporting
                   ? '生成高清图...'
-                  : (sheetFormat === 'fill_blank' ? paginatedFillBlankPages.length : paginatedTranslationPages.length) > 1
-                  ? `导出图片 (共${sheetFormat === 'fill_blank' ? paginatedFillBlankPages.length : paginatedTranslationPages.length}页)`
-                  : '导出图片'}
+                  : activePageCount > 1
+                    ? `导出图片 (共${activePageCount}页)`
+                    : '导出图片'}
               </span>
             </button>
           </div>
@@ -1179,6 +1270,18 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
 
       {/* 主体操作区 */}
       <main className="max-w-6xl w-full mx-auto px-4 sm:px-8 py-5 space-y-6 flex-1">
+        {exportError && (
+          <div className="bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold px-4 py-2.5 rounded-xl flex items-center justify-between no-print">
+            <span>{exportError}</span>
+            <button
+              type="button"
+              onClick={() => setExportError(null)}
+              className="text-rose-700 hover:underline cursor-pointer"
+            >
+              关闭
+            </button>
+          </div>
+        )}
         {/* 1. 篇目搜索栏与格式选择器 */}
         <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#E2D8C8] shadow-xs space-y-4 no-print">
           
@@ -1236,6 +1339,22 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
               >
                 <Underline className="w-3.5 h-3.5" />
                 <span>古诗上下句</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSheetFormat('zici_choice');
+                  setSheetTitle('中考语文 文言文重点字词六选一专项测试卷');
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                  sheetFormat === 'zici_choice'
+                    ? 'bg-[#A33526] text-white shadow-xs scale-102 font-bold'
+                    : 'bg-white text-[#55473A] hover:bg-[#F0E6D6] border border-[#DDD0BC]'
+                }`}
+              >
+                <ListChecks className="w-3.5 h-3.5" />
+                <span>重点字词选择</span>
               </button>
             </div>
           </div>
@@ -1305,109 +1424,149 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
             </div>
           </div>
 
-          {/* 篇目检索输入框 */}
-          <div className="relative">
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
-              <input
-                type="text"
-                value={searchQuery}
-                onFocus={() => setShowSearchResults(true)}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setShowSearchResults(true);
-                }}
-                placeholder="搜索古诗或文言文（支持汉字、作者或拼音首字母，如: gch 观沧海、sx 三峡、lsm 陋室铭、als 爱莲说...）"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#DDD0BC] font-sans font-bold text-sm bg-[#FAF9F5] focus:bg-white focus:outline-none focus:border-red-600 transition-colors"
-              />
-            </div>
-
-            {/* 搜索下拉结果浮层 */}
-            {showSearchResults && (
-              <div className="absolute z-30 left-0 right-0 mt-2 bg-white rounded-2xl border border-[#D8CEBE] shadow-2xl p-3 max-h-80 overflow-y-auto space-y-1 font-sans">
-                <div className="flex items-center justify-between pb-2 border-b border-[#EFE8DD] text-xs font-bold text-[#736353]">
-                  <span>共检索到 {searchResults.length} 篇课文（点击直接导入默写表）</span>
-                  <button
-                    type="button"
-                    onClick={() => setShowSearchResults(false)}
-                    className="text-neutral-400 hover:text-black cursor-pointer text-xs"
-                  >
-                    关闭
-                  </button>
+          {/* 篇目检索输入框（重点字词选择模式下隐藏篇目检索，由下方专项配置区接管） */}
+          {sheetFormat !== 'zici_choice' && (
+            <>
+              <div className="relative">
+                <div className="relative flex-1">
+                  <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onFocus={() => setShowSearchResults(true)}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      setShowSearchResults(true);
+                    }}
+                    placeholder="搜索古诗或文言文（支持汉字、作者或拼音首字母，如: gch 观沧海、sx 三峡、lsm 陋室铭、als 爱莲说...）"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#DDD0BC] font-sans font-bold text-sm bg-[#FAF9F5] focus:bg-white focus:outline-none focus:border-red-600 transition-colors"
+                  />
                 </div>
 
-                {searchResults.length === 0 ? (
-                  <div className="py-6 text-center text-xs text-neutral-400 font-bold">
-                    未找到相关课文，请尝试输入篇名关键词或拼音首字母（如 sx / lsm / als）
-                  </div>
-                ) : (
-                  searchResults.map((item) => (
-                    <div
-                      key={item.id}
-                      onClick={() => handleImportItem(item)}
-                      className="p-2.5 rounded-xl hover:bg-[#FAF6EC] cursor-pointer transition-all flex items-center justify-between text-xs sm:text-sm border border-transparent hover:border-[#DDD0BC]"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`text-[10px] px-1.5 py-0.2 rounded font-bold ${
-                            item.type === 'poem'
-                              ? 'bg-red-100 text-red-800'
-                              : 'bg-blue-100 text-blue-800'
-                          }`}
-                        >
-                          {item.type === 'poem' ? '古诗' : '文言文'}
-                        </span>
-                        <span className="font-serif font-bold text-[#1F1C18]">
-                          《{item.title}》
-                        </span>
-                        <span className="text-neutral-500 font-sans">
-                          [{item.dynasty}] {item.author}
-                        </span>
-                        <span className="text-neutral-400 text-xs">
-                          · {item.gradeLabel}
-                        </span>
-                      </div>
-                      <span className="text-[11px] font-mono text-neutral-400 bg-neutral-100 px-1.5 py-0.5 rounded">
-                        首字母: {item.pinyinInitials}
-                      </span>
+                {/* 搜索下拉结果浮层 */}
+                {showSearchResults && (
+                  <div className="absolute z-30 left-0 right-0 mt-2 bg-white rounded-2xl border border-[#D8CEBE] shadow-2xl p-3 max-h-80 overflow-y-auto space-y-1 font-sans">
+                    <div className="flex items-center justify-between pb-2 border-b border-[#EFE8DD] text-xs font-bold text-[#736353]">
+                      <span>共检索到 {searchResults.length} 篇课文（点击直接导入默写表）</span>
+                      <button
+                        type="button"
+                        onClick={() => setShowSearchResults(false)}
+                        className="text-neutral-400 hover:text-black cursor-pointer text-xs"
+                      >
+                        关闭
+                      </button>
                     </div>
-                  ))
+
+                    {searchResults.length === 0 ? (
+                      <div className="py-6 text-center text-xs text-neutral-400 font-bold">
+                        未找到相关课文，请尝试输入篇名关键词或拼音首字母（如 sx / lsm / als）
+                      </div>
+                    ) : (
+                      searchResults.map((item) => (
+                        <div
+                          key={item.id}
+                          onClick={() => handleImportItem(item)}
+                          className="p-2.5 rounded-xl hover:bg-[#FAF6EC] cursor-pointer transition-all flex items-center justify-between text-xs sm:text-sm border border-transparent hover:border-[#DDD0BC]"
+                        >
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`text-[10px] px-1.5 py-0.2 rounded font-bold ${
+                                item.type === 'poem'
+                                  ? 'bg-red-100 text-red-800'
+                                  : 'bg-blue-100 text-blue-800'
+                              }`}
+                            >
+                              {item.type === 'poem' ? '古诗' : '文言文'}
+                            </span>
+                            <span className="font-serif font-bold text-[#1F1C18]">
+                              《{item.title}》
+                            </span>
+                            <span className="text-neutral-500 font-sans">
+                              [{item.dynasty}] {item.author}
+                            </span>
+                            <span className="text-neutral-400 text-xs">
+                              · {item.gradeLabel}
+                            </span>
+                          </div>
+                          <span className="text-[11px] font-mono text-neutral-400 bg-neutral-100 px-1.5 py-0.5 rounded">
+                            首字母: {item.pinyinInitials}
+                          </span>
+                        </div>
+                      ))
+                    )}
+                  </div>
                 )}
               </div>
-            )}
-          </div>
 
-          {/* 快捷热门标签 */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs scrollbar-none">
-            <span className="font-bold text-[#6D5D4E] shrink-0">常考热搜:</span>
-            {[
-              { label: '观沧海 (gch)', q: 'gch' },
-              { label: '三峡 (sx)', q: 'sx' },
-              { label: '陋室铭 (lsm)', q: 'lsm' },
-              { label: '爱莲说 (als)', q: 'als' },
-              { label: '出师表 (csb)', q: 'csb' },
-              { label: '岳阳楼记 (yylj)', q: 'yylj' },
-              { label: '醉翁亭记 (zwtj)', q: 'zwtj' },
-              { label: '水调歌头 (sdgt)', q: 'sdgt' },
-              { label: '桃花源记 (thyj)', q: 'thyj' },
-            ].map((tag) => (
-              <button
-                key={tag.q}
-                type="button"
-                onClick={() => {
-                  setSearchQuery(tag.q);
-                  setShowSearchResults(true);
-                }}
-                className="px-2 py-0.5 rounded-lg bg-[#FAF4EA] hover:bg-[#F3E7D5] text-[#7C3022] border border-[#E8DEC9] cursor-pointer shrink-0 font-bold"
-              >
-                {tag.label}
-              </button>
-            ))}
-          </div>
+              {/* 快捷热门标签 */}
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs scrollbar-none">
+                <span className="font-bold text-[#6D5D4E] shrink-0">常考热搜:</span>
+                {[
+                  { label: '观沧海 (gch)', q: 'gch' },
+                  { label: '三峡 (sx)', q: 'sx' },
+                  { label: '陋室铭 (lsm)', q: 'lsm' },
+                  { label: '爱莲说 (als)', q: 'als' },
+                  { label: '出师表 (csb)', q: 'csb' },
+                  { label: '岳阳楼记 (yylj)', q: 'yylj' },
+                  { label: '醉翁亭记 (zwtj)', q: 'zwtj' },
+                  { label: '水调歌头 (sdgt)', q: 'sdgt' },
+                  { label: '桃花源记 (thyj)', q: 'thyj' },
+                ].map((tag) => (
+                  <button
+                    key={tag.q}
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery(tag.q);
+                      setShowSearchResults(true);
+                    }}
+                    className="px-2 py-0.5 rounded-lg bg-[#FAF4EA] hover:bg-[#F3E7D5] text-[#7C3022] border border-[#E8DEC9] cursor-pointer shrink-0 font-bold"
+                  >
+                    {tag.label}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </div>
 
-        {/* 2. 篇目切换与微调编辑区 */}
-        {entries.length > 0 && currentEntry && (
+        {/* 2. 重点字词配置区 OR 篇目切换与微调编辑区 */}
+        {sheetFormat === 'zici_choice' ? (
+          <ZiciChoiceControls
+            sheetTitle={sheetTitle}
+            onSheetTitleChange={setSheetTitle}
+            selectedWords={ziciSelectedWords}
+            onAddWord={(w) =>
+              setZiciSelectedWords((prev) => (prev.includes(w) ? prev : [...prev, w]))
+            }
+            onRemoveWord={(w) =>
+              setZiciSelectedWords((prev) => prev.filter((item) => item !== w))
+            }
+            onMoveWord={(idx, dir) =>
+              setZiciSelectedWords((prev) => {
+                const targetIdx = idx + dir;
+                if (targetIdx < 0 || targetIdx >= prev.length) return prev;
+                const next = [...prev];
+                [next[idx], next[targetIdx]] = [next[targetIdx], next[idx]];
+                return next;
+              })
+            }
+            onClearWords={() => setZiciSelectedWords([])}
+            questionsPerWord={ziciQuestionsPerWord}
+            onQuestionsPerWordChange={(c) =>
+              setZiciQuestionsPerWord(Math.max(1, Math.min(20, c)))
+            }
+            shuffleOptions={ziciShuffleOptions}
+            onToggleShuffleOptions={() => setZiciShuffleOptions((prev) => !prev)}
+            onReshuffleSeed={() => setZiciShuffleSeed((prev) => prev + 1)}
+            showAnswers={ziciShowAnswers}
+            onToggleShowAnswers={() => setZiciShowAnswers((prev) => !prev)}
+            hasScopeFilter={ziciScopedGrade !== 'all' || ziciScopedVolume !== 'all'}
+            onlyScopedScope={ziciOnlyScopedScope}
+            onToggleOnlyScopedScope={() => setZiciOnlyScopedScope((prev) => !prev)}
+            totalQuestions={ziciQuestions.length}
+          />
+        ) : (
+          entries.length > 0 && currentEntry && (
           <div className="bg-white p-5 sm:p-6 rounded-2xl border border-[#E2D8C8] shadow-xs space-y-4 no-print">
             {/* 试卷大标题设置与篇目选项卡 */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EFE8DD] pb-3">
@@ -1695,11 +1854,23 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
               )}
             </div>
           </div>
+          )
         )}
 
         {/* 3. 试卷预览区与打印格式 (标准 A4 白底黑字、黑边框，满1张自动开第2张，绝不挤压紧凑) */}
         <div className="bg-[#EBE7DF] p-3 sm:p-6 rounded-2xl border border-[#D8CEBF] flex flex-col items-center gap-8 overflow-x-auto w-full print-page-wrapper">
-          {entries.length === 0 ? (
+          {sheetFormat === 'zici_choice' ? (
+            <ZiciChoicePaperPages
+              pages={paginatedZiciPages}
+              sheetTitle={sheetTitle}
+              density={resolvedDensity}
+              showAnswers={ziciShowAnswers}
+              registerPageRef={(pageIdx, el) => {
+                pageRefs.current[pageIdx] = el;
+                if (pageIdx === 0) paperRef.current = el;
+              }}
+            />
+          ) : entries.length === 0 ? (
             <div
               ref={paperRef}
               data-dictation-paper="true"

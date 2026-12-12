@@ -16,7 +16,6 @@ import {
   Atom,
   Timer,
   FileCheck,
-  Shield,
   FlaskConical,
   BookMarked,
   Sun,
@@ -29,13 +28,13 @@ export type ToolType =
   | 'gushi'
   | 'mingzhu'
   | 'english'
+  | 'english-reading-vocab'
   | 'timeline'
   | 'history-territory'
   | 'history-system'
   | 'history-context'
   | 'history-summary'
   | 'history-template'
-  | 'daofa-category'
   | 'chemistry-mass'
   | 'periodic-table'
   | 'chemical-formula'
@@ -43,7 +42,7 @@ export type ToolType =
   | 'dictation-sheet'
   | 'pomodoro';
 
-export type SubjectCategory = 'all' | 'chinese' | 'english' | 'history' | 'daofa' | 'chemistry' | 'other';
+export type SubjectCategory = 'all' | 'chinese' | 'english' | 'history' | 'chemistry' | 'other';
 
 interface ToolboxHomeProps {
   onSelectTool: (tool: ToolType) => void;
@@ -58,7 +57,7 @@ interface ToolboxHomeProps {
 interface ToolDefinition {
   id: ToolType;
   title: string;
-  subject: 'chinese' | 'english' | 'history' | 'daofa' | 'chemistry' | 'other';
+  subject: 'chinese' | 'english' | 'history' | 'chemistry' | 'other';
   subjectName: string;
   actionText: string;
   icon: React.ComponentType<{ className?: string }>;
@@ -133,6 +132,22 @@ const ALL_TOOLS: ToolDefinition[] = [
     subjectName: '英语',
     actionText: '开始翻译',
     icon: Languages,
+    accentColor: {
+      bg: 'bg-pink-50',
+      border: 'border-pink-200',
+      text: 'text-pink-600',
+      hoverBorder: 'hover:border-pink-500',
+      badge: 'bg-pink-50 text-pink-600 border-pink-200',
+      actionText: 'text-pink-600 group-hover:text-pink-700',
+    },
+  },
+  {
+    id: 'english-reading-vocab',
+    title: '阅读生词默写',
+    subject: 'english',
+    subjectName: '英语',
+    actionText: '制作背诵纸',
+    icon: BookOpen,
     accentColor: {
       bg: 'bg-pink-50',
       border: 'border-pink-200',
@@ -241,25 +256,7 @@ const ALL_TOOLS: ToolDefinition[] = [
     },
   },
 
-  // ================= 4. 道法（蓝色） =================
-  {
-    id: 'daofa-category',
-    title: '大题类型知识点分类',
-    subject: 'daofa',
-    subjectName: '道法',
-    actionText: '进入分类库',
-    icon: Shield,
-    accentColor: {
-      bg: 'bg-blue-50',
-      border: 'border-blue-200',
-      text: 'text-blue-700',
-      hoverBorder: 'hover:border-blue-600',
-      badge: 'bg-blue-50 text-blue-700 border-blue-200',
-      actionText: 'text-blue-700 group-hover:text-blue-800',
-    },
-  },
-
-  // ================= 5. 化学（紫色） =================
+  // ================= 4. 化学（紫色） =================
   {
     id: 'chemistry-mass',
     title: '化学质量',
@@ -390,12 +387,6 @@ const CATEGORY_CONFIG: {
     label: '历史',
     activeClass: 'bg-amber-500 text-white border-amber-500 shadow-xs',
     inactiveClass: 'bg-white text-amber-700 border-amber-200 hover:border-amber-500 hover:text-amber-700 hover:bg-amber-50/50',
-  },
-  {
-    key: 'daofa',
-    label: '道法',
-    activeClass: 'bg-blue-600 text-white border-blue-600 shadow-xs',
-    inactiveClass: 'bg-white text-blue-700 border-blue-200 hover:border-blue-600 hover:text-blue-700 hover:bg-blue-50/50',
   },
   {
     key: 'chemistry',

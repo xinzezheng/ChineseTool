@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from 'react';
-import { Check } from 'lucide-react';
+import React, { useState, useMemo, useCallback } from 'react';
+import { Check, ListChecks } from 'lucide-react';
 import { DEFAULT_ARTICLES } from '../data/defaultArticles';
 import { Article, GradeType, VolumeType } from '../types';
 import { Header } from './Header';
@@ -40,6 +40,11 @@ export const WenyanTool: React.FC<WenyanToolProps> = ({
   const [isBatchMode, setIsBatchMode] = useState<boolean>(false);
   const [selectedBatchArticleIds, setSelectedBatchArticleIds] = useState<string[]>([]);
 
+  // 重点字词「选择背诵」多选状态（严格保留点击顺序）与每字题数上限（最高 20）
+  const [isZiciSelectMode, setIsZiciSelectMode] = useState<boolean>(false);
+  const [selectedZiciWords, setSelectedZiciWords] = useState<string[]>([]);
+  const [questionsPerWord, setQuestionsPerWord] = useState<number>(20);
+
   const handleToggleSelectArticleForBatch = (article: Article) => {
     setSelectedBatchArticleIds((prev) =>
       prev.includes(article.id)
@@ -59,6 +64,53 @@ export const WenyanTool: React.FC<WenyanToolProps> = ({
     setIsBatchMode(false);
     setSelectedBatchArticleIds([]);
   };
+
+  const handleToggleZiciSelectMode = useCallback(() => {
+    setIsZiciSelectMode((prev) => {
+      if (prev) {
+        setSelectedZiciWords([]);
+      }
+      return !prev;
+    });
+  }, []);
+
+  const handleToggleZiciWord = useCallback((word: string) => {
+    setSelectedZiciWords((prev) =>
+      prev.includes(word) ? prev.filter((w) => w !== word) : [...prev, word]
+    );
+  }, []);
+
+  const handleRemoveZiciWord = useCallback((word: string) => {
+    setSelectedZiciWords((prev) => prev.filter((w) => w !== word));
+  }, []);
+
+  const handleClearZiciWords = useCallback(() => {
+    setSelectedZiciWords([]);
+  }, []);
+
+  const handleSelectAllZiciWords = useCallback((words: string[]) => {
+    setSelectedZiciWords((prev) => {
+      const existing = new Set(prev);
+      const nextAdded = words.filter((w) => !existing.has(w));
+      return [...prev, ...nextAdded];
+    });
+  }, []);
+
+  const handleQuestionsPerWordChange = useCallback((count: number) => {
+    setQuestionsPerWord(Math.max(1, Math.min(20, count)));
+  }, []);
+
+  const handleGenerateZiciQuiz = useCallback(() => {
+    if (selectedZiciWords.length === 0) return;
+    onNavigateToDictation({
+      type: 'zici_choice',
+      mode: 'zici_choice',
+      selectedWords: [...selectedZiciWords],
+      questionsPerWord: Math.max(1, Math.min(20, questionsPerWord)),
+      grade: selectedGrade,
+      volume: selectedVolume,
+    });
+  }, [selectedZiciWords, questionsPerWord, selectedGrade, selectedVolume, onNavigateToDictation]);
 
   const selectedArticle = useMemo(() => {
     return articles.find((a) => a.id === selectedArticleId) || null;
@@ -113,8 +165,21 @@ export const WenyanTool: React.FC<WenyanToolProps> = ({
           const inZhuyin = (art.knowledge.shengciZhuyin || []).some(
             (sc) => sc.word.includes(q) || sc.pinyin.toLowerCase().includes(q)
           );
+          const inZhongdianZici = (art.knowledge.zhongdianZici || []).some(
+            (zc) => zc.word.includes(q) || zc.meaning.includes(q) || zc.sentence.includes(q)
+          );
 
-          return inTongjia || inGujin || inYici || inHuoyong || inXuci || inJushi || inGuding || inZhuyin;
+          return (
+            inTongjia ||
+            inGujin ||
+            inYici ||
+            inHuoyong ||
+            inXuci ||
+            inJushi ||
+            inGuding ||
+            inZhuyin ||
+            inZhongdianZici
+          );
         }
 
         return true;
@@ -169,6 +234,10 @@ export const WenyanTool: React.FC<WenyanToolProps> = ({
                   setIsBatchMode(false);
                   setSelectedBatchArticleIds([]);
                 }
+                if (cat !== 'zhongdianZici') {
+                  setIsZiciSelectMode(false);
+                  setSelectedZiciWords([]);
+                }
               }}
               viewMode={viewMode}
               onViewModeChange={setViewMode}
@@ -177,6 +246,8 @@ export const WenyanTool: React.FC<WenyanToolProps> = ({
                 setIsBatchMode((prev) => !prev);
                 setSelectedBatchArticleIds([]);
               }}
+              isZiciSelectMode={isZiciSelectMode}
+              onToggleZiciSelectMode={handleToggleZiciSelectMode}
             />
 
             {selectedKnowledgeCategory === 'all' ? (
@@ -196,6 +267,16 @@ export const WenyanTool: React.FC<WenyanToolProps> = ({
                 category={selectedKnowledgeCategory}
                 searchQuery={searchQuery}
                 onSelectArticle={handleSelectArticle}
+                isZiciSelectMode={isZiciSelectMode}
+                onToggleZiciSelectMode={handleToggleZiciSelectMode}
+                selectedZiciWords={selectedZiciWords}
+                onToggleZiciWord={handleToggleZiciWord}
+                onRemoveZiciWord={handleRemoveZiciWord}
+                onClearZiciWords={handleClearZiciWords}
+                onSelectAllZiciWords={handleSelectAllZiciWords}
+                questionsPerWord={questionsPerWord}
+                onQuestionsPerWordChange={handleQuestionsPerWordChange}
+                onGenerateZiciQuiz={handleGenerateZiciQuiz}
               />
             )}
 
@@ -212,6 +293,22 @@ export const WenyanTool: React.FC<WenyanToolProps> = ({
                 </button>
               </div>
             )}
+
+            {selectedKnowledgeCategory === 'zhongdianZici' &&
+              isZiciSelectMode &&
+              selectedZiciWords.length > 0 && (
+                <div className="fixed bottom-8 right-8 z-[80]">
+                  <button
+                    type="button"
+                    onClick={handleGenerateZiciQuiz}
+                    className="px-5 py-3 rounded-full bg-[#8C2E22] hover:bg-[#722319] active:scale-95 text-white font-bold text-sm shadow-2xl flex items-center gap-2 border-2 border-[#ECCDC7] cursor-pointer transition-all"
+                    title="按已选字词顺序生成六选一模拟测试表"
+                  >
+                    <ListChecks className="w-5 h-5 stroke-[2.5]" />
+                    <span>生成重点字词选择题 ({selectedZiciWords.length}词)</span>
+                  </button>
+                </div>
+              )}
           </div>
         )}
       </div>

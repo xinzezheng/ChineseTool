@@ -44,8 +44,8 @@ const HistoricalTerritoryTool = lazyWithRetry(() => import('./components/Histori
 const HistoricalSystemTool = lazyWithRetry(() => import('./components/HistoricalSystemTool').then(m => ({ default: m.HistoricalSystemTool })));
 const HistoryContextTimeline = lazyWithRetry(() => import('./components/HistoryContextTimeline').then(m => ({ default: m.HistoryContextTimeline })));
 const HistoryTemplateTool = lazyWithRetry(() => import('./components/HistoryTemplateTool').then(m => ({ default: m.HistoryTemplateTool })));
-const DaofaKnowledgeCategoryTool = lazyWithRetry(() => import('./components/DaofaKnowledgeCategoryTool').then(m => ({ default: m.DaofaKnowledgeCategoryTool })));
 const InstantTranslator = lazyWithRetry(() => import('./components/InstantTranslator').then(m => ({ default: m.InstantTranslator })));
+const EnglishReadingVocabTool = lazyWithRetry(() => import('./components/EnglishReadingVocabTool').then(m => ({ default: m.EnglishReadingVocabTool })));
 const DictationCenter = lazyWithRetry(() => import('./components/DictationCenter').then(m => ({ default: m.DictationCenter })));
 const AncientPoetryTool = lazyWithRetry(() => import('./components/AncientPoetryTool').then(m => ({ default: m.AncientPoetryTool })));
 const ClassicLiteratureTool = lazyWithRetry(() => import('./components/ClassicLiteratureTool').then(m => ({ default: m.ClassicLiteratureTool })));
@@ -67,13 +67,13 @@ const TOOL_SUBJECT_MAP: Record<ToolType, SubjectCategory> = {
   'gushi': 'chinese',
   'mingzhu': 'chinese',
   'english': 'english',
+  'english-reading-vocab': 'english',
   'timeline': 'history',
   'history-territory': 'history',
   'history-system': 'history',
   'history-context': 'history',
   'history-summary': 'history',
   'history-template': 'history',
-  'daofa-category': 'daofa',
   'chemistry-mass': 'chemistry',
   'periodic-table': 'chemistry',
   'chemical-formula': 'chemistry',
@@ -121,7 +121,7 @@ export function App() {
 
   const [activeSubjectCategory, setActiveSubjectCategory] = useState<SubjectCategory>(() => {
     const saved = safeStorage.getItem('app_active_subject');
-    if (saved && ['all', 'chinese', 'english', 'history', 'daofa', 'chemistry', 'other'].includes(saved)) {
+    if (saved && ['all', 'chinese', 'english', 'history', 'chemistry', 'other'].includes(saved)) {
       return saved as SubjectCategory;
     }
     return 'all';
@@ -244,12 +244,12 @@ export function App() {
               <HistoryTemplateTool onBack={() => handleBackToToolbox('history')} deviceMode={deviceMode} />
             )}
 
-            {currentTool === 'daofa-category' && (
-              <DaofaKnowledgeCategoryTool onBack={() => handleBackToToolbox('daofa')} deviceMode={deviceMode} />
-            )}
-
             {currentTool === 'english' && (
               <InstantTranslator onBack={() => handleBackToToolbox('english')} deviceMode={deviceMode} />
+            )}
+
+            {currentTool === 'english-reading-vocab' && (
+              <EnglishReadingVocabTool onBack={() => handleBackToToolbox('english')} deviceMode={deviceMode} />
             )}
 
             {currentTool === 'dictation-sheet' && (

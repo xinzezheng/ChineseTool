@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { KnowledgePoints } from '../types';
-import { Search, BookOpen, Layers, Sparkles } from 'lucide-react';
+import { KnowledgePoints, SevenKnowledgeCategories } from '../types';
+import { Search, Layers } from 'lucide-react';
 import { KNOWLEDGE_CATEGORY_METAS } from '../data/defaultArticles';
+import { renderMarkedSentence } from '../utils/ziciMarkRenderer';
 
 interface KnowledgeSevenCategoriesProps {
   knowledge: KnowledgePoints;
@@ -12,22 +13,24 @@ export const KnowledgeSevenCategories: React.FC<KnowledgeSevenCategoriesProps> =
   knowledge,
   articleTitle,
 }) => {
-  const [activeTab, setActiveTab] = useState<number>(1);
+  const [activeKey, setActiveKey] = useState<keyof SevenKnowledgeCategories>('tongjia');
   const [filterText, setFilterText] = useState<string>('');
 
-  // 统计各类考点数量 (包含第8类：生词注音)
-  const counts = {
-    1: knowledge.tongjia.length,
-    2: knowledge.gujin.length,
-    3: knowledge.yiciDuoyi.length,
-    4: knowledge.cileiHuoyong.length,
-    5: knowledge.wenyanXuci.length,
-    6: knowledge.teshuJushi.length,
-    7: knowledge.gudingJiegou.length,
-    8: knowledge.shengciZhuyin?.length || 0,
+  // 统计各类考点数量 (重要考点4类 + 考点5类 = 共9类)
+  const counts: Record<keyof SevenKnowledgeCategories, number> = {
+    tongjia: knowledge.tongjia.length,
+    gujin: knowledge.gujin.length,
+    yiciDuoyi: knowledge.yiciDuoyi.length,
+    zhongdianZici: knowledge.zhongdianZici?.length || 0,
+    cileiHuoyong: knowledge.cileiHuoyong.length,
+    wenyanXuci: knowledge.wenyanXuci.length,
+    teshuJushi: knowledge.teshuJushi.length,
+    gudingJiegou: knowledge.gudingJiegou.length,
+    shengciZhuyin: knowledge.shengciZhuyin?.length || 0,
   };
 
-  const currentMeta = KNOWLEDGE_CATEGORY_METAS.find((m) => m.index === activeTab) || KNOWLEDGE_CATEGORY_METAS[0];
+  const currentMeta =
+    KNOWLEDGE_CATEGORY_METAS.find((m) => m.key === activeKey) || KNOWLEDGE_CATEGORY_METAS[0];
 
   return (
     <div className="bg-[#FCFAF6] border border-[#E5DCD0] rounded-xl shadow-xs overflow-hidden flex flex-col">
@@ -37,7 +40,7 @@ export const KnowledgeSevenCategories: React.FC<KnowledgeSevenCategoriesProps> =
         <div className="flex items-center gap-2">
           <Layers className="w-4 h-4 text-[#A33526]" />
           <h3 className="font-classical font-bold text-sm sm:text-base text-[#231F1B]">
-            八类文言考点精析
+            九类文言考点精析
           </h3>
           <span className="text-[11px] sm:text-xs text-[#7A6F62] font-serif">
             ({articleTitle})
@@ -88,14 +91,14 @@ export const KnowledgeSevenCategories: React.FC<KnowledgeSevenCategoriesProps> =
           className="flex items-center gap-1 overflow-x-auto classical-scroll-x pb-1 flex-1 scroll-smooth"
         >
           {KNOWLEDGE_CATEGORY_METAS.map((cat) => {
-            const isActive = activeTab === cat.index;
-            const count = counts[cat.index as keyof typeof counts];
+            const isActive = activeKey === cat.key;
+            const count = counts[cat.key];
 
             return (
               <button
                 key={cat.key}
                 id={`tab-cat-${cat.index}`}
-                onClick={() => setActiveTab(cat.index)}
+                onClick={() => setActiveKey(cat.key)}
                 className={`whitespace-nowrap px-3 py-1.5 text-xs sm:text-sm font-serif rounded transition-all flex items-center gap-1.5 border shrink-0 cursor-pointer ${
                   isActive
                     ? 'bg-white text-[#2C2723] border-[#C8BEAE] font-semibold shadow-xs'
@@ -109,6 +112,11 @@ export const KnowledgeSevenCategories: React.FC<KnowledgeSevenCategoriesProps> =
                   {cat.index}
                 </span>
                 <span>{cat.name}</span>
+                {cat.isImportant && (
+                  <span className="text-[9px] px-1 py-0.2 rounded bg-[#FAF1F0] text-[#A33526] border border-[#ECCDC7] font-bold">
+                    重
+                  </span>
+                )}
                 <span className={`text-[11px] px-1.5 py-0.2 rounded-full font-bold ${
                   isActive ? 'bg-[#F0EBE1] text-[#A33526]' : 'bg-[#E5DDCF] text-[#7A7164]'
                 }`}>
@@ -139,18 +147,23 @@ export const KnowledgeSevenCategories: React.FC<KnowledgeSevenCategoriesProps> =
         <div className="bg-[#F9F5EC] border border-[#E9DFCF] rounded p-2.5 text-xs sm:text-sm text-[#5B5043] font-serif flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="font-bold text-[#2C2723]">
-              第{activeTab}类 · {currentMeta.name}
+              第{currentMeta.index}类 · {currentMeta.name}
             </span>
+            {currentMeta.isImportant && (
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#FAF1F0] text-[#A33526] border border-[#ECCDC7] font-bold">
+                重要考点
+              </span>
+            )}
             <span>—</span>
             <span>{currentMeta.shortDesc}</span>
           </div>
           <span className="text-xs font-bold text-[#A33526]">
-            共 {counts[activeTab as keyof typeof counts]} 条
+            共 {counts[activeKey]} 条
           </span>
         </div>
 
         {/* 1. 通假字 */}
-        {activeTab === 1 && (
+        {activeKey === 'tongjia' && (
           <div className="space-y-3">
             {knowledge.tongjia.length === 0 ? (
               <p className="text-center py-8 text-sm text-[#8A8073]">本课无明显的重点通假字</p>
@@ -197,7 +210,7 @@ export const KnowledgeSevenCategories: React.FC<KnowledgeSevenCategoriesProps> =
         )}
 
         {/* 2. 古今异义 */}
-        {activeTab === 2 && (
+        {activeKey === 'gujin' && (
           <div className="space-y-3">
             {knowledge.gujin.length === 0 ? (
               <p className="text-center py-8 text-sm text-[#8A8073]">本课无明显的重点古今异义词</p>
@@ -244,7 +257,7 @@ export const KnowledgeSevenCategories: React.FC<KnowledgeSevenCategoriesProps> =
         )}
 
         {/* 3. 一词多义 */}
-        {activeTab === 3 && (
+        {activeKey === 'yiciDuoyi' && (
           <div className="space-y-3">
             {knowledge.yiciDuoyi.length === 0 ? (
               <p className="text-center py-8 text-sm text-[#8A8073]">本课无明显的重点一词多义项</p>
@@ -300,8 +313,62 @@ export const KnowledgeSevenCategories: React.FC<KnowledgeSevenCategoriesProps> =
           </div>
         )}
 
-        {/* 4. 词类活用 */}
-        {activeTab === 4 && (
+        {/* 4. 重点字词 */}
+        {activeKey === 'zhongdianZici' && (
+          <div className="space-y-3">
+            {(!knowledge.zhongdianZici || knowledge.zhongdianZici.length === 0) ? (
+              <p className="text-center py-8 text-sm text-[#8A8073]">本课暂未收录重点字词专项练习</p>
+            ) : (
+              knowledge.zhongdianZici
+                .filter(
+                  (item) =>
+                    !filterText ||
+                    item.word.includes(filterText) ||
+                    item.meaning.includes(filterText) ||
+                    item.sentence.includes(filterText)
+                )
+                .map((item) => (
+                  <div
+                    key={item.id}
+                    className="p-4 bg-white border border-[#E6DDCE] rounded-lg shadow-xs hover:border-[#BFB19D] transition-colors space-y-2.5"
+                  >
+                    <div className="flex items-center justify-between flex-wrap gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-lg font-classical font-bold text-[#B45309] bg-[#FEF3C7]/60 px-2.5 py-0.5 rounded border border-[#F59E0B]/30">
+                          【{item.word}】
+                        </span>
+                        {item.isTongjia && (
+                          <span className="text-[11px] px-2 py-0.5 rounded bg-[#FAF1F0] text-[#A33526] border border-[#ECCDC7] font-bold">
+                            兼通假字
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-xs sm:text-sm px-2.5 py-0.5 rounded bg-[#F7F2EA] text-[#8C5D2B] border border-[#E6D9C5] font-serif font-bold">
+                        释义：{item.meaning}
+                      </span>
+                    </div>
+
+                    <div className="text-sm text-[#1F1C18] bg-[#FDFBF7] p-3 rounded border border-[#EDE5D6] font-content leading-[1.9] font-semibold">
+                      {renderMarkedSentence(item.sentence, 'text-[#A33526]')}
+                    </div>
+
+                    {item.options && item.options.length === 6 && (
+                      <div className="text-xs text-[#6B6154] bg-[#FAF7F0] p-2.5 rounded border border-[#EFE6D5] grid grid-cols-2 sm:grid-cols-3 gap-1.5 font-serif">
+                        {item.options.map((opt, oIdx) => (
+                          <span key={oIdx} className={oIdx === 0 ? 'text-[#2B5E52] font-bold' : ''}>
+                            {['A', 'B', 'C', 'D', 'E', 'F'][oIdx]}. {opt}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))
+            )}
+          </div>
+        )}
+
+        {/* 5. 词类活用 */}
+        {activeKey === 'cileiHuoyong' && (
           <div className="space-y-3">
             {knowledge.cileiHuoyong.length === 0 ? (
               <p className="text-center py-8 text-sm text-[#8A8073]">本课无明显的词类活用现象</p>
@@ -340,8 +407,8 @@ export const KnowledgeSevenCategories: React.FC<KnowledgeSevenCategoriesProps> =
           </div>
         )}
 
-        {/* 5. 文言虚词 */}
-        {activeTab === 5 && (
+        {/* 6. 文言虚词 */}
+        {activeKey === 'wenyanXuci' && (
           <div className="space-y-3">
             {knowledge.wenyanXuci.length === 0 ? (
               <p className="text-center py-8 text-sm text-[#8A8073]">本课无明显的重点虚词解析</p>
@@ -385,8 +452,8 @@ export const KnowledgeSevenCategories: React.FC<KnowledgeSevenCategoriesProps> =
           </div>
         )}
 
-        {/* 6. 特殊句式 */}
-        {activeTab === 6 && (
+        {/* 7. 特殊句式 */}
+        {activeKey === 'teshuJushi' && (
           <div className="space-y-3">
             {knowledge.teshuJushi.length === 0 ? (
               <p className="text-center py-8 text-sm text-[#8A8073]">本课无明显的特殊句式例析</p>
@@ -426,8 +493,8 @@ export const KnowledgeSevenCategories: React.FC<KnowledgeSevenCategoriesProps> =
           </div>
         )}
 
-        {/* 7. 文言固定结构 */}
-        {activeTab === 7 && (
+        {/* 8. 文言固定结构 */}
+        {activeKey === 'gudingJiegou' && (
           <div className="space-y-3">
             {knowledge.gudingJiegou.length === 0 ? (
               <p className="text-center py-8 text-sm text-[#8A8073]">本课无明显的文言固定结构</p>
@@ -463,8 +530,8 @@ export const KnowledgeSevenCategories: React.FC<KnowledgeSevenCategoriesProps> =
           </div>
         )}
 
-        {/* 8. 生词注音 */}
-        {activeTab === 8 && (
+        {/* 9. 生词注音 */}
+        {activeKey === 'shengciZhuyin' && (
           <div className="space-y-3">
             {(!knowledge.shengciZhuyin || knowledge.shengciZhuyin.length === 0) ? (
               <p className="text-center py-8 text-sm text-[#8A8073]">本课无专门生词注音记录</p>

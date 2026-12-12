@@ -1214,6 +1214,13 @@ export const GRADE7_VOL1_ARTICLES: Article[] = [
           meaning: '没有',
           sentence: '身亡所寄 / 亡处亡气 / 亡处亡块',
           note: '课文中“亡处亡气”的“亡”通“无”。'
+        },
+        {
+          id: 'tj-6-2',
+          char: '舍',
+          originalChar: '释',
+          meaning: '解除、消除',
+          sentence: '其人舍然大喜'
         }
       ],
       gujin: [

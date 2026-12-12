@@ -530,7 +530,22 @@ export const GRADE7_VOL2_ARTICLES: Article[] = [
       }
     ],
     knowledge: {
-      tongjia: [],
+      tongjia: [
+        {
+          id: 'tj-9-1',
+          char: '尔',
+          originalChar: '耳',
+          meaning: '罢了',
+          sentence: '但手熟尔'
+        },
+        {
+          id: 'tj-9-2',
+          char: '杓',
+          originalChar: '勺',
+          meaning: '勺子',
+          sentence: '徐以杓酌油沥之'
+        }
+      ],
       gujin: [
         {
           id: 'gj-9-1',
@@ -1196,6 +1211,143 @@ export const GRADE7_VOL2_ARTICLES: Article[] = [
         { id: 'hzss-zy-8', word: '坎穴', pinyin: 'kǎn' },
         { id: 'hzss-zy-9', word: '溯流', pinyin: 'sù' },
         { id: 'hzss-zy-10', word: '臆断', pinyin: 'yì' }
+      ]
+    }
+  },
+  {
+    id: 'g7-v2-07',
+    title: '活板',
+    author: '沈括',
+    dynasty: '北宋',
+    grade: 'grade7',
+    volume: 'vol2',
+    genre: '文言笔记',
+    intro: '《活板》选自北宋科学家沈括的笔记体巨著《梦溪笔谈》。文章详细记叙了北宋布衣毕昇发明的泥活字印刷术的制作过程、排版方法及印刷功效，突出展现了活版印刷“活”的特征和我国古代劳动人民的卓越智慧。',
+    paragraphs: [
+      '板印书籍，唐人尚未盛为之。自冯瀛王始印五经，已后典籍皆为板本。',
+      '庆历中，有布衣毕昇，又为活板。其法：用胶泥刻字，薄如钱唇，每字为一印，火烧令坚。先设一铁板，其上以松脂、蜡和纸灰之类冒之。欲印，则以一铁范置铁板上，乃密布字印，满铁范为一板，持就火炀之；药稍镕，则以一平板按其面，则字平如砥。若止印三二本，未为简易；若印数十百千本，则极为神速。常作二铁板，一板印刷，一板已自布字，此印者才毕，则第二板已具，更互用之，瞬息可就。每一字皆有数印，如“之”“也”等字，每字有二十余印，以备一板内有重复者。不用，则以纸帖之，每韵为一帖，木格贮之。有奇字素无备者，旋刻之，以草火烧，瞬息可成。不以木为之者，木理有疏密，沾水则高下不平，兼与药相粘，不可取；不若燔土，用讫再火令药镕，以手拂之，其印自落，殊不沾污。',
+      '昇死，其印为予群从所得，至今宝藏。'
+    ],
+    sentencePairs: [
+      {
+        id: 'hb-1',
+        original: '板印书籍，唐人尚未盛为之。自冯瀛王始印五经，已后典籍皆为板本。',
+        translation: '用雕版印刷书籍，唐朝人还没有大规模地做这件事。自从冯瀛王开始用雕版印刷儒家五经，以后的经典书籍就都是雕版印本了。',
+        annotations: [
+          { keyword: '已', category: 'tongjia', explanation: '同“以”，以后。' }
+        ]
+      },
+      {
+        id: 'hb-2',
+        original: '庆历中，有布衣毕昇，又为活板。其法：用胶泥刻字，薄如钱唇，每字为一印，火烧令坚。',
+        translation: '庆历年间，有个平民叫毕昇，又发明了活字版。他的方法是：用胶泥刻制字模，薄得像铜钱的边缘，每个字刻成一个印模，用火烧烤使它坚硬。',
+        annotations: [
+          { keyword: '板', category: 'tongjia', explanation: '同“版”，印刷版。' },
+          { keyword: '火', category: 'cileiHuoyong', explanation: '名词作状语，用火。' }
+        ]
+      },
+      {
+        id: 'hb-3',
+        original: '先设一铁板，其上以松脂、蜡和纸灰之类冒之。',
+        translation: '先设置一块铁板，在上面用松脂、蜡混合纸灰之类的东西覆盖它。',
+        annotations: [
+          { keyword: '冒', category: 'yiciDuoyi', explanation: '覆盖。' }
+        ]
+      },
+      {
+        id: 'hb-4',
+        original: '持就火炀之；药稍镕，则以一平板按其面，则字平如砥。',
+        translation: '拿着铁板靠近火边烘烤；药物稍微熔化，就用一块平板压在字模上面，那么所有字模就平整得像磨刀石一样。',
+        annotations: [
+          { keyword: '就', category: 'yiciDuoyi', explanation: '靠近。' },
+          { keyword: '炀', category: 'shengciZhuyin', explanation: 'yáng，烘烤。' },
+          { keyword: '镕', category: 'tongjia', explanation: '同“熔”，熔化。' }
+        ]
+      },
+      {
+        id: 'hb-5',
+        original: '此印者才毕，则第二板已具，更互用之，瞬息可就。',
+        translation: '这一板刚刚印完，第二板已经准备好了，交替轮流使用，转眼之间就可以完成。',
+        annotations: [
+          { keyword: '具', category: 'yiciDuoyi', explanation: '准备（好了）。' },
+          { keyword: '更互', category: 'gujin', explanation: '交替，轮流。' },
+          { keyword: '就', category: 'yiciDuoyi', explanation: '完成。' }
+        ]
+      },
+      {
+        id: 'hb-6',
+        original: '昇死，其印为予群从所得，至今宝藏。',
+        translation: '毕昇死后，他的字印被我的堂兄弟和侄子们得到，直到现在还当作珍宝一样收藏着。',
+        annotations: [
+          { keyword: '为……所……', category: 'teshuJushi', explanation: '被动句，“被……得到”。' }
+        ]
+      }
+    ],
+    knowledge: {
+      tongjia: [
+        { id: 'hb-tj-1', char: '板', originalChar: '版', meaning: '印刷版', sentence: '又为活板' },
+        { id: 'hb-tj-2', char: '镕', originalChar: '熔', meaning: '熔化', sentence: '药稍镕' },
+        { id: 'hb-tj-3', char: '已', originalChar: '以', meaning: '以后', sentence: '已后典籍皆为板本' },
+        { id: 'hb-tj-4', char: '止', originalChar: '只', meaning: '只、仅仅', sentence: '若止印三二本' }
+      ],
+      gujin: [
+        { id: 'hb-gj-1', word: '冒', ancientMeaning: '覆盖', modernMeaning: '冒出、冒充', sentence: '以松脂、蜡和纸灰之类冒之' },
+        { id: 'hb-gj-2', word: '砥', ancientMeaning: '磨刀石', modernMeaning: '砥砺', sentence: '则字平如砥' }
+      ],
+      yiciDuoyi: [
+        {
+          id: 'hb-yc-1',
+          word: '就',
+          meanings: [
+            { meaning: '靠近', sentence: '持就火炀之', isCurrentArticle: true },
+            { meaning: '完成', sentence: '瞬息可就', isCurrentArticle: true }
+          ]
+        },
+        {
+          id: 'hb-yc-2',
+          word: '为',
+          meanings: [
+            { meaning: '发明、制作', sentence: '又为活板', isCurrentArticle: true },
+            { meaning: '是', sentence: '每字为一印', isCurrentArticle: true },
+            { meaning: '被', sentence: '其印为予群从所得', isCurrentArticle: true }
+          ]
+        }
+      ],
+      cileiHuoyong: [
+        { id: 'hb-cl-1', word: '板', type: '名词作状语', usageMeaning: '用雕版', sentence: '板印书籍' },
+        { id: 'hb-cl-2', word: '火', type: '名词作状语', usageMeaning: '用火', sentence: '火烧令坚 / 用讫再火令药镕' },
+        { id: 'hb-cl-3', word: '木格', type: '名词作状语', usageMeaning: '用木格', sentence: '木格贮之' }
+      ],
+      wenyanXuci: [
+        {
+          id: 'hb-xc-1',
+          word: '以',
+          functions: [
+            { role: '介词', meaning: '用', sentence: '以胶泥刻字 / 以纸帖之' },
+            { role: '连词', meaning: '用来', sentence: '以备一板内有重复者' }
+          ]
+        },
+        {
+          id: 'hb-xc-2',
+          word: '之',
+          functions: [
+            { role: '代词', meaning: '代活字印模', sentence: '持就火炀之' }
+          ]
+        }
+      ],
+      teshuJushi: [
+        { id: 'hb-ts-1', type: '被动句', sentence: '其印为予群从所得', translation: '他的字印被我的堂兄弟和侄辈们得到。', analysis: '“为……所……”表被动。' }
+      ],
+      gudingJiegou: [],
+      shengciZhuyin: [
+        { id: 'hb-zy-1', word: '毕昇', pinyin: 'shēng' },
+        { id: 'hb-zy-2', word: '和纸灰', pinyin: 'huò' },
+        { id: 'hb-zy-3', word: '持就火炀之', pinyin: 'yáng' },
+        { id: 'hb-zy-4', word: '药稍镕', pinyin: 'róng' },
+        { id: 'hb-zy-5', word: '平如砥', pinyin: 'dǐ' },
+        { id: 'hb-zy-6', word: '木格贮之', pinyin: 'zhù' },
+        { id: 'hb-zy-7', word: '燔土', pinyin: 'fán' },
+        { id: 'hb-zy-8', word: '用讫', pinyin: 'qì' }
       ]
     }
   }

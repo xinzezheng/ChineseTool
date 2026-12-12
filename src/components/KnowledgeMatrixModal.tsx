@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Article } from '../types';
+import { Article, SevenKnowledgeCategories } from '../types';
 import { KNOWLEDGE_CATEGORY_METAS, GRADE_CONFIGS } from '../data/defaultArticles';
 import { X, Search, ExternalLink, Layers, SearchX } from 'lucide-react';
 import { displayBookTitle } from '../utils/format';
+import { renderMarkedSentence } from '../utils/ziciMarkRenderer';
 
 interface KnowledgeMatrixModalProps {
   isOpen: boolean;
@@ -17,7 +18,7 @@ export const KnowledgeMatrixModal: React.FC<KnowledgeMatrixModalProps> = ({
   articles,
   onSelectArticle,
 }) => {
-  const [selectedCategoryIndex, setSelectedCategoryIndex] = useState<number>(1);
+  const [selectedCategoryKey, setSelectedCategoryKey] = useState<keyof SevenKnowledgeCategories>('tongjia');
   const [query, setQuery] = useState<string>('');
   const [gradeFilter, setGradeFilter] = useState<'all' | 'grade7' | 'grade8' | 'grade9'>('all');
 
@@ -41,10 +42,10 @@ export const KnowledgeMatrixModal: React.FC<KnowledgeMatrixModalProps> = ({
             <Layers className="w-5 h-5 text-[#A33526]" />
             <div>
               <h2 className="text-lg sm:text-xl font-classical font-bold text-[#2A2520]">
-                初中文言八类知识点总库
+                初中文言九类知识点总库
               </h2>
               <p className="text-xs text-[#7A6D5E] font-serif">
-                贯通统编教材考点 · 精准字词与例句定位
+                贯通统编教材重要考点与考点 · 精准字词与例句定位
               </p>
             </div>
           </div>
@@ -64,11 +65,11 @@ export const KnowledgeMatrixModal: React.FC<KnowledgeMatrixModalProps> = ({
           {/* Category Pills */}
           <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto classical-scroll-x pb-1">
             {KNOWLEDGE_CATEGORY_METAS.map((cat) => {
-              const isSelected = selectedCategoryIndex === cat.index;
+              const isSelected = selectedCategoryKey === cat.key;
               return (
                 <button
                   key={cat.key}
-                  onClick={() => setSelectedCategoryIndex(cat.index)}
+                  onClick={() => setSelectedCategoryKey(cat.key)}
                   className={`px-3 py-1.5 text-xs sm:text-sm font-serif rounded transition-all whitespace-nowrap border cursor-pointer ${
                     isSelected
                       ? 'bg-white text-[#2B2824] border-[#C4B7A4] font-bold shadow-xs'
@@ -121,7 +122,7 @@ export const KnowledgeMatrixModal: React.FC<KnowledgeMatrixModalProps> = ({
         <div className="p-6 overflow-y-auto flex-1 space-y-4 classical-scroll-x">
           
           {/* Category 1: 通假字 */}
-          {selectedCategoryIndex === 1 && (() => {
+          {selectedCategoryKey === 'tongjia' && (() => {
             const list = filteredArticles.flatMap((art) =>
               art.knowledge.tongjia
                 .filter((t) => {
@@ -179,7 +180,7 @@ export const KnowledgeMatrixModal: React.FC<KnowledgeMatrixModalProps> = ({
           })()}
 
           {/* Category 2: 古今异义 */}
-          {selectedCategoryIndex === 2 && (() => {
+          {selectedCategoryKey === 'gujin' && (() => {
             const list = filteredArticles.flatMap((art) =>
               art.knowledge.gujin
                 .filter((g) => {
@@ -239,7 +240,7 @@ export const KnowledgeMatrixModal: React.FC<KnowledgeMatrixModalProps> = ({
           })()}
 
           {/* Category 3: 一词多义 */}
-          {selectedCategoryIndex === 3 && (() => {
+          {selectedCategoryKey === 'yiciDuoyi' && (() => {
             const list = filteredArticles.flatMap((art) =>
               art.knowledge.yiciDuoyi
                 .filter((y) => {
@@ -302,8 +303,73 @@ export const KnowledgeMatrixModal: React.FC<KnowledgeMatrixModalProps> = ({
             );
           })()}
 
-          {/* Category 4: 词类活用 */}
-          {selectedCategoryIndex === 4 && (() => {
+          {/* Category 4: 重点字词 */}
+          {selectedCategoryKey === 'zhongdianZici' && (() => {
+            const seen = new Set<string>();
+            const list = filteredArticles
+              .flatMap((art) =>
+                (art.knowledge.zhongdianZici || [])
+                  .filter((zc) => {
+                    if (!cleanQuery) return true;
+                    return (
+                      zc.word.toLowerCase().includes(cleanQuery) ||
+                      zc.sentence.toLowerCase().includes(cleanQuery) ||
+                      zc.meaning.toLowerCase().includes(cleanQuery)
+                    );
+                  })
+                  .map((zc) => ({ ...zc, article: art }))
+              )
+              .filter((item) => {
+                const k = `${item.article.title}::${item.word}::${item.sentence}`;
+                if (seen.has(k)) return false;
+                seen.add(k);
+                return true;
+              });
+
+            if (list.length === 0) {
+              return (
+                <div className="py-16 text-center text-[#8C7E6D] space-y-2">
+                  <SearchX className="w-8 h-8 mx-auto text-[#B3A490]" />
+                  <p className="font-classical font-bold text-base text-[#574E43]">未找到相关重点字词</p>
+                  <p className="text-xs text-[#8F8171]">可尝试搜索字词本身、释义或课文原句</p>
+                </div>
+              );
+            }
+
+            return (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                {list.slice(0, 120).map((zc) => (
+                  <div key={zc.id} className="p-4 bg-white border border-[#E5DDCE] rounded-xl shadow-xs space-y-2">
+                    <div className="flex items-center justify-between flex-wrap gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-lg font-classical font-bold text-[#B45309]">
+                          【{zc.word}】
+                        </span>
+                        <span className="text-xs px-2 py-0.5 bg-[#F6F0E6] text-[#8A5A2B] rounded border border-[#E8DCC9] font-bold">
+                          {zc.meaning}
+                        </span>
+                      </div>
+                      <button
+                        onClick={() => {
+                          onClose();
+                          onSelectArticle(zc.article);
+                        }}
+                        className="text-xs text-[#2B5E52] hover:underline font-serif flex items-center gap-0.5 cursor-pointer"
+                      >
+                        {displayBookTitle(zc.article.title)} <ExternalLink className="w-3 h-3" />
+                      </button>
+                    </div>
+                    <p className="text-sm text-[#1F1C18] bg-[#FAF6EE] p-2.5 rounded font-content leading-[1.9]">
+                      {renderMarkedSentence(zc.sentence, 'text-[#A33526]')}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
+
+          {/* Category 5: 词类活用 */}
+          {selectedCategoryKey === 'cileiHuoyong' && (() => {
             const list = filteredArticles.flatMap((art) =>
               art.knowledge.cileiHuoyong
                 .filter((c) => {
@@ -361,8 +427,8 @@ export const KnowledgeMatrixModal: React.FC<KnowledgeMatrixModalProps> = ({
             );
           })()}
 
-          {/* Category 5: 文言虚词 */}
-          {selectedCategoryIndex === 5 && (() => {
+          {/* Category 6: 文言虚词 */}
+          {selectedCategoryKey === 'wenyanXuci' && (() => {
             const list = filteredArticles.flatMap((art) =>
               art.knowledge.wenyanXuci
                 .filter((w) => {
@@ -424,8 +490,8 @@ export const KnowledgeMatrixModal: React.FC<KnowledgeMatrixModalProps> = ({
             );
           })()}
 
-          {/* Category 6: 特殊句式 */}
-          {selectedCategoryIndex === 6 && (() => {
+          {/* Category 7: 特殊句式 */}
+          {selectedCategoryKey === 'teshuJushi' && (() => {
             const list = filteredArticles.flatMap((art) =>
               art.knowledge.teshuJushi
                 .filter((j) => {
@@ -480,8 +546,8 @@ export const KnowledgeMatrixModal: React.FC<KnowledgeMatrixModalProps> = ({
             );
           })()}
 
-          {/* Category 7: 固定结构 */}
-          {selectedCategoryIndex === 7 && (() => {
+          {/* Category 8: 固定结构 */}
+          {selectedCategoryKey === 'gudingJiegou' && (() => {
             const list = filteredArticles.flatMap((art) =>
               art.knowledge.gudingJiegou
                 .filter((gd) => {
@@ -534,8 +600,8 @@ export const KnowledgeMatrixModal: React.FC<KnowledgeMatrixModalProps> = ({
             );
           })()}
 
-          {/* Category 8: 生词注音 */}
-          {selectedCategoryIndex === 8 && (() => {
+          {/* Category 9: 生词注音 */}
+          {selectedCategoryKey === 'shengciZhuyin' && (() => {
             const list = filteredArticles.flatMap((art) =>
               (art.knowledge.shengciZhuyin || [])
                 .filter((sc) => {

@@ -1,7 +1,12 @@
 import React from 'react';
 import { GradeType, VolumeType, SevenKnowledgeCategories } from '../types';
-import { GRADE_CONFIGS, VOLUME_CONFIGS, KNOWLEDGE_CATEGORY_METAS } from '../data/defaultArticles';
-import { Layers, LayoutGrid, List } from 'lucide-react';
+import {
+  GRADE_CONFIGS,
+  VOLUME_CONFIGS,
+  IMPORTANT_KNOWLEDGE_METAS,
+  REGULAR_KNOWLEDGE_METAS,
+} from '../data/defaultArticles';
+import { Layers, LayoutGrid, List, Star, CheckSquare } from 'lucide-react';
 
 export type KnowledgeCategoryFilter = keyof SevenKnowledgeCategories | 'all';
 
@@ -16,6 +21,8 @@ interface GradeVolumeSelectorProps {
   onViewModeChange: (mode: 'grid' | 'list') => void;
   isBatchMode?: boolean;
   onToggleBatchMode?: () => void;
+  isZiciSelectMode?: boolean;
+  onToggleZiciSelectMode?: () => void;
 }
 
 export const GradeVolumeSelector: React.FC<GradeVolumeSelectorProps> = ({
@@ -29,6 +36,8 @@ export const GradeVolumeSelector: React.FC<GradeVolumeSelectorProps> = ({
   onViewModeChange,
   isBatchMode = false,
   onToggleBatchMode,
+  isZiciSelectMode = false,
+  onToggleZiciSelectMode,
 }) => {
   const handleHorizontalWheel = (e: React.WheelEvent<HTMLDivElement>) => {
     if (e.deltaY) {
@@ -37,6 +46,7 @@ export const GradeVolumeSelector: React.FC<GradeVolumeSelectorProps> = ({
   };
 
   const isKnowledgeMode = selectedKnowledgeCategory !== 'all';
+  const isZiciMode = selectedKnowledgeCategory === 'zhongdianZici';
 
   return (
     <div className="bg-[#FCFAF5] border border-[#E5DDD0] rounded-xl p-2.5 sm:p-3.5 shadow-xs space-y-2.5">
@@ -121,15 +131,14 @@ export const GradeVolumeSelector: React.FC<GradeVolumeSelectorProps> = ({
         </div>
       </div>
 
-      {/* Bottom row: 八大文言考点 classification on left, View mode & Batch recitation on right */}
+      {/* Middle row: 考点分类（全部篇目 + 常规考点）与右侧操作区 */}
       <div className="pt-2 border-t border-[#EDE4D6] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-        {/* Left: 八大文言考点分类 */}
         <div
           onWheel={handleHorizontalWheel}
           className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5 flex-1"
         >
           <span className="text-xs font-serif text-[#786E63] mr-0.5 flex items-center gap-1 font-bold whitespace-nowrap shrink-0">
-            <Layers className="w-3.5 h-3.5 text-[#A33526]" />
+            <Layers className="w-3.5 h-3.5 text-[#3A506B]" />
             考点：
           </span>
           <button
@@ -143,7 +152,7 @@ export const GradeVolumeSelector: React.FC<GradeVolumeSelectorProps> = ({
           >
             全部篇目
           </button>
-          {KNOWLEDGE_CATEGORY_METAS.map((cat) => {
+          {REGULAR_KNOWLEDGE_METAS.map((cat) => {
             const isSelected = selectedKnowledgeCategory === cat.key;
             return (
               <button
@@ -162,7 +171,7 @@ export const GradeVolumeSelector: React.FC<GradeVolumeSelectorProps> = ({
           })}
         </div>
 
-        {/* Right: 仅在「全部篇目」模式下展示排列方式与选择背诵，单字考点模式展示返回提示 */}
+        {/* Right: 全部篇目模式下展示排列方式与选择背诵；重点字词模式下展示选择背诵；其他考点展示提示 */}
         {!isKnowledgeMode ? (
           <div className="flex items-center gap-2 shrink-0 self-end lg:self-auto">
             {onToggleBatchMode && (
@@ -214,6 +223,28 @@ export const GradeVolumeSelector: React.FC<GradeVolumeSelectorProps> = ({
               </button>
             </div>
           </div>
+        ) : isZiciMode ? (
+          <div className="flex items-center gap-2 shrink-0 self-end lg:self-auto">
+            {onToggleZiciSelectMode && (
+              <button
+                id="btn-zici-select-recite"
+                type="button"
+                onClick={onToggleZiciSelectMode}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-serif font-bold transition-all cursor-pointer shadow-2xs border whitespace-nowrap shrink-0 ${
+                  isZiciSelectMode
+                    ? 'bg-[#8C2E22] text-white border-[#722319] ring-2 ring-[#8C2E22]/20'
+                    : 'bg-white text-[#7C2D12] hover:bg-[#FAF1F0] border-[#ECCDC7]'
+                }`}
+                title="按点击顺序多选重点字词并生成六选一模拟测试表"
+              >
+                <CheckSquare className="w-3.5 h-3.5" />
+                <span>{isZiciSelectMode ? '退出多选' : '选择背诵'}</span>
+              </button>
+            )}
+            <span className="text-xs font-serif font-semibold text-[#8A5A2B] whitespace-nowrap hidden sm:inline">
+              {isZiciSelectMode ? '按点击顺序多选字词出题' : '点击字词查看释义与模拟题'}
+            </span>
+          </div>
         ) : (
           <div className="flex items-center gap-2 shrink-0 self-end lg:self-auto">
             <span className="text-xs font-serif font-semibold text-[#8A5A2B] whitespace-nowrap">
@@ -221,6 +252,36 @@ export const GradeVolumeSelector: React.FC<GradeVolumeSelectorProps> = ({
             </span>
           </div>
         )}
+      </div>
+
+      {/* Bottom row: 重要考点（通假字、古今异义、一词多义、重点字词） */}
+      <div className="pt-2 border-t border-[#EDE4D6] flex items-center justify-between gap-2">
+        <div
+          onWheel={handleHorizontalWheel}
+          className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5 flex-1"
+        >
+          <span className="text-xs font-serif text-[#8C2E22] mr-0.5 flex items-center gap-1 font-bold whitespace-nowrap shrink-0">
+            <Star className="w-3.5 h-3.5 text-[#A33526] fill-[#A33526]/20" />
+            重要考点：
+          </span>
+          {IMPORTANT_KNOWLEDGE_METAS.map((cat) => {
+            const isSelected = selectedKnowledgeCategory === cat.key;
+            return (
+              <button
+                key={cat.key}
+                id={`knowledge-btn-${cat.key}`}
+                onClick={() => onSelectKnowledgeCategory(cat.key)}
+                className={`whitespace-nowrap px-2.5 py-1 text-xs rounded-lg transition-all border cursor-pointer shrink-0 ${
+                  isSelected
+                    ? 'bg-[#A33526] text-white border-[#8C2C1F] font-bold shadow-xs'
+                    : 'text-[#6B2D22] hover:bg-[#F7E7E4] bg-[#FDF6F4] border-[#E7C6BF] font-semibold'
+                }`}
+              >
+                {cat.name}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
