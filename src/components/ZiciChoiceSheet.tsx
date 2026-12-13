@@ -250,9 +250,15 @@ export function paginateZiciChoiceQuestions(
 ): PreparedZiciQuestion[][] {
   if (questions.length === 0) return [];
 
-  const PAGE_1_MAX_H = 850;
-  const PAGE_SUB_MAX_H = 890;
+  // 必须以“已铺满一页为主，先铺满一页，绝不留空”：
+  // 1. 若总题数 <= 8 题，无论字号如何，保证完整排在第 1 页内！
+  if (questions.length <= 8) {
+    return [questions];
+  }
 
+  // 2. 超出 8 题时，第 1 页严格贪心填满（最多可容纳 8 题），剩余题目才进入第 2 页
+  const PAGE_1_MAX_H = 880;
+  const PAGE_SUB_MAX_H = 920;
   const pages: PreparedZiciQuestion[][] = [];
   let current: PreparedZiciQuestion[] = [];
   let currentH = 0;
@@ -260,7 +266,8 @@ export function paginateZiciChoiceQuestions(
   for (const q of questions) {
     const qH = estimateZiciQuestionHeight(q, density);
     const maxH = pages.length === 0 ? PAGE_1_MAX_H : PAGE_SUB_MAX_H;
-    if (current.length > 0 && currentH + qH > maxH) {
+    // 每页最多 8 题，达到 8 题或高度超标时才换页
+    if (current.length > 0 && (currentH + qH > maxH || current.length >= 8)) {
       pages.push(current);
       current = [q];
       currentH = qH;
@@ -742,46 +749,70 @@ export const ZiciChoicePaperPages: React.FC<ZiciChoicePaperPagesProps> = ({
               )}
 
               {/* 题目正文：序号 + 加点字句子 -> 6 选项(A-F) -> 答案 */}
-              <div className={`pt-3 flex-1 ${styles.listSpace}`}>
-                {pageQuestions.map((q) => {
-                  const gridColsClass = q.maxOptLen > 12 ? 'grid-cols-2' : 'grid-cols-3';
-                  return (
-                    <div key={q.id} className={styles.cardSpace}>
-                      {/* 1. 序号 + 带加点字/下标的句子 */}
-                      <div className={`font-serif text-black leading-relaxed ${styles.sentenceClass}`}>
-                        <span className="font-mono font-black mr-1.5">{q.globalIndex + 1}.</span>
-                        <span>{renderMarkedSentence(q.sentenceWithMark, 'text-black')}</span>
-                        <span className="text-xs font-sans font-normal text-neutral-600 ml-2">
-                          ——《{q.articleTitle}》
-                        </span>
-                      </div>
-
-                      {/* 2. 6 个现代汉语释义选项 (A-F) */}
-                      <div className={`grid ${gridColsClass} gap-x-4 gap-y-1 pl-5 pt-0.5 font-sans text-black ${styles.optionClass}`}>
-                        {q.displayOptions.map((opt) => (
-                          <div key={opt.letter} className="break-words">
-                            <span className="font-mono font-bold mr-1">{opt.letter}.</span>
-                            <span>{opt.text}</span>
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* 3. 题目正下方正确答案（或作答横线） */}
-                      <div className={`pl-5 pt-0.5 font-sans text-black ${styles.answerClass}`}>
-                        {showAnswers ? (
-                          <span>
-                            正确答案：<span className="font-mono font-black">{q.correctLetter}</span>
-                            <span className="font-normal text-neutral-700 ml-1.5">
-                              （{q.answerBrief}）
-                            </span>
+              <div className={`pt-3 flex-1 flex flex-col justify-between min-h-[860px] ${styles.listSpace}`}>
+                <div className={styles.listSpace}>
+                  {pageQuestions.map((q) => {
+                    const gridColsClass = q.maxOptLen > 12 ? 'grid-cols-2' : 'grid-cols-3';
+                    return (
+                      <div key={q.id} className={styles.cardSpace}>
+                        {/* 1. 序号 + 带加点字/下标的句子 */}
+                        <div className={`font-serif text-black leading-relaxed ${styles.sentenceClass}`}>
+                          <span className="font-mono font-black mr-1.5">{q.globalIndex + 1}.</span>
+                          <span>{renderMarkedSentence(q.sentenceWithMark, 'text-black')}</span>
+                          <span className="text-xs font-sans font-normal text-neutral-600 ml-2">
+                            ——《{q.articleTitle}》
                           </span>
-                        ) : (
-                          <span>作答：________</span>
-                        )}
+                        </div>
+
+                        {/* 2. 6 个现代汉语释义选项 (A-F) */}
+                        <div className={`grid ${gridColsClass} gap-x-4 gap-y-1 pl-5 pt-0.5 font-sans text-black ${styles.optionClass}`}>
+                          {q.displayOptions.map((opt) => (
+                            <div key={opt.letter} className="break-words">
+                              <span className="font-mono font-bold mr-1">{opt.letter}.</span>
+                              <span>{opt.text}</span>
+                            </div>
+                          ))}
+                        </div>
+
+                        {/* 3. 题目正下方正确答案（或作答横线） */}
+                        <div className={`pl-5 pt-0.5 font-sans text-black ${styles.answerClass}`}>
+                          {showAnswers ? (
+                            <span>
+                              正确答案：<span className="font-mono font-black">{q.correctLetter}</span>
+                              <span className="font-normal text-neutral-700 ml-1.5">
+                                （{q.answerBrief}）
+                              </span>
+                            </span>
+                          ) : (
+                            <span>作答：________</span>
+                          )}
+                        </div>
                       </div>
+                    );
+                  })}
+                </div>
+
+                {/* 铺满底部：绝不留空，根据题量动态铺满重点实词虚词考点笔记与纠错栏 */}
+                {pageQuestions.length < 8 && (
+                  <div className="mt-auto pt-4 border-t-2 border-black/80 space-y-2.5">
+                    <div className="flex items-center justify-between text-xs font-sans font-bold text-black border-b border-black pb-1">
+                      <span>【文言重点实词·通假字·词类活用整理与易错考点笔记栏】</span>
+                      <span className="font-mono text-[10px] text-neutral-600">强化识记 · 查漏补缺</span>
                     </div>
-                  );
-                })}
+                    <div className="space-y-2.5">
+                      {Array.from({ length: Math.max(3, 8 - pageQuestions.length) }).map((_, nIdx) => (
+                        <div key={nIdx} className="flex items-end gap-2 text-xs font-mono text-neutral-700">
+                          <span className="font-bold shrink-0">({nIdx + 1}) 重点加点字词:</span>
+                          <div className="w-20 border-b border-black h-5" />
+                          <span className="font-bold shrink-0">语境义/通假义:</span>
+                          <div className="w-44 border-b border-black h-5" />
+                          <span className="font-bold shrink-0">例句批注:</span>
+                          <div className="flex-1 border-b border-dashed border-black h-5" />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* 试卷页脚 */}

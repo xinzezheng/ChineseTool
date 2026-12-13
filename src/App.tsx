@@ -53,6 +53,7 @@ const ChemicalMassCalculator = lazyWithRetry(() => import('./components/Chemical
 const PeriodicTableTool = lazyWithRetry(() => import('./components/PeriodicTableTool').then(m => ({ default: m.PeriodicTableTool })));
 const ChemicalFormulaTool = lazyWithRetry(() => import('./components/ChemicalFormulaTool').then(m => ({ default: m.ChemicalFormulaTool })));
 const ChemistryKnowledgeSummary = lazyWithRetry(() => import('./components/ChemistryKnowledgeSummary').then(m => ({ default: m.ChemistryKnowledgeSummary })));
+const DaofaChoiceTool = lazyWithRetry(() => import('./components/DaofaChoiceTool').then(m => ({ default: m.DaofaChoiceTool })));
 const PomodoroTimer = lazyWithRetry(() => import('./components/PomodoroTimer').then(m => ({ default: m.PomodoroTimer })));
 
 const ToolLoadingFallback = () => (
@@ -68,6 +69,7 @@ const TOOL_SUBJECT_MAP: Record<ToolType, SubjectCategory> = {
   'mingzhu': 'chinese',
   'english': 'english',
   'english-reading-vocab': 'english',
+  'daofa-choice': 'politics',
   'timeline': 'history',
   'history-territory': 'history',
   'history-system': 'history',
@@ -250,6 +252,10 @@ export function App() {
 
             {currentTool === 'english-reading-vocab' && (
               <EnglishReadingVocabTool onBack={() => handleBackToToolbox('english')} deviceMode={deviceMode} />
+            )}
+
+            {currentTool === 'daofa-choice' && (
+              <DaofaChoiceTool onBack={() => handleBackToToolbox('politics')} deviceMode={deviceMode} />
             )}
 
             {currentTool === 'dictation-sheet' && (

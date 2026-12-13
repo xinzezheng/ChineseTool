@@ -1534,6 +1534,26 @@ export const EnglishReadingVocabTool: React.FC<EnglishReadingVocabToolProps> = (
                               </tr>
                             );
                           })}
+                          {/* 铺满单页：当行数较少时自动补足练习行，整页完全铺满 */}
+                          {rows.length < 24 &&
+                            Array.from({ length: 24 - rows.length }).map((_, padIdx) => (
+                              <tr
+                                key={`sc_pad_${padIdx}`}
+                                className={
+                                  borderStyle === 'grid'
+                                    ? 'border-b border-black'
+                                    : borderStyle === 'rows'
+                                      ? 'border-b border-neutral-300'
+                                      : 'border-b border-transparent'
+                                }
+                              >
+                                <td className={`py-1.5 px-3 text-neutral-300 font-mono text-xs ${borderStyle === 'grid' ? 'border-r border-black' : ''}`}>
+                                  [自测书写格]
+                                </td>
+                                <td className={`py-1.5 px-2 text-center ${borderStyle === 'grid' ? 'border-r border-black' : ''}`} />
+                                <td className="py-1.5 px-3" />
+                              </tr>
+                            ))}
                         </tbody>
                       </table>
                     </div>
@@ -1637,6 +1657,25 @@ export const EnglishReadingVocabTool: React.FC<EnglishReadingVocabToolProps> = (
                                 </tr>
                               );
                             })}
+                            {pageData.leftNodes.length < 24 &&
+                              Array.from({ length: 24 - pageData.leftNodes.length }).map((_, padIdx) => (
+                                <tr
+                                  key={`cfl_pad_${padIdx}`}
+                                  className={
+                                    borderStyle === 'grid'
+                                      ? 'border-b border-black'
+                                      : borderStyle === 'rows'
+                                        ? 'border-b border-neutral-300'
+                                        : 'border-b border-transparent'
+                                  }
+                                >
+                                  <td className={`py-1.5 px-2 text-neutral-300 font-mono text-[11px] ${borderStyle === 'grid' ? 'border-r border-black' : ''}`}>
+                                    [自测格]
+                                  </td>
+                                  <td className={`py-1.5 px-1 text-center ${borderStyle === 'grid' ? 'border-r border-black' : ''}`} />
+                                  <td className="py-1.5 px-2" />
+                                </tr>
+                              ))}
                           </tbody>
                         </table>
 
@@ -1694,6 +1733,25 @@ export const EnglishReadingVocabTool: React.FC<EnglishReadingVocabToolProps> = (
                                 </tr>
                               );
                             })}
+                            {pageData.rightNodes.length < 24 &&
+                              Array.from({ length: 24 - pageData.rightNodes.length }).map((_, padIdx) => (
+                                <tr
+                                  key={`cfr_pad_${padIdx}`}
+                                  className={
+                                    borderStyle === 'grid'
+                                      ? 'border-b border-black'
+                                      : borderStyle === 'rows'
+                                        ? 'border-b border-neutral-300'
+                                        : 'border-b border-transparent'
+                                  }
+                                >
+                                  <td className={`py-1.5 px-2 text-neutral-300 font-mono text-[11px] ${borderStyle === 'grid' ? 'border-r border-black' : ''}`}>
+                                    [自测格]
+                                  </td>
+                                  <td className={`py-1.5 px-1 text-center ${borderStyle === 'grid' ? 'border-r border-black' : ''}`} />
+                                  <td className="py-1.5 px-2" />
+                                </tr>
+                              ))}
                           </tbody>
                         </table>
                       </div>
@@ -1834,6 +1892,31 @@ export const EnglishReadingVocabTool: React.FC<EnglishReadingVocabToolProps> = (
                               </tr>
                             );
                           })}
+                          {/* 铺满单页：当行数较少时自动补足练习行，整页完全铺满 */}
+                          {rows.length < 24 &&
+                            Array.from({ length: 24 - rows.length }).map((_, padIdx) => (
+                              <tr
+                                key={`ltr_pad_${padIdx}`}
+                                className={
+                                  borderStyle === 'grid'
+                                    ? 'border-b border-black'
+                                    : borderStyle === 'rows'
+                                      ? 'border-b border-neutral-300'
+                                      : 'border-b border-transparent'
+                                }
+                              >
+                                <td className={`py-1.5 px-2 text-neutral-300 font-mono text-[11px] ${borderStyle === 'grid' ? 'border-r border-black' : ''}`}>
+                                  [自测格]
+                                </td>
+                                <td className={`py-1.5 px-1 text-center ${borderStyle === 'grid' ? 'border-r border-black' : ''}`} />
+                                <td className={`py-1.5 px-2 ${borderStyle !== 'clean' ? 'border-r-2 border-black' : ''}`} />
+                                <td className={`py-1.5 px-2 text-neutral-300 font-mono text-[11px] ${borderStyle === 'grid' ? 'border-r border-black' : ''}`}>
+                                  [自测格]
+                                </td>
+                                <td className={`py-1.5 px-1 text-center ${borderStyle === 'grid' ? 'border-r border-black' : ''}`} />
+                                <td className="py-1.5 px-2" />
+                              </tr>
+                            ))}
                         </tbody>
                       </table>
                     </div>

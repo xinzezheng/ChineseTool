@@ -14,6 +14,7 @@ import {
   Check,
   Sparkles,
   Printer,
+  X,
 } from 'lucide-react';
 import { KnowledgeSevenCategories } from './KnowledgeSevenCategories';
 import { displayBookTitle } from '../utils/format';
@@ -266,28 +267,52 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
           articleTitle={article.title}
         />
 
-        {/* 3. 批注释疑提示（若有） */}
+        {/* 3. 核心考点批注弹窗：始终严格居中于用户当前浏览器视口中心，不因页面高度而偏移，适配手机与桌面 */}
         {selectedAnnotation && (
-          <div className="bg-[#FFFDF9] border-2 border-[#A33526]/40 p-3.5 rounded-lg shadow-sm flex items-start justify-between gap-3 transition-all animate-in fade-in">
-            <div className="text-xs sm:text-sm space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="font-classical font-bold text-sm sm:text-base text-[#A33526]">
-                  批注释疑：“{selectedAnnotation.keyword}”
-                </span>
-                <span className="px-2 py-0.5 rounded text-[10px] bg-[#FAF1F0] text-[#A33526] border border-[#E9CEC8] font-classical font-bold">
-                  文言精析
-                </span>
-              </div>
-              <p className="text-[#3E3831] font-content leading-relaxed font-bold">
-                {selectedAnnotation.explanation}
-              </p>
-            </div>
-            <button
-              onClick={() => setSelectedAnnotation(null)}
-              className="text-gray-400 hover:text-gray-600 text-xs px-1.5 py-0.5 rounded hover:bg-gray-100 cursor-pointer"
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-xs font-serif animate-in fade-in duration-150"
+            onClick={() => setSelectedAnnotation(null)}
+          >
+            <div
+              className="bg-[#FBF8F3] border-2 border-[#A33526]/40 rounded-2xl w-full max-w-lg p-5 sm:p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150 select-text"
+              onClick={(e) => e.stopPropagation()}
             >
-              ✕
-            </button>
+              <div className="flex items-center justify-between border-b border-[#E8DDCD] pb-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="text-xl sm:text-2xl font-classical font-black text-[#A33526]">
+                    “{selectedAnnotation.keyword}”
+                  </span>
+                  <span className="px-2 py-0.5 rounded text-xs bg-[#FAF1F0] text-[#A33526] border border-[#E9CEC8] font-classical font-bold">
+                    核心考点批注
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedAnnotation(null)}
+                  className="w-8 h-8 rounded-full bg-[#EFE5D6] hover:bg-[#E2D4C0] text-[#5A4F42] flex items-center justify-center cursor-pointer transition-colors"
+                  title="关闭"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="space-y-2">
+                <div className="text-xs font-bold text-[#8A5A2B] font-serif">释义批注与考点分析：</div>
+                <p className="text-[#2C2723] font-content text-sm sm:text-base leading-relaxed font-bold bg-[#FAF6EE] p-3.5 rounded-xl border border-[#EDE2D0]">
+                  {selectedAnnotation.explanation}
+                </p>
+              </div>
+
+              <div className="pt-1 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setSelectedAnnotation(null)}
+                  className="px-5 py-2 rounded-xl bg-[#A33526] hover:bg-[#8A2B1E] text-white text-xs font-bold font-classical cursor-pointer shadow-xs"
+                >
+                  关闭
+                </button>
+              </div>
+            </div>
           </div>
         )}
 

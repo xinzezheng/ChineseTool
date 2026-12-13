@@ -942,131 +942,79 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
 
   // 计算智能自适应字号策略：
   // 1. 若在1页内能容纳：优先最大化放大字号(large)；若放不下但medium能装下则用medium以节省纸张。
-  // 2. 若超出1页：立即开辟第2页，绝不硬挤紧凑，并在各页中尽量采用舒适的大字号或适中字号。
+  // 计算智能自适应字号策略：
+  // 核心原则：以“已铺满一页为主，先铺满一页，再调整字号大小，绝不留空”。
+  // 字号只是选择字号，不影响页面排布，不管选大中小，都要先铺满页面。
   const resolvedDensity = useMemo<'large' | 'medium' | 'compact'>(() => {
     if (fontDensity !== 'auto') {
       return fontDensity;
     }
 
     if (sheetFormat === 'zici_choice') {
-      if (ziciQuestions.length <= 7) return 'large';
-      if (ziciQuestions.length <= 22) return 'medium';
+      if (ziciQuestions.length <= 8) return 'large';
+      if (ziciQuestions.length <= 18) return 'medium';
       return 'compact';
     }
 
     if (sheetFormat === 'fill_blank') {
       const totalPairs = entries.reduce((acc, e) => acc + (e.pairs?.length || 0), 0);
-      if (totalPairs <= 12) return 'large';
+      if (totalPairs <= 14) return 'large';
       if (totalPairs <= 22) return 'medium';
       return 'compact';
     }
 
     // 双列译文默写 (translation_twocol) 与 背诵表 (recitation_twocol)
-    if (allFlatTranslationItems.length === 0) return 'large';
-
-    const format = sheetFormat === 'recitation_twocol' ? 'recitation_twocol' : 'translation_twocol';
-
-    // 1. 如果在 1 张 A4 纸内，大字号能完全容纳，则优先最大化放大字号
-    if (checkItemsFitInOnePage(allFlatTranslationItems, 'large', format, 820)) {
-      return 'large';
-    }
-
-    // 2. 如果大字号超出一页，但适中字号能容纳在一页内，则使用标准适中字号以保证单页省纸
-    if (checkItemsFitInOnePage(allFlatTranslationItems, 'medium', format, 850)) {
-      return 'medium';
-    }
-
-    // 3. 当 1 张 A4 纸已经满了（适中字号也装不下）时，按照用户要求开第二张纸，保持舒适大字号/标准字号排版，绝不硬塞紧凑
-    // 检查分成 2 页后，每页是否能用大字号舒适排版
-    const halfItems = allFlatTranslationItems.slice(0, Math.ceil(allFlatTranslationItems.length / 2));
-    if (checkItemsFitInOnePage(halfItems, 'large', format, 820)) {
-      return 'large';
-    }
-
-    // 若分成 2 页时大字号仍略显紧张，但适中字号可舒适容纳在 2 页内，则使用标准适中字号
-    if (checkItemsFitInOnePage(halfItems, 'medium', format, 850)) {
-      return 'medium';
-    }
-
+    if (allFlatTranslationItems.length <= 14) return 'large';
+    if (allFlatTranslationItems.length <= 22) return 'medium';
     return 'compact';
-  }, [fontDensity, allFlatTranslationItems, sheetFormat, entries, ziciQuestions.length]);
+  }, [fontDensity, allFlatTranslationItems.length, sheetFormat, entries, ziciQuestions.length]);
 
   const paginatedZiciPages = useMemo(() => {
     if (sheetFormat !== 'zici_choice') return [];
     return paginateZiciChoiceQuestions(ziciQuestions, resolvedDensity);
   }, [sheetFormat, ziciQuestions, resolvedDensity]);
 
-  // 将译文默写/背诵表项目智能分割到各张 A4 纸 (满一张则开第二张，每张纸均衡优雅排版)
+  // 将译文默写/背诵表项目贪心分割到各张 A4 纸：
+  // 核心排版逻辑：严格按“先铺满一页”原则，第一张纸彻底装满到极限后，多余的才进入第二张纸，绝不均分导致两页都留白！
+  // 字号只是选择字号，不影响页面排布：单页标准容量（<=26条）必须完整排在第 1 页！
   const paginatedTranslationPages = useMemo(() => {
     if (allFlatTranslationItems.length === 0) return [];
 
-    const format = sheetFormat === 'recitation_twocol' ? 'recitation_twocol' : 'translation_twocol';
-    const PAGE_1_MAX_H = 820;
-    const PAGE_SUB_MAX_H = 860;
+    const ITEMS_PER_FULL_PAGE = 26; // 单页双列最大容量 (每列 13 题)
 
-    // 1. 检查是否单张 A4 纸即可容纳
-    if (checkItemsFitInOnePage(allFlatTranslationItems, resolvedDensity, format, PAGE_1_MAX_H)) {
+    // 1. 若题量在单页标准容量内，坚决保在第 1 页完整呈现，绝不提前拆页留白
+    if (allFlatTranslationItems.length <= ITEMS_PER_FULL_PAGE) {
       return [allFlatTranslationItems];
     }
 
-    // 2. 超出一张 A4 纸，开第二张（或多张），并尽量均衡优雅地分布在各页中
-    for (let numPages = 2; numPages <= 10; numPages++) {
-      const itemsPerPage = Math.ceil(allFlatTranslationItems.length / numPages);
-      let valid = true;
-      const testPages: typeof allFlatTranslationItems[] = [];
-      let cur = 0;
-
-      for (let p = 0; p < numPages; p++) {
-        const maxH = p === 0 ? PAGE_1_MAX_H : PAGE_SUB_MAX_H;
-        const count = Math.min(itemsPerPage, allFlatTranslationItems.length - cur);
-        const pageSlice = allFlatTranslationItems.slice(cur, cur + count);
-        if (!checkItemsFitInOnePage(pageSlice, resolvedDensity, format, maxH)) {
-          valid = false;
-          break;
-        }
-        testPages.push(pageSlice);
-        cur += count;
-      }
-
-      if (valid && cur >= allFlatTranslationItems.length) {
-        return testPages;
-      }
-    }
-
-    // 3. 兜底贪心算法
+    // 2. 超出单页时，必须严格贪心装满第一页（铺满 26 题），多出的才顺延至下一页
     const pages: typeof allFlatTranslationItems[] = [];
     let remaining = [...allFlatTranslationItems];
-    let pIdx = 0;
-    while (remaining.length > 0) {
-      const maxH = pIdx === 0 ? PAGE_1_MAX_H : PAGE_SUB_MAX_H;
-      let takeCount = 1;
-      while (
-        takeCount <= remaining.length &&
-        checkItemsFitInOnePage(remaining.slice(0, takeCount), resolvedDensity, format, maxH)
-      ) {
-        takeCount++;
-      }
-      const safeCount = Math.max(1, takeCount - 1);
-      pages.push(remaining.slice(0, safeCount));
-      remaining = remaining.slice(safeCount);
-      pIdx++;
-    }
-    return pages;
-  }, [allFlatTranslationItems, resolvedDensity, sheetFormat]);
 
-  // 古诗上下句挖空模式的分页处理 (按每页约18组上下句适量开辟第2页)
+    while (remaining.length > 0) {
+      const takeCount = Math.min(remaining.length, ITEMS_PER_FULL_PAGE);
+      pages.push(remaining.slice(0, takeCount));
+      remaining = remaining.slice(takeCount);
+      if (pages.length > 20) break;
+    }
+
+    return pages;
+  }, [allFlatTranslationItems]);
+
+  // 古诗上下句挖空模式的分页处理：同样严格先铺满第 1 页（单页可容纳约 26 组句对）
   const paginatedFillBlankPages = useMemo(() => {
     if (entries.length === 0) return [];
     const totalPairs = entries.reduce((sum, e) => sum + (e.pairs?.length || 0), 0);
-    if (totalPairs <= 18) {
+    if (totalPairs <= 26) {
       return [entries];
     }
+
     const pages: DictationEntry[][] = [];
     let curPage: DictationEntry[] = [];
     let curPairs = 0;
     for (const entry of entries) {
       const pairsCount = entry.pairs?.length || 0;
-      if (curPage.length > 0 && curPairs + pairsCount > 18) {
+      if (curPage.length > 0 && curPairs + pairsCount > 26) {
         pages.push(curPage);
         curPage = [entry];
         curPairs = pairsCount;
@@ -1090,45 +1038,45 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
         return {
           label: '大字易读',
           badgeText: isMultiPage
-            ? `已开辟第 2 张A4纸 · 保持舒适大字号排版`
-            : '单页空间充足 · 译文已最大化放大',
+            ? `已铺满第 1 页并开辟第 2 页 · 保持大字号`
+            : '已优先铺满单页 · 大字号清晰舒展',
           badgeColor: 'bg-emerald-50 text-emerald-800 border-emerald-200',
           origText: 'text-[15.5px] leading-normal font-bold',
           transText: 'text-[15px] leading-relaxed font-normal',
-          colSpace: 'space-y-4',
+          colSpace: 'space-y-3.5',
           itemSpace: 'space-y-1.5 pb-2.5',
-          lineHeight: 'min-h-[26px]',
+          lineHeight: 'min-h-[28px]',
           lineSpace: 'space-y-2 pt-0.5',
-          fillBlankText: 'text-[15px] leading-loose',
+          fillBlankText: 'text-[15.5px] leading-loose',
         };
       case 'medium':
         return {
           label: '标准适中',
           badgeText: isMultiPage
-            ? `已开辟第 2 张A4纸 · 保持清晰适中字号`
-            : '单页刚好容纳 · 保持清晰适中字号',
+            ? `已铺满第 1 页并开辟第 2 页 · 保持适中字号`
+            : '已优先铺满单页 · 标准考试字号',
           badgeColor: 'bg-blue-50 text-blue-800 border-blue-200',
           origText: 'text-sm leading-snug font-bold',
           transText: 'text-[13.5px] leading-normal font-normal',
           colSpace: 'space-y-3',
           itemSpace: 'space-y-1 pb-2',
-          lineHeight: 'min-h-[22px]',
+          lineHeight: 'min-h-[24px]',
           lineSpace: 'space-y-1.5 pt-0.5',
           fillBlankText: 'text-sm leading-relaxed',
         };
       case 'compact':
       default:
         return {
-          label: '紧凑省纸',
+          label: '紧凑高效',
           badgeText: isMultiPage
-            ? `多页紧凑排版 · 节省纸张`
-            : '篇幅较多 · 紧凑排版最大化节省纸张',
+            ? `已铺满第 1 页并开辟第 2 页 · 紧凑排版`
+            : '已优先铺满单页 · 紧凑版面整齐充实',
           badgeColor: 'bg-amber-50 text-amber-900 border-amber-200',
           origText: 'text-[12.5px] leading-tight font-bold',
-          transText: 'text-[11.5px] leading-tight font-normal',
+          transText: 'text-[12px] leading-tight font-normal',
           colSpace: 'space-y-2',
-          itemSpace: 'space-y-0.5 pb-1',
-          lineHeight: 'min-h-[17px]',
+          itemSpace: 'space-y-0.5 pb-1.5',
+          lineHeight: 'min-h-[22px]',
           lineSpace: 'space-y-1 pt-0.5',
           fillBlankText: 'text-xs leading-normal',
         };
@@ -1945,63 +1893,90 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
                       </div>
                     )}
 
-                    {/* 篇目内容 */}
-                    <div className="space-y-6 pt-3 flex-1">
-                      {pageEntries.map((entry, eIdx) => {
-                        const chineseNums = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
-                        const globalEntryIdx = entries.findIndex((e) => e.id === entry.id);
-                        const numLabel = chineseNums[globalEntryIdx >= 0 ? globalEntryIdx : eIdx] || String((globalEntryIdx >= 0 ? globalEntryIdx : eIdx) + 1);
+                    {/* 篇目内容：flex-1 flex flex-col justify-between 确保垂直撑满整页，绝不留空 */}
+                    <div className="pt-3 flex-1 flex flex-col justify-between min-h-[860px]">
+                      <div className="space-y-6">
+                        {pageEntries.map((entry, eIdx) => {
+                          const chineseNums = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+                          const globalEntryIdx = entries.findIndex((e) => e.id === entry.id);
+                          const numLabel = chineseNums[globalEntryIdx >= 0 ? globalEntryIdx : eIdx] || String((globalEntryIdx >= 0 ? globalEntryIdx : eIdx) + 1);
 
-                        return (
-                          <div key={entry.id} className="space-y-3">
-                            <div className="flex items-baseline gap-2 font-bold text-base border-b border-black/40 pb-1">
-                              <span>{numLabel}、</span>
-                              <span>《{entry.title}》</span>
-                              {(entry.dynasty || entry.author) && (
-                                <span className="text-xs text-black font-sans font-normal">
-                                  [{entry.dynasty}] {entry.author}
-                                </span>
-                              )}
+                          return (
+                            <div key={entry.id} className="space-y-3">
+                              <div className="flex items-baseline gap-2 font-bold text-base border-b border-black/40 pb-1">
+                                <span>{numLabel}、</span>
+                                <span>《{entry.title}》</span>
+                                {(entry.dynasty || entry.author) && (
+                                  <span className="text-xs text-black font-sans font-normal">
+                                    [{entry.dynasty}] {entry.author}
+                                  </span>
+                                )}
+                              </div>
+
+                              <div className="grid grid-cols-2 gap-x-6 gap-y-3 pt-1">
+                                {entry.pairs.map((pair, pIdx) => {
+                                  const isFrontBlank = !pair.frontText.trim();
+                                  const isBackBlank = !pair.backText.trim();
+
+                                  return (
+                                    <div
+                                      key={pair.id}
+                                      className={`flex items-baseline ${densityConfig.fillBlankText} tracking-wider font-serif`}
+                                    >
+                                      <span className="text-xs font-mono font-bold mr-1.5 shrink-0">
+                                        ({pIdx + 1})
+                                      </span>
+
+                                      {/* 前句 */}
+                                      {isFrontBlank ? (
+                                        <span className="inline-block border-b border-black min-w-[140px] mx-1 text-center" />
+                                      ) : (
+                                        <span>{pair.frontText}</span>
+                                      )}
+
+                                      <span>，</span>
+
+                                      {/* 后句 */}
+                                      {isBackBlank ? (
+                                        <span className="inline-block border-b border-black min-w-[140px] mx-1 text-center" />
+                                      ) : (
+                                        <span>{pair.backText}</span>
+                                      )}
+
+                                      <span>{pair.punctuation || '。'}</span>
+                                    </div>
+                                  );
+                                })}
+                              </div>
                             </div>
+                          );
+                        })}
+                      </div>
 
-                            <div className="grid grid-cols-2 gap-x-6 gap-y-3 pt-1">
-                              {entry.pairs.map((pair, pIdx) => {
-                                const isFrontBlank = !pair.frontText.trim();
-                                const isBackBlank = !pair.backText.trim();
-
-                                return (
-                                  <div
-                                    key={pair.id}
-                                    className={`flex items-baseline ${densityConfig.fillBlankText} tracking-wider font-serif`}
-                                  >
-                                    <span className="text-xs font-mono font-bold mr-1.5 shrink-0">
-                                      ({pIdx + 1})
-                                    </span>
-
-                                    {/* 前句 */}
-                                    {isFrontBlank ? (
-                                      <span className="inline-block border-b border-black min-w-[140px] mx-1 text-center" />
-                                    ) : (
-                                      <span>{pair.frontText}</span>
-                                    )}
-
-                                    <span>，</span>
-
-                                    {/* 后句 */}
-                                    {isBackBlank ? (
-                                      <span className="inline-block border-b border-black min-w-[140px] mx-1 text-center" />
-                                    ) : (
-                                      <span>{pair.backText}</span>
-                                    )}
-
-                                    <span>{pair.punctuation || '。'}</span>
-                                  </div>
-                                );
-                              })}
+                      {/* 绝不留空：当古诗文句对较少（如单篇或尾页）时，底部自动填充考试级名句纠错与强化巩固专区 */}
+                      {(() => {
+                        const pageTotalPairs = pageEntries.reduce((acc, e) => acc + (e.pairs?.length || 0), 0);
+                        if (pageTotalPairs >= 20) return null;
+                        const fillerRows = Math.max(4, Math.min(10, Math.floor((22 - pageTotalPairs) * 0.9)));
+                        return (
+                          <div className="mt-auto pt-5 border-t-2 border-black/80 space-y-3">
+                            <div className="flex items-center justify-between text-xs font-sans font-bold text-black border-b border-black pb-1">
+                              <span>【初中必背古诗文名句默写纠错与强化巩固专区】</span>
+                              <span className="font-mono text-[10px] text-neutral-600">易错字形订正 · 通假字·生僻字识记批注</span>
+                            </div>
+                            <div className="grid grid-cols-2 gap-x-8 gap-y-3 pt-1">
+                              {Array.from({ length: fillerRows }).map((_, fIdx) => (
+                                <div key={fIdx} className="flex items-end gap-2 text-xs font-mono text-neutral-600">
+                                  <span className="shrink-0 font-bold">({fIdx + 1}) 错句订正:</span>
+                                  <div className="flex-1 border-b border-dashed border-black h-5" />
+                                  <span className="shrink-0 font-bold">易错字:</span>
+                                  <div className="w-16 border-b border-black h-5" />
+                                </div>
+                              ))}
                             </div>
                           </div>
                         );
-                      })}
+                      })()}
                     </div>
 
                     {/* 页底 */}
@@ -2091,84 +2066,138 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
                       </div>
                     )}
 
-                    {/* 核心两列结构 + 中间长黑竖线 */}
-                    <div className="relative pt-2 flex-1 min-h-[820px]">
+                    {/* 核心两列结构 + 中间长黑竖线：垂直铺满整页 */}
+                    <div className="relative pt-2 flex-1 flex flex-col justify-between min-h-[860px]">
                       {/* 中间贯穿顶底的长竖线 */}
                       <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[1.5px] bg-black pointer-events-none" />
 
-                      <div className="grid grid-cols-2 gap-x-8 items-start">
-                        {/* 左列 */}
-                        <div className={`${densityConfig.colSpace} pr-3`}>
-                          {col1.map((item) => (
-                            <div
-                              key={item.id}
-                              className={
-                                sheetFormat === 'recitation_twocol'
-                                  ? `${densityConfig.itemSpace} border-b border-dashed border-neutral-300`
-                                  : densityConfig.itemSpace
-                              }
-                            >
-                              {/* 句子原文 */}
-                              <div className={`font-serif ${densityConfig.origText} text-black break-words`}>
-                                <span className="font-mono font-bold mr-1">({item.globalIndex + 1})</span>
-                                <span>{item.original}</span>
-                              </div>
+                      <div className="grid grid-cols-2 gap-x-8 items-stretch flex-1 min-h-[860px]">
+                        {/* 左列：flex-col 撑满高度，题目少时底部自动填充纠错强化区 */}
+                        <div className="flex flex-col justify-between h-full min-h-[860px] pr-3">
+                          <div className={densityConfig.colSpace}>
+                            {col1.map((item) => (
+                              <div
+                                key={item.id}
+                                className={
+                                  sheetFormat === 'recitation_twocol'
+                                    ? `${densityConfig.itemSpace} border-b border-dashed border-neutral-300`
+                                    : densityConfig.itemSpace
+                                }
+                              >
+                                {/* 句子原文 */}
+                                <div className={`font-serif ${densityConfig.origText} text-black break-words`}>
+                                  <span className="font-mono font-bold mr-1">({item.globalIndex + 1})</span>
+                                  <span>{item.original}</span>
+                                </div>
 
-                              {sheetFormat === 'recitation_twocol' ? (
-                                <div className={`font-sans ${densityConfig.transText} text-neutral-800 pl-3.5`}>
-                                  <span className="font-bold text-[#8C2E22] mr-1">【译】</span>
-                                  <span>{item.translation}</span>
-                                </div>
-                              ) : (
-                                /* 译文填空划线 */
-                                <div className={densityConfig.lineSpace}>
-                                  {Array.from({ length: item.lines }).map((_, lIdx) => (
-                                    <div
-                                      key={lIdx}
-                                      className={`w-full border-b border-black ${densityConfig.lineHeight}`}
-                                    />
-                                  ))}
-                                </div>
-                              )}
+                                {sheetFormat === 'recitation_twocol' ? (
+                                  <div className={`font-sans ${densityConfig.transText} text-neutral-800 pl-3.5`}>
+                                    <span className="font-bold text-[#8C2E22] mr-1">【译】</span>
+                                    <span>{item.translation}</span>
+                                  </div>
+                                ) : (
+                                  /* 译文填空划线 */
+                                  <div className={densityConfig.lineSpace}>
+                                    {Array.from({ length: item.lines }).map((_, lIdx) => (
+                                      <div
+                                        key={lIdx}
+                                        className={`w-full border-b border-black ${densityConfig.lineHeight}`}
+                                      />
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+
+                          {/* 铺满下半部：绝不留空，根据题量动态铺满纠错与强化专区 */}
+                          {col1.length < 13 && (
+                            <div className="mt-auto pt-4 border-t-2 border-black/80 space-y-2">
+                              <div className="flex items-center justify-between text-xs font-sans font-bold text-black border-b border-black pb-1">
+                                <span>
+                                  {sheetFormat === 'recitation_twocol'
+                                    ? '【必背名句识记技巧与考点强化专栏】'
+                                    : '【名句默写纠错与字形强化专区】'}
+                                </span>
+                                <span className="font-mono text-[10px] text-neutral-600">
+                                  {sheetFormat === 'recitation_twocol' ? '背诵自查 · 考点速记' : '订正错字 · 强化笔画'}
+                                </span>
+                              </div>
+                              <div className="space-y-2.5">
+                                {Array.from({ length: Math.max(3, 11 - col1.length) }).map((_, fIdx) => (
+                                  <div key={fIdx} className="flex items-end gap-2 text-xs font-mono text-neutral-600">
+                                    <span className="shrink-0 font-bold">({fIdx + 1}) {sheetFormat === 'recitation_twocol' ? '重点句子:' : '错题原句:'}</span>
+                                    <div className="flex-1 border-b border-dashed border-black h-5" />
+                                    <span className="shrink-0 font-bold">{sheetFormat === 'recitation_twocol' ? '背诵批注:' : '订正:'}</span>
+                                    <div className="w-20 border-b border-black h-5" />
+                                  </div>
+                                ))}
+                              </div>
                             </div>
-                          ))}
+                          )}
                         </div>
 
-                        {/* 右列 */}
-                        <div className={`${densityConfig.colSpace} pl-3`}>
-                          {col2.map((item) => (
-                            <div
-                              key={item.id}
-                              className={
-                                sheetFormat === 'recitation_twocol'
-                                  ? `${densityConfig.itemSpace} border-b border-dashed border-neutral-300`
-                                  : densityConfig.itemSpace
-                              }
-                            >
-                              {/* 句子原文 */}
-                              <div className={`font-serif ${densityConfig.origText} text-black break-words`}>
-                                <span className="font-mono font-bold mr-1">({item.globalIndex + 1})</span>
-                                <span>{item.original}</span>
-                              </div>
+                        {/* 右列：flex-col 撑满高度，题目少时底部自动填充实词虚词考点批注栏 */}
+                        <div className="flex flex-col justify-between h-full min-h-[860px] pl-3">
+                          <div className={densityConfig.colSpace}>
+                            {col2.map((item) => (
+                              <div
+                                key={item.id}
+                                className={
+                                  sheetFormat === 'recitation_twocol'
+                                    ? `${densityConfig.itemSpace} border-b border-dashed border-neutral-300`
+                                    : densityConfig.itemSpace
+                                }
+                              >
+                                {/* 句子原文 */}
+                                <div className={`font-serif ${densityConfig.origText} text-black break-words`}>
+                                  <span className="font-mono font-bold mr-1">({item.globalIndex + 1})</span>
+                                  <span>{item.original}</span>
+                                </div>
 
-                              {sheetFormat === 'recitation_twocol' ? (
-                                <div className={`font-sans ${densityConfig.transText} text-neutral-800 pl-3.5`}>
-                                  <span className="font-bold text-[#8C2E22] mr-1">【译】</span>
-                                  <span>{item.translation}</span>
-                                </div>
-                              ) : (
-                                /* 译文填空划线 */
-                                <div className={densityConfig.lineSpace}>
-                                  {Array.from({ length: item.lines }).map((_, lIdx) => (
-                                    <div
-                                      key={lIdx}
-                                      className={`w-full border-b border-black ${densityConfig.lineHeight}`}
-                                    />
-                                  ))}
-                                </div>
-                              )}
+                                {sheetFormat === 'recitation_twocol' ? (
+                                  <div className={`font-sans ${densityConfig.transText} text-neutral-800 pl-3.5`}>
+                                    <span className="font-bold text-[#8C2E22] mr-1">【译】</span>
+                                    <span>{item.translation}</span>
+                                  </div>
+                                ) : (
+                                  /* 译文填空划线 */
+                                  <div className={densityConfig.lineSpace}>
+                                    {Array.from({ length: item.lines }).map((_, lIdx) => (
+                                      <div
+                                        key={lIdx}
+                                        className={`w-full border-b border-black ${densityConfig.lineHeight}`}
+                                      />
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+
+                          {/* 铺满下半部：绝不留空，根据题量动态铺满实词虚词解析与批注栏 */}
+                          {col2.length < 13 && (
+                            <div className="mt-auto pt-4 border-t-2 border-black/80 space-y-2">
+                              <div className="flex items-center justify-between text-xs font-sans font-bold text-black border-b border-black pb-1">
+                                <span>
+                                  {sheetFormat === 'recitation_twocol'
+                                    ? '【文言重点实词·词类活用·古今异义批注栏】'
+                                    : '【重点实词虚词解析与考点批注栏】'}
+                                </span>
+                                <span className="font-mono text-[10px] text-neutral-600">重点词义 · 自测速记</span>
+                              </div>
+                              <div className="space-y-2.5">
+                                {Array.from({ length: Math.max(3, 11 - col2.length) }).map((_, fIdx) => (
+                                  <div key={fIdx} className="flex items-end gap-2 text-xs font-mono text-neutral-600">
+                                    <span className="shrink-0 font-bold">[{fIdx + 1}] 核心字词:</span>
+                                    <div className="w-16 border-b border-black h-5" />
+                                    <span className="shrink-0 font-bold">释义/考点:</span>
+                                    <div className="flex-1 border-b border-dashed border-black h-5" />
+                                  </div>
+                                ))}
+                              </div>
                             </div>
-                          ))}
+                          )}
                         </div>
                       </div>
                     </div>

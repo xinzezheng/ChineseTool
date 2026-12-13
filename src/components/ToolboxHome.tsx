@@ -29,6 +29,7 @@ export type ToolType =
   | 'mingzhu'
   | 'english'
   | 'english-reading-vocab'
+  | 'daofa-choice'
   | 'timeline'
   | 'history-territory'
   | 'history-system'
@@ -42,7 +43,7 @@ export type ToolType =
   | 'dictation-sheet'
   | 'pomodoro';
 
-export type SubjectCategory = 'all' | 'chinese' | 'english' | 'history' | 'chemistry' | 'other';
+export type SubjectCategory = 'all' | 'chinese' | 'english' | 'politics' | 'history' | 'chemistry' | 'other';
 
 interface ToolboxHomeProps {
   onSelectTool: (tool: ToolType) => void;
@@ -57,7 +58,7 @@ interface ToolboxHomeProps {
 interface ToolDefinition {
   id: ToolType;
   title: string;
-  subject: 'chinese' | 'english' | 'history' | 'chemistry' | 'other';
+  subject: 'chinese' | 'english' | 'politics' | 'history' | 'chemistry' | 'other';
   subjectName: string;
   actionText: string;
   icon: React.ComponentType<{ className?: string }>;
@@ -155,6 +156,24 @@ const ALL_TOOLS: ToolDefinition[] = [
       hoverBorder: 'hover:border-pink-500',
       badge: 'bg-pink-50 text-pink-600 border-pink-200',
       actionText: 'text-pink-600 group-hover:text-pink-700',
+    },
+  },
+
+  // ================= 3. 道法/政治（蓝色/青色） =================
+  {
+    id: 'daofa-choice',
+    title: '道法选择题',
+    subject: 'politics',
+    subjectName: '道法',
+    actionText: '开始练习',
+    icon: Scale,
+    accentColor: {
+      bg: 'bg-blue-50',
+      border: 'border-blue-200',
+      text: 'text-blue-700',
+      hoverBorder: 'hover:border-blue-600',
+      badge: 'bg-blue-50 text-blue-700 border-blue-200',
+      actionText: 'text-blue-700 group-hover:text-blue-800',
     },
   },
 
@@ -381,6 +400,12 @@ const CATEGORY_CONFIG: {
     label: '英语',
     activeClass: 'bg-pink-500 text-white border-pink-500 shadow-xs',
     inactiveClass: 'bg-white text-pink-600 border-pink-200 hover:border-pink-500 hover:text-pink-600 hover:bg-pink-50/50',
+  },
+  {
+    key: 'politics',
+    label: '道法',
+    activeClass: 'bg-blue-600 text-white border-blue-600 shadow-xs',
+    inactiveClass: 'bg-white text-blue-700 border-blue-200 hover:border-blue-600 hover:text-blue-700 hover:bg-blue-50/50',
   },
   {
     key: 'history',
