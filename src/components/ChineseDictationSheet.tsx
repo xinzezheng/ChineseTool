@@ -787,26 +787,27 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
     }
   };
 
-  // 打印
-  const handlePrint = () => {
-    window.print();
-  };
-
-  // 导出 4K/300DPI 极清 PNG 图片供用户下载 (支持多页批量导出)
-  const handleExportImage = async () => {
-    const activePages = pageRefs.current.filter((el): el is HTMLDivElement => el !== null);
-    if (activePages.length === 0 && paperRef.current) {
-      activePages.push(paperRef.current);
+  // 导出高清 PNG 图片供用户下载
+  // scope = 'page' 只导出当前预览页，'all' 导出全部页
+  const handleExportImage = async (scope: 'page' | 'all' = 'all') => {
+    const allPages = pageRefs.current.filter((el): el is HTMLDivElement => el !== null);
+    if (allPages.length === 0 && paperRef.current) {
+      allPages.push(paperRef.current);
     }
-    if (activePages.length === 0) return;
+    if (allPages.length === 0) return;
+
+    // 当前页：页码从 1 起算，越界时回落到第一页
+    const pageIndex = Math.min(Math.max(currentPreviewPage - 1, 0), allPages.length - 1);
+    const targets = scope === 'page' ? [allPages[pageIndex]] : allPages;
+    const baseIndex = scope === 'page' ? pageIndex : 0;
 
     setExportError(null);
     setIsExporting(true);
     try {
       const { toPng } = await import('html-to-image');
       const safeTitle = (sheetTitle || '古诗文默写测试卷').trim().replace(/[\\/:*?"<>|]/g, '_');
-      for (let i = 0; i < activePages.length; i++) {
-        const el = activePages[i];
+      for (let i = 0; i < targets.length; i++) {
+        const el = targets[i];
         const dataUrl = await toPng(el, {
           quality: 0.98,
           pixelRatio: 3,
@@ -814,18 +815,21 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
           cacheBust: true,
         });
         const link = document.createElement('a');
-        link.download = activePages.length > 1 ? `${safeTitle}_第${i + 1}页.png` : `${safeTitle}.png`;
+        // 只有一页可导出时不带页码后缀；多页时始终带页码，方便与全部导出对齐
+        link.download = allPages.length > 1
+          ? `${safeTitle}_第${baseIndex + i + 1}页.png`
+          : `${safeTitle}.png`;
         link.href = dataUrl;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        if (activePages.length > 1 && i < activePages.length - 1) {
+        if (targets.length > 1 && i < targets.length - 1) {
           await new Promise((r) => setTimeout(r, 350));
         }
       }
     } catch (err) {
       console.error('Failed to export image:', err);
-      setExportError('导出高清图片失败，请重试或改用打印另存为 PDF');
+      setExportError('导出高清图片失败，请重试');
     } finally {
       setIsExporting(false);
     }
@@ -1093,6 +1097,19 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
     sheetFormat === 'zici_choice' ? ziciQuestions.length > 0 : entries.length > 0;
   pageRefs.current.length = Math.max(0, activePageCount);
 
+  // 当前预览页（1 起算）。「导出此页」导出的就是这一页。
+  // 页数变化时自动收敛回合法范围，避免停留在已不存在的页。
+  const [currentPreviewPage, setCurrentPreviewPage] = useState<number>(1);
+  useEffect(() => {
+    if (currentPreviewPage > activePageCount) {
+      setCurrentPreviewPage(Math.max(1, activePageCount));
+    }
+  }, [activePageCount, currentPreviewPage]);
+
+  // 打印列数：双列（默认）或单列铺满。
+  // 单列时行距放宽一档，双列时保持原密度。
+  const [printColumns, setPrintColumns] = useState<1 | 2>(2);
+
   return (
     <div className="w-full min-h-screen bg-[#FDFBF7] flex flex-col font-serif select-none pb-12">
       <style>{`
@@ -1186,31 +1203,48 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
+            {/* 列数切换：单列铺满 / 双列 */}
+            <div className="inline-flex items-center rounded-xl border border-[#DDD0BC] overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setPrintColumns(1)}
+                className={`px-3 py-2 text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                  printColumns === 1 ? 'bg-black text-white' : 'bg-white text-[#4A3E31] hover:bg-[#F3ECE0]'
+                }`}
+                title="单列铺满整页，行距略宽"
+              >
+                单列
+              </button>
+              <button
+                type="button"
+                onClick={() => setPrintColumns(2)}
+                className={`px-3 py-2 text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                  printColumns === 2 ? 'bg-black text-white' : 'bg-white text-[#4A3E31] hover:bg-[#F3ECE0]'
+                }`}
+                title="双列排版"
+              >
+                双列
+              </button>
+            </div>
             <button
               type="button"
-              onClick={handlePrint}
-              disabled={!hasPrintableContent}
-              className="px-3 py-2 rounded-xl bg-white hover:bg-[#F3ECE0] text-[#4A3B2C] border border-[#DDD0BC] text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-40"
-              title="使用系统打印"
+              onClick={() => handleExportImage('page')}
+              disabled={!hasPrintableContent || isExporting}
+              className="px-4 py-2 rounded-xl bg-black text-white hover:bg-neutral-800 text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-40 transition-all"
+              title="导出当前页的高清 PNG"
             >
-              <Printer className="w-4 h-4 text-[#7C2D12]" />
-              <span className="hidden sm:inline">打印</span>
+              <Download className="w-4 h-4 text-emerald-300" />
+              <span>{isExporting ? '生成高清图...' : '导出此页'}</span>
             </button>
             <button
               type="button"
-              onClick={handleExportImage}
+              onClick={() => handleExportImage('all')}
               disabled={!hasPrintableContent || isExporting}
-              className="px-4 py-2 rounded-xl bg-black text-white hover:bg-neutral-800 text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-40 transition-all"
-              title="直接生成最清晰的原图高清图供用户下载"
+              className="px-4 py-2 rounded-xl bg-neutral-800 text-white hover:bg-neutral-900 text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-40 transition-all"
+              title={`导出全部 ${activePageCount} 页的高清 PNG`}
             >
-              <Download className="w-4 h-4 text-emerald-300" />
-              <span>
-                {isExporting
-                  ? '生成高清图...'
-                  : activePageCount > 1
-                    ? `导出图片 (共${activePageCount}页)`
-                    : '导出图片'}
-              </span>
+              <Download className="w-4 h-4" />
+              <span>导出全部</span>
             </button>
           </div>
         </div>
@@ -1838,9 +1872,18 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
                   {/* 页面指示器 (预览时可见，打印时隐藏) */}
                   <div className="flex items-center justify-between w-full px-2 text-xs font-sans font-bold text-[#736353] no-print">
                     <div className="flex items-center gap-2">
-                      <span className="bg-white/95 px-3 py-1 rounded-full border border-[#DDD0BC] shadow-2xs">
+                      <button
+                        type="button"
+                        onClick={() => setCurrentPreviewPage(pageIdx + 1)}
+                        className={`px-3 py-1 rounded-full border shadow-2xs cursor-pointer transition-colors ${
+                          currentPreviewPage === pageIdx + 1
+                            ? 'bg-[#A33526] text-white border-[#A33526]'
+                            : 'bg-white/95 border-[#DDD0BC] hover:bg-[#F3ECE0]'
+                        }`}
+                        title="点此设为「导出此页」的目标页"
+                      >
                         第 {pageIdx + 1} 页 / 共 {totalPages} 页
-                      </span>
+                      </button>
                       {pageIdx > 0 && (
                         <span className="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
                           已开辟第 {pageIdx + 1} 张A4纸 · 排版舒展
@@ -1952,31 +1995,6 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
                           );
                         })}
                       </div>
-
-                      {/* 绝不留空：当古诗文句对较少（如单篇或尾页）时，底部自动填充考试级名句纠错与强化巩固专区 */}
-                      {(() => {
-                        const pageTotalPairs = pageEntries.reduce((acc, e) => acc + (e.pairs?.length || 0), 0);
-                        if (pageTotalPairs >= 20) return null;
-                        const fillerRows = Math.max(4, Math.min(10, Math.floor((22 - pageTotalPairs) * 0.9)));
-                        return (
-                          <div className="mt-auto pt-5 border-t-2 border-black/80 space-y-3">
-                            <div className="flex items-center justify-between text-xs font-sans font-bold text-black border-b border-black pb-1">
-                              <span>【初中必背古诗文名句默写纠错与强化巩固专区】</span>
-                              <span className="font-mono text-[10px] text-neutral-600">易错字形订正 · 通假字·生僻字识记批注</span>
-                            </div>
-                            <div className="grid grid-cols-2 gap-x-8 gap-y-3 pt-1">
-                              {Array.from({ length: fillerRows }).map((_, fIdx) => (
-                                <div key={fIdx} className="flex items-end gap-2 text-xs font-mono text-neutral-600">
-                                  <span className="shrink-0 font-bold">({fIdx + 1}) 错句订正:</span>
-                                  <div className="flex-1 border-b border-dashed border-black h-5" />
-                                  <span className="shrink-0 font-bold">易错字:</span>
-                                  <div className="w-16 border-b border-black h-5" />
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        );
-                      })()}
                     </div>
 
                     {/* 页底 */}
@@ -1994,18 +2012,30 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
             /* 原文译文 (translation_twocol) 与 背诵译文 (recitation_twocol) 多页独立渲染 */
             paginatedTranslationPages.map((pageItems, pageIdx) => {
               const totalPages = paginatedTranslationPages.length;
-              const pageHalf = Math.ceil(pageItems.length / 2);
-              const col1 = pageItems.slice(0, pageHalf);
-              const col2 = pageItems.slice(pageHalf);
+              /* 先铺满左列，再顺延到右列：不做「对半分」的平铺。
+                 单列时整页一列铺满；双列时先填满左列 13 条，再进右列。
+                 这样整张纸的内容从左上一直填到右下，最后一行落在右下角。 */
+              const perColumn = printColumns === 1 ? pageItems.length : 13;
+              const col1 = pageItems.slice(0, perColumn);
+              const col2 = printColumns === 1 ? [] : pageItems.slice(perColumn);
 
               return (
                 <div key={pageIdx} className="flex flex-col items-center gap-2 w-full max-w-[800px]">
                   {/* 页面指示器 (预览时可见，打印时隐藏) */}
                   <div className="flex items-center justify-between w-full px-2 text-xs font-sans font-bold text-[#736353] no-print">
                     <div className="flex items-center gap-2">
-                      <span className="bg-white/95 px-3 py-1 rounded-full border border-[#DDD0BC] shadow-2xs">
+                      <button
+                        type="button"
+                        onClick={() => setCurrentPreviewPage(pageIdx + 1)}
+                        className={`px-3 py-1 rounded-full border shadow-2xs cursor-pointer transition-colors ${
+                          currentPreviewPage === pageIdx + 1
+                            ? 'bg-[#A33526] text-white border-[#A33526]'
+                            : 'bg-white/95 border-[#DDD0BC] hover:bg-[#F3ECE0]'
+                        }`}
+                        title="点此设为「导出此页」的目标页"
+                      >
                         第 {pageIdx + 1} 页 / 共 {totalPages} 页
-                      </span>
+                      </button>
                       {pageIdx > 0 && (
                         <span className="text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200">
                           已开辟第 {pageIdx + 1} 张A4纸 · 保持舒适字号不拥挤
@@ -2066,15 +2096,19 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
                       </div>
                     )}
 
-                    {/* 核心两列结构 + 中间长黑竖线：垂直铺满整页 */}
+                    {/* 核心列结构：单列铺满，或双列 + 中间长黑竖线 */}
                     <div className="relative pt-2 flex-1 flex flex-col justify-between min-h-[860px]">
-                      {/* 中间贯穿顶底的长竖线 */}
-                      <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[1.5px] bg-black pointer-events-none" />
+                      {/* 双列时才有中间贯穿顶底的长竖线 */}
+                      {printColumns === 2 && (
+                        <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[1.5px] bg-black pointer-events-none" />
+                      )}
 
-                      <div className="grid grid-cols-2 gap-x-8 items-stretch flex-1 min-h-[860px]">
-                        {/* 左列：flex-col 撑满高度，题目少时底部自动填充纠错强化区 */}
-                        <div className="flex flex-col justify-between h-full min-h-[860px] pr-3">
-                          <div className={densityConfig.colSpace}>
+                      <div
+                        className={`grid items-stretch flex-1 min-h-[860px] ${printColumns === 2 ? 'grid-cols-2 gap-x-8' : 'grid-cols-1'}`}
+                      >
+                        {/* 左列（单列模式下即整页）：先铺满，留白由内容自然延伸 */}
+                        <div className={`flex flex-col h-full min-h-[860px] ${printColumns === 2 ? 'pr-3' : ''}`}>
+                          <div className={printColumns === 1 ? `${densityConfig.colSpace} [&>*]:mb-1` : densityConfig.colSpace}>
                             {col1.map((item) => (
                               <div
                                 key={item.id}
@@ -2110,35 +2144,11 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
                             ))}
                           </div>
 
-                          {/* 铺满下半部：绝不留空，根据题量动态铺满纠错与强化专区 */}
-                          {col1.length < 13 && (
-                            <div className="mt-auto pt-4 border-t-2 border-black/80 space-y-2">
-                              <div className="flex items-center justify-between text-xs font-sans font-bold text-black border-b border-black pb-1">
-                                <span>
-                                  {sheetFormat === 'recitation_twocol'
-                                    ? '【必背名句识记技巧与考点强化专栏】'
-                                    : '【名句默写纠错与字形强化专区】'}
-                                </span>
-                                <span className="font-mono text-[10px] text-neutral-600">
-                                  {sheetFormat === 'recitation_twocol' ? '背诵自查 · 考点速记' : '订正错字 · 强化笔画'}
-                                </span>
-                              </div>
-                              <div className="space-y-2.5">
-                                {Array.from({ length: Math.max(3, 11 - col1.length) }).map((_, fIdx) => (
-                                  <div key={fIdx} className="flex items-end gap-2 text-xs font-mono text-neutral-600">
-                                    <span className="shrink-0 font-bold">({fIdx + 1}) {sheetFormat === 'recitation_twocol' ? '重点句子:' : '错题原句:'}</span>
-                                    <div className="flex-1 border-b border-dashed border-black h-5" />
-                                    <span className="shrink-0 font-bold">{sheetFormat === 'recitation_twocol' ? '背诵批注:' : '订正:'}</span>
-                                    <div className="w-20 border-b border-black h-5" />
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          )}
                         </div>
 
-                        {/* 右列：flex-col 撑满高度，题目少时底部自动填充实词虚词考点批注栏 */}
-                        <div className="flex flex-col justify-between h-full min-h-[860px] pl-3">
+                        {/* 右列：仅双列模式渲染，承接左列装满后顺延的内容 */}
+                        {printColumns === 2 && (
+                        <div className="flex flex-col h-full min-h-[860px] pl-3">
                           <div className={densityConfig.colSpace}>
                             {col2.map((item) => (
                               <div
@@ -2174,31 +2184,8 @@ export const ChineseDictationSheet: React.FC<ChineseDictationSheetProps> = ({
                               </div>
                             ))}
                           </div>
-
-                          {/* 铺满下半部：绝不留空，根据题量动态铺满实词虚词解析与批注栏 */}
-                          {col2.length < 13 && (
-                            <div className="mt-auto pt-4 border-t-2 border-black/80 space-y-2">
-                              <div className="flex items-center justify-between text-xs font-sans font-bold text-black border-b border-black pb-1">
-                                <span>
-                                  {sheetFormat === 'recitation_twocol'
-                                    ? '【文言重点实词·词类活用·古今异义批注栏】'
-                                    : '【重点实词虚词解析与考点批注栏】'}
-                                </span>
-                                <span className="font-mono text-[10px] text-neutral-600">重点词义 · 自测速记</span>
-                              </div>
-                              <div className="space-y-2.5">
-                                {Array.from({ length: Math.max(3, 11 - col2.length) }).map((_, fIdx) => (
-                                  <div key={fIdx} className="flex items-end gap-2 text-xs font-mono text-neutral-600">
-                                    <span className="shrink-0 font-bold">[{fIdx + 1}] 核心字词:</span>
-                                    <div className="w-16 border-b border-black h-5" />
-                                    <span className="shrink-0 font-bold">释义/考点:</span>
-                                    <div className="flex-1 border-b border-dashed border-black h-5" />
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          )}
                         </div>
+                        )}
                       </div>
                     </div>
 

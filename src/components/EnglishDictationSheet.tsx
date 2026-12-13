@@ -2,13 +2,9 @@ import React, { useState, useRef, useCallback } from 'react';
 import {
   ArrowLeft,
   Download,
-  Copy,
   Plus,
   Trash2,
   FileSpreadsheet,
-  Check,
-  Eye,
-  Printer,
   BookOpen
 } from 'lucide-react';
 import { COMPREHENSIVE_CORE_VOCAB } from '../data/comprehensiveCoreVocab';
@@ -182,10 +178,8 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
   // 5. 选择单词/短语独立全新页面状态
   const [isWordSelectorOpen, setIsWordSelectorOpen] = useState<boolean>(false);
 
-  // 6. 生成与导出状态
-  const [hasGenerated, setHasGenerated] = useState<boolean>(false);
+  // 导出状态
   const [isExporting, setIsExporting] = useState<boolean>(false);
-  const [copiedToast, setCopiedToast] = useState<boolean>(false);
 
   // 用于导出图片的 Canvas 引用
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -194,22 +188,42 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
   const activeItems = items;
   const totalCount = Math.max(activeItems.length, 6);
 
-  // 每一页最多 40 个默写单词（左栏 20 个，右栏 20 个）
+  // 每一页最多 40 个默写单词（双列时左栏 20 个，右栏 20 个）
   const WORDS_PER_PAGE = 40;
-  const ROWS_MAIN = 20; // 主默写表每栏 20 行
-  const ROWS_CORRECTION = 5; // 底部订正表每栏 5 行（双栏共 10 个格）
+  const ROWS_MAIN = 20; // 每栏 20 行
 
-  // 动态计算总页数：每页最多 40 词
-  const totalPages = Math.max(1, Math.ceil(totalCount / WORDS_PER_PAGE));
+  // 排版列数：single 单列铺满，double 双列（内容少时自动收成一列铺满全宽）
+  const [columnMode, setColumnMode] = useState<'single' | 'double'>('double');
+  // 单列每页容量（行高比双列略宽一档，故比 40 少）
+  const ROWS_SINGLE_PAGE = 26;
+
+  const rowsPerColumn = ROWS_MAIN;
+  const pageCapacity = columnMode === 'single' ? ROWS_SINGLE_PAGE : WORDS_PER_PAGE;
+
+  // 动态计算总页数
+  const totalPages = Math.max(1, Math.ceil(Math.max(activeItems.length, 1) / pageCapacity));
   const [currentPage, setCurrentPage] = useState<number>(1);
 
-  // 当前页的词汇（最多 40 个）
-  const startIndex = (currentPage - 1) * WORDS_PER_PAGE;
-  const pageItems = activeItems.slice(startIndex, startIndex + WORDS_PER_PAGE);
+  // 当前页的词汇
+  const startIndex = (currentPage - 1) * pageCapacity;
+  const pageItems = activeItems.slice(startIndex, startIndex + pageCapacity);
 
-  // 主默写表左右两栏词汇分配（每栏 20 行）
-  const leftColumnItems = pageItems.slice(0, ROWS_MAIN);
-  const rightColumnItems = pageItems.slice(ROWS_MAIN, ROWS_MAIN * 2);
+  /**
+   * 列数自适应：
+   *  - 单列模式永远 1 列，占满整页宽度
+   *  - 双列模式下，内容不足一栏时也收成 1 列占满全宽，避免右半页一片空白
+   *  这样「整页最后一行」总是落在右下角。
+   */
+  const effectiveColumns = columnMode === 'single'
+    ? 1
+    : (pageItems.length <= rowsPerColumn ? 1 : 2);
+
+  // 分配每列的行：先铺满第一列，再进第二列
+  const columnItems: DictationItem[][] = Array.from({ length: effectiveColumns }).map((_, cIdx) =>
+    pageItems.slice(cIdx * rowsPerColumn, (cIdx + 1) * rowsPerColumn)
+  );
+  // 渲染行数：铺满整页，不足补空行，保证表格一直画到页面底部
+  const rowsPerPage = columnMode === 'single' ? ROWS_SINGLE_PAGE : rowsPerColumn;
 
   // 添加单词/短语
   const handleAddRow = () => {
@@ -287,7 +301,6 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
       setTitle(titleSuggestion);
     }
     setIsWordSelectorOpen(false);
-    setHasGenerated(true);
     setCurrentPage(1);
   };
 
@@ -295,7 +308,6 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
   const handleClearAll = () => {
     setTitle('');
     setItems(createInitialEmptyItems());
-    setHasGenerated(false);
     setCurrentPage(1);
   };
 
@@ -342,30 +354,24 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
         const startY = displayTitle ? marginTop + 140 : marginTop + 30;
         const availableHeight = height - startY - marginBottom - 70;
 
-        const sectionGap = 90;
-        const totalTableHeight = availableHeight - sectionGap;
-        
-        // 分配行高
-        const baseRowHeight = totalTableHeight / 27.2;
-        const mainTableHeight = baseRowHeight * (ROWS_MAIN + 1);
-        const correctionTableHeight = baseRowHeight * (ROWS_CORRECTION + 1);
+        // 整页高度全部给主表：不含订正区，表格直接铺到页脚
+        const totalTableHeight = availableHeight;
 
-        const colTableWidth = contentWidth / 2;
+        // 列宽在绘制阶段按实际列数计算，这里只保留每列的行数切分
+        const pStartIndex = (pageNum - 1) * pageCapacity;
 
-        // 列宽计算：根据是否有词性调整宽度，使英文更宽敞
-        const numColWidth = 130;
-        const remainingWidth = colTableWidth - numColWidth;
-        const enColWidth = includePos ? Math.round(remainingWidth * 0.42) : Math.round(remainingWidth * 0.50);
-        const posColWidth = includePos ? Math.round(remainingWidth * 0.15) : 0;
-        const zhColWidth = colTableWidth - numColWidth - enColWidth - posColWidth;
-
-        const pStartIndex = (pageNum - 1) * WORDS_PER_PAGE;
-        const pLeftItems = activeItems.slice(pStartIndex, pStartIndex + ROWS_MAIN);
-        const pRightItems = activeItems.slice(pStartIndex + ROWS_MAIN, pStartIndex + ROWS_MAIN * 2);
+        // 按当前页的列数切词：先铺满第一列，再进第二列
+        const pColumnItems: DictationItem[][] = Array.from({ length: effectiveColumns }).map((_, cIdx) =>
+          activeItems.slice(
+            pStartIndex + cIdx * rowsPerColumn,
+            pStartIndex + (cIdx + 1) * rowsPerColumn
+          )
+        );
 
         // 绘制单栏完整实线表格辅助函数
         const drawColumnGrid = (
           startX: number,
+          colWidth: number,
           tableTopY: number,
           totalRows: number,
           rowH: number,
@@ -376,10 +382,17 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
           ctx.strokeStyle = '#000000';
           ctx.lineWidth = 3.2;
 
+          // 列宽按实际列数算：列少时每列更宽，内容自然更舒展
+          const numColWidth = 130;
+          const remainingWidth = colWidth - numColWidth;
+          const enColWidth = includePos ? Math.round(remainingWidth * 0.42) : Math.round(remainingWidth * 0.50);
+          const posColWidth = includePos ? Math.round(remainingWidth * 0.15) : 0;
+          const zhColWidth = colWidth - numColWidth - enColWidth - posColWidth;
+
           const x1 = startX + numColWidth;
           const x2 = x1 + enColWidth;
           const x3 = x2 + posColWidth;
-          const endX = startX + colTableWidth;
+          const endX = startX + colWidth;
           const tHeight = rowH * (totalRows + 1);
 
           // 贯穿纵线
@@ -503,27 +516,29 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
 
           // 外边框连续闭合
           ctx.lineWidth = 4.0;
-          ctx.strokeRect(startX, tableTopY, colTableWidth, tHeight);
+          ctx.strokeRect(startX, tableTopY, colWidth, tHeight);
         };
 
-        // 1. 绘制主默写表
-        const mainRowH = mainTableHeight / (ROWS_MAIN + 1);
-        drawColumnGrid(marginX, startY, ROWS_MAIN, mainRowH, false, pStartIndex, pLeftItems);
-        drawColumnGrid(marginX + colTableWidth, startY, ROWS_MAIN, mainRowH, false, pStartIndex + ROWS_MAIN, pRightItems);
+        // 1. 绘制主默写表：按当前列数铺满整页，不含任何订正区
+        const cols = effectiveColumns;
+        const colTableWidth = contentWidth / cols;
+        const tableRows = rowsPerPage;
+        const mainRowH = totalTableHeight / (tableRows + 1);
 
-        // 2. 绘制订正区域分隔小标头（微软雅黑加粗）
-        const correctionStartY = startY + mainTableHeight + 70;
-        ctx.fillStyle = '#000000';
-        ctx.textAlign = 'left';
-        ctx.font = `bold 48px ${FONT_YAHEI}`;
-        ctx.fillText('【错题订正区】', marginX, correctionStartY - 24);
+        for (let c = 0; c < cols; c++) {
+          drawColumnGrid(
+            marginX + colTableWidth * c,
+            colTableWidth,
+            startY,
+            tableRows,
+            mainRowH,
+            false,
+            pStartIndex + c * rowsPerColumn,
+            pColumnItems[c] ?? []
+          );
+        }
 
-        // 3. 绘制底部订正表（双栏各 5 行）
-        const corrRowH = correctionTableHeight / (ROWS_CORRECTION + 1);
-        drawColumnGrid(marginX, correctionStartY, ROWS_CORRECTION, corrRowH, true, 0);
-        drawColumnGrid(marginX + colTableWidth, correctionStartY, ROWS_CORRECTION, corrRowH, true, 5);
-
-        // 4. 底部实时变化的页码（微软雅黑）
+        // 2. 底部实时变化的页码（微软雅黑）
         ctx.fillStyle = '#000000';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -536,13 +551,12 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
         reject(err);
       }
     });
-  }, [title, mode, includePos, activeItems, totalPages, ROWS_MAIN, ROWS_CORRECTION]);
+  }, [title, mode, includePos, activeItems, totalPages, columnMode, effectiveColumns, rowsPerPage, rowsPerColumn, pageCapacity]);
 
-  // 4K 高清下载
-  const handleDownloadImage = async () => {
+  // 导出当前页 PNG
+  const handleDownloadPage = async () => {
     try {
       setIsExporting(true);
-      setHasGenerated(true);
       const dataUrl = await generateDictationImage4K(currentPage);
       const link = document.createElement('a');
       link.download = `${title.trim() || '英语默写表'}_第${currentPage}页.png`;
@@ -557,40 +571,28 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
     }
   };
 
-  // 4K 高清复制到剪贴板
-  const handleCopyImage = async () => {
+  // 导出全部页 PNG，逐页串行生成后依次下载
+  const handleDownloadAll = async () => {
     try {
       setIsExporting(true);
-      setHasGenerated(true);
-      const dataUrl = await generateDictationImage4K(currentPage);
-      const res = await fetch(dataUrl);
-      const blob = await res.blob();
-      await navigator.clipboard.write([
-        new ClipboardItem({
-          'image/png': blob,
-        }),
-      ]);
-      setCopiedToast(true);
-      setTimeout(() => setCopiedToast(false), 2500);
+      for (let p = 1; p <= totalPages; p++) {
+        const dataUrl = await generateDictationImage4K(p);
+        const link = document.createElement('a');
+        link.download = `${title.trim() || '英语默写表'}_第${p}页.png`;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        // 给浏览器一点时间处理连续下载
+        await new Promise(r => setTimeout(r, 220));
+      }
     } catch (e) {
-      console.error('Failed to copy image to clipboard:', e);
+      console.error('Failed to export all pages:', e);
     } finally {
       setIsExporting(false);
     }
   };
 
-  // 打印功能
-  const handlePrint = () => {
-    window.print();
-  };
-
-  // 生成/刷新默写表效果
-  const handleTriggerGenerate = () => {
-    setHasGenerated(true);
-    setTimeout(() => {
-      previewContainerRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, 100);
-  };
 
   if (isWordSelectorOpen) {
     return (
@@ -932,61 +934,60 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
 
         {/* 下方动作按钮组 */}
         <div className="flex flex-col lg:flex-row items-center justify-between gap-4 pt-2">
-          <div className="text-xs sm:text-sm text-[#7A6D5E]">
-            当前总计 <strong>{items.length}</strong> 行，预计排版为 <strong>{totalPages}</strong> 页（每页最多 40 词 + 10 格独立订正区）
+          <div className="flex flex-wrap items-center gap-3">
+            {/* 列数切换：单列铺满 / 双列 */}
+            <div className="inline-flex items-center rounded-xl border border-[#DDD0BC] overflow-hidden bg-[#FAF5EE]">
+              <button
+                type="button"
+                onClick={() => { setColumnMode('single'); setCurrentPage(1); }}
+                className={`px-3.5 py-2 text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                  columnMode === 'single' ? 'bg-black text-white' : 'text-[#4A3E31] hover:bg-[#F0E6D8]'
+                }`}
+              >
+                单列
+              </button>
+              <button
+                type="button"
+                onClick={() => { setColumnMode('double'); setCurrentPage(1); }}
+                className={`px-3.5 py-2 text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                  columnMode === 'double' ? 'bg-black text-white' : 'text-[#4A3E31] hover:bg-[#F0E6D8]'
+                }`}
+              >
+                双列
+              </button>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto justify-end">
-            {/* 打印 */}
+            {/* 导出此页 */}
             <button
               type="button"
-              onClick={handlePrint}
-              className="px-4 py-2.5 rounded-xl bg-[#FAF5EE] hover:bg-[#F0E6D8] border border-[#DDD0BC] text-[#3A3026] text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
-              title="打印 A4 默写试卷"
-            >
-              <Printer className="w-4 h-4" />
-              <span>打印</span>
-            </button>
-
-            {/* 复制图片 */}
-            <button
-              type="button"
-              onClick={handleCopyImage}
+              onClick={handleDownloadPage}
               disabled={isExporting}
-              className="px-4 py-2.5 rounded-xl bg-[#FAF5EE] hover:bg-[#F0E6D8] border border-[#DDD0BC] text-[#3A3026] text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
-              title="复制 4K 超清默写表图片到剪贴板"
-            >
-              {copiedToast ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
-              <span>{copiedToast ? '已复制' : '复制图片'}</span>
-            </button>
-
-            {/* 生成效果 */}
-            <button
-              type="button"
-              onClick={handleTriggerGenerate}
-              className="px-5 py-2.5 rounded-xl bg-neutral-800 hover:bg-neutral-900 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer"
-            >
-              <Eye className="w-4 h-4" />
-              <span>{hasGenerated ? '更新效果' : '生成效果'}</span>
-            </button>
-
-            {/* 导出图片 */}
-            <button
-              type="button"
-              onClick={handleDownloadImage}
-              disabled={isExporting}
-              className="px-5 py-2.5 rounded-xl bg-black hover:bg-neutral-800 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all cursor-pointer"
-              title="导出 4K 超高清分辨率 PNG 默写表图片"
+              className="px-5 py-2.5 rounded-xl bg-black hover:bg-neutral-800 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all cursor-pointer disabled:opacity-60"
+              title="导出当前页的 4K PNG"
             >
               <Download className="w-4 h-4" />
-              <span>{isExporting ? '导出中...' : '导出图片'}</span>
+              <span>{isExporting ? '导出中...' : '导出此页'}</span>
+            </button>
+
+            {/* 导出全部 */}
+            <button
+              type="button"
+              onClick={handleDownloadAll}
+              disabled={isExporting}
+              className="px-5 py-2.5 rounded-xl bg-neutral-800 hover:bg-neutral-900 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer disabled:opacity-60"
+              title={`导出全部 ${totalPages} 页的 4K PNG`}
+            >
+              <Download className="w-4 h-4" />
+              <span>导出全部</span>
             </button>
           </div>
         </div>
       </div>
 
       {/* 核心第二区域：生成后的默写表（统一微软雅黑排版，英文单词字号加大醒目） */}
-      {hasGenerated && (
+      {(
         <div
           ref={previewContainerRef}
           className="bg-[#EBE7DF] p-3 sm:p-8 rounded-2xl border border-[#D8CEBF] flex flex-col items-center justify-center space-y-4 shadow-sm print-page-wrapper"
@@ -1039,158 +1040,67 @@ export const EnglishDictationSheet: React.FC<EnglishDictationSheetProps> = ({
                   </div>
                 )}
 
-                {/* 1. 主默写表（每页最多 40 词，左右两栏各 20 行） */}
-                <div className="grid grid-cols-2 border-t-2 border-l-2 border-black">
-                  {/* 主表左栏 (1 - 20) */}
-                  <div className="border-r border-b-2 border-black">
-                    {/* 表头 */}
-                    <div className={`grid ${includePos ? 'grid-cols-[38px_1.4fr_0.5fr_1.35fr]' : 'grid-cols-[38px_1.55fr_1.45fr]'} border-b border-black text-center font-bold text-xs sm:text-sm py-2 bg-white`}>
-                      <div className="border-r border-black"></div>
-                      <div className="border-r border-black">英文</div>
-                      {includePos && <div className="border-r border-black">词性</div>}
-                      <div>中文</div>
-                    </div>
-
-                    {/* 20 行数据 */}
-                    {Array.from({ length: ROWS_MAIN }).map((_, rIdx) => {
-                      const item = leftColumnItems[rIdx];
-                      const num = startIndex + rIdx + 1;
-                      return (
-                        <div
-                          key={`main_left_${rIdx}`}
-                          className={`grid ${includePos ? 'grid-cols-[38px_1.4fr_0.5fr_1.35fr]' : 'grid-cols-[38px_1.55fr_1.45fr]'} border-b border-black text-xs sm:text-sm min-h-[38px] items-center`}
-                        >
-                          {/* 序号：微软雅黑 */}
-                          <div className="border-r border-black text-center font-normal h-full flex items-center justify-center">
-                            {num}
-                          </div>
-                          {/* 英文内容：字号能大就大（加大为 text-sm sm:text-base font-semibold，观看极佳） */}
-                          <div className="border-r border-black px-2 py-1 leading-tight h-full flex items-center">
-                            {(mode === 'en_to_zh' || mode === 'all_filled') && item?.word && (
-                              <span className="break-words line-clamp-2 text-sm sm:text-[15px] font-semibold tracking-wide">
-                                {item.word}
-                              </span>
-                            )}
-                          </div>
-                          {/* 词性：微软雅黑 */}
-                          {includePos && (
-                            <div className="border-r border-black px-1 text-center text-xs h-full flex items-center justify-center">
-                              {mode === 'all_filled' && item?.pos}
-                            </div>
-                          )}
-                          {/* 中文内容：微软雅黑 */}
-                          <div className="px-2 py-1 leading-tight h-full flex items-center">
-                            {(mode === 'zh_to_en' || mode === 'all_filled') && item?.meaning && (
-                              <span className="break-words line-clamp-2 text-xs sm:text-sm font-normal">
-                                {item.meaning}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* 主表右栏 (21 - 40) */}
-                  <div className="border-r-2 border-b-2 border-black">
-                    {/* 表头 */}
-                    <div className={`grid ${includePos ? 'grid-cols-[38px_1.4fr_0.5fr_1.35fr]' : 'grid-cols-[38px_1.55fr_1.45fr]'} border-b border-black text-center font-bold text-xs sm:text-sm py-2 bg-white`}>
-                      <div className="border-r border-black"></div>
-                      <div className="border-r border-black">英文</div>
-                      {includePos && <div className="border-r border-black">词性</div>}
-                      <div>中文</div>
-                    </div>
-
-                    {/* 20 行数据 */}
-                    {Array.from({ length: ROWS_MAIN }).map((_, rIdx) => {
-                      const item = rightColumnItems[rIdx];
-                      const num = startIndex + ROWS_MAIN + rIdx + 1;
-                      return (
-                        <div
-                          key={`main_right_${rIdx}`}
-                          className={`grid ${includePos ? 'grid-cols-[38px_1.4fr_0.5fr_1.35fr]' : 'grid-cols-[38px_1.55fr_1.45fr]'} border-b border-black text-xs sm:text-sm min-h-[38px] items-center`}
-                        >
-                          <div className="border-r border-black text-center font-normal h-full flex items-center justify-center">
-                            {num}
-                          </div>
-                          <div className="border-r border-black px-2 py-1 leading-tight h-full flex items-center">
-                            {(mode === 'en_to_zh' || mode === 'all_filled') && item?.word && (
-                              <span className="break-words line-clamp-2 text-sm sm:text-[15px] font-semibold tracking-wide">
-                                {item.word}
-                              </span>
-                            )}
-                          </div>
-                          {includePos && (
-                            <div className="border-r border-black px-1 text-center text-xs h-full flex items-center justify-center">
-                              {mode === 'all_filled' && item?.pos}
-                            </div>
-                          )}
-                          <div className="px-2 py-1 leading-tight h-full flex items-center">
-                            {(mode === 'zh_to_en' || mode === 'all_filled') && item?.meaning && (
-                              <span className="break-words line-clamp-2 text-xs sm:text-sm font-normal">
-                                {item.meaning}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              {/* 2. 下方独立表格：错题订正区（共 10 格，双栏各 5 行） */}
-              <div className="mt-6">
-                <div className="font-bold text-xs sm:text-sm pb-1.5 flex items-center gap-1.5 text-black">
-                  <span>【错题订正区】</span>
-                </div>
-
-                <div className="grid grid-cols-2 border-t-2 border-l-2 border-black">
-                  {/* 订正表左栏 (5 格) */}
-                  <div className="border-r border-b-2 border-black">
-                    <div className={`grid ${includePos ? 'grid-cols-[38px_1.4fr_0.5fr_1.35fr]' : 'grid-cols-[38px_1.55fr_1.45fr]'} border-b border-black text-center font-bold text-xs py-1.5 bg-white`}>
-                      <div className="border-r border-black"></div>
-                      <div className="border-r border-black">英文</div>
-                      {includePos && <div className="border-r border-black">词性</div>}
-                      <div>中文</div>
-                    </div>
-                    {Array.from({ length: ROWS_CORRECTION }).map((_, rIdx) => (
+                {/* 主默写表：按当前列数铺满整页，先铺满第一列再进第二列 */}
+                <div
+                  className="border-t-2 border-l-2 border-black grid"
+                  style={{ gridTemplateColumns: `repeat(${effectiveColumns}, minmax(0, 1fr))` }}
+                >
+                  {Array.from({ length: effectiveColumns }).map((_, colIdx) => {
+                    const colItems = columnItems[colIdx] ?? [];
+                    return (
                       <div
-                        key={`corr_left_${rIdx}`}
-                        className={`grid ${includePos ? 'grid-cols-[38px_1.4fr_0.5fr_1.35fr]' : 'grid-cols-[38px_1.55fr_1.45fr]'} border-b border-black text-xs min-h-[36px] items-center`}
+                        key={`main_col_${colIdx}`}
+                        className={
+                          colIdx === effectiveColumns - 1
+                            ? 'border-r-2 border-b-2 border-black'
+                            : 'border-r border-b-2 border-black'
+                        }
                       >
-                        <div className="border-r border-black text-center text-[11px] h-full flex items-center justify-center">
-                          订{rIdx + 1}
+                        {/* 表头 */}
+                        <div className={`grid ${includePos ? 'grid-cols-[38px_1.4fr_0.5fr_1.35fr]' : 'grid-cols-[38px_1.55fr_1.45fr]'} border-b border-black text-center font-bold text-xs sm:text-sm py-2 bg-white`}>
+                          <div className="border-r border-black"></div>
+                          <div className="border-r border-black">英文</div>
+                          {includePos && <div className="border-r border-black">词性</div>}
+                          <div>中文</div>
                         </div>
-                        <div className="border-r border-black px-2 h-full"></div>
-                        {includePos && <div className="border-r border-black px-1 h-full"></div>}
-                        <div className="px-2 h-full"></div>
-                      </div>
-                    ))}
-                  </div>
 
-                  {/* 订正表右栏 (5 格) */}
-                  <div className="border-r-2 border-b-2 border-black">
-                    <div className={`grid ${includePos ? 'grid-cols-[38px_1.4fr_0.5fr_1.35fr]' : 'grid-cols-[38px_1.55fr_1.45fr]'} border-b border-black text-center font-bold text-xs py-1.5 bg-white`}>
-                      <div className="border-r border-black"></div>
-                      <div className="border-r border-black">英文</div>
-                      {includePos && <div className="border-r border-black">词性</div>}
-                      <div>中文</div>
-                    </div>
-                    {Array.from({ length: ROWS_CORRECTION }).map((_, rIdx) => (
-                      <div
-                        key={`corr_right_${rIdx}`}
-                        className={`grid ${includePos ? 'grid-cols-[38px_1.4fr_0.5fr_1.35fr]' : 'grid-cols-[38px_1.55fr_1.45fr]'} border-b border-black text-xs min-h-[36px] items-center`}
-                      >
-                        <div className="border-r border-black text-center text-[11px] h-full flex items-center justify-center">
-                          订{rIdx + 6}
-                        </div>
-                        <div className="border-r border-black px-2 h-full"></div>
-                        {includePos && <div className="border-r border-black px-1 h-full"></div>}
-                        <div className="px-2 h-full"></div>
+                        {/* 铺满整页的行：不足补空行，保证表格一直画到页底 */}
+                        {Array.from({ length: rowsPerPage }).map((_, rIdx) => {
+                          const item = colItems[rIdx];
+                          const num = startIndex + colIdx * rowsPerColumn + rIdx + 1;
+                          return (
+                            <div
+                              key={`main_col_${colIdx}_row_${rIdx}`}
+                              className={`grid ${includePos ? 'grid-cols-[38px_1.4fr_0.5fr_1.35fr]' : 'grid-cols-[38px_1.55fr_1.45fr]'} border-b border-black text-xs sm:text-sm min-h-[38px] items-center`}
+                            >
+                              <div className="border-r border-black text-center font-normal h-full flex items-center justify-center">
+                                {item ? num : ''}
+                              </div>
+                              <div className="border-r border-black px-2 py-1 leading-tight h-full flex items-center">
+                                {(mode === 'en_to_zh' || mode === 'all_filled') && item?.word && (
+                                  <span className="break-words line-clamp-2 text-sm sm:text-[15px] font-semibold tracking-wide">
+                                    {item.word}
+                                  </span>
+                                )}
+                              </div>
+                              {includePos && (
+                                <div className="border-r border-black px-1 text-center text-xs h-full flex items-center justify-center">
+                                  {mode === 'all_filled' && item?.pos}
+                                </div>
+                              )}
+                              <div className="px-2 py-1 leading-tight h-full flex items-center">
+                                {(mode === 'zh_to_en' || mode === 'all_filled') && item?.meaning && (
+                                  <span className="break-words line-clamp-2 text-xs sm:text-sm font-normal">
+                                    {item.meaning}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
-                    ))}
-                  </div>
+                    );
+                  })}
                 </div>
               </div>
             </div>

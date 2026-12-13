@@ -474,6 +474,8 @@ export const EnglishReadingVocabTool: React.FC<EnglishReadingVocabToolProps> = (
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [copiedToast, setCopiedToast] = useState<boolean>(false);
   const [exportError, setExportError] = useState<string | null>(null);
+  // 当前预览页（1 起算），供「导出此页」使用
+  const [currentPage, setCurrentPage] = useState<number>(1);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -827,14 +829,18 @@ export const EnglishReadingVocabTool: React.FC<EnglishReadingVocabToolProps> = (
     ]
   );
 
-  const handleDownloadImages = async () => {
+  // scope = 'page' 只导出当前预览页，'all' 导出全部页
+  const handleDownloadImages = async (scope: 'page' | 'all' = 'all') => {
     if (pageCount === 0) return;
     try {
       setIsExporting(true);
       setExportError(null);
       const baseName = bookTitle.trim() || '英语阅读生词背诵纸';
 
-      for (let i = 0; i < pageCount; i++) {
+      const startIndex = scope === 'page' ? Math.min(Math.max(currentPage - 1, 0), pageCount - 1) : 0;
+      const endIndex = scope === 'page' ? startIndex + 1 : pageCount;
+
+      for (let i = startIndex; i < endIndex; i++) {
         const dataUrl = renderPageToCanvasDataUrl(i, pageCount);
         const link = document.createElement('a');
         link.download =
@@ -843,41 +849,16 @@ export const EnglishReadingVocabTool: React.FC<EnglishReadingVocabToolProps> = (
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        if (i < pageCount - 1) {
+        if (i < endIndex - 1) {
           await new Promise((r) => setTimeout(r, 150));
         }
       }
     } catch (err) {
       console.error('Export failed:', err);
-      setExportError('图片导出失败，请重试或使用系统打印。');
+      setExportError('图片导出失败，请重试。');
     } finally {
       setIsExporting(false);
     }
-  };
-
-  const handleCopyFirstPageImage = async () => {
-    if (pageCount === 0) return;
-    try {
-      setIsExporting(true);
-      setExportError(null);
-      const dataUrl = renderPageToCanvasDataUrl(0, pageCount);
-      const res = await fetch(dataUrl);
-      const blob = await res.blob();
-      await navigator.clipboard.write([
-        new ClipboardItem({ 'image/png': blob }),
-      ]);
-      setCopiedToast(true);
-      setTimeout(() => setCopiedToast(false), 2400);
-    } catch (err) {
-      console.error('Copy failed:', err);
-      setExportError('复制图片失败，请直接点击「导出图片」下载。');
-    } finally {
-      setIsExporting(false);
-    }
-  };
-
-  const handlePrint = () => {
-    window.print();
   };
 
   return (
@@ -1300,6 +1281,35 @@ export const EnglishReadingVocabTool: React.FC<EnglishReadingVocabToolProps> = (
               </div>
 
               <div className="lg:col-span-8 flex flex-wrap items-center justify-start lg:justify-end gap-2">
+                {/* 列数切换：单列铺满 / 双列 */}
+                <div className="flex items-center gap-1 bg-[#FAF6EE] p-1 rounded-xl border border-[#E5DACB]">
+                  <span className="text-xs font-bold text-[#5A4D3E] px-1">列数：</span>
+                  <button
+                    type="button"
+                    onClick={() => { setColumnMode('single'); setCurrentPage(1); }}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                      columnMode === 'single'
+                        ? 'bg-black text-white shadow-2xs'
+                        : 'text-[#5A4D3E] hover:bg-white/70'
+                    }`}
+                    title="单列铺满整页，行距略宽"
+                  >
+                    单列
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setColumnMode('double'); setCurrentPage(1); }}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                      columnMode === 'double'
+                        ? 'bg-black text-white shadow-2xs'
+                        : 'text-[#5A4D3E] hover:bg-white/70'
+                    }`}
+                    title="双列排版"
+                  >
+                    双列
+                  </button>
+                </div>
+
                 {/* 流向控制（从左到右 / 铺满左列再填右列） */}
                 <div className="flex items-center gap-1 bg-[#FAF6EE] p-1 rounded-xl border border-[#E5DACB]">
                   <span className="text-xs font-bold text-[#5A4D3E] px-1">流向：</span>
@@ -1380,38 +1390,25 @@ export const EnglishReadingVocabTool: React.FC<EnglishReadingVocabToolProps> = (
                   ))}
                 </div>
 
-                {/* 打印操作按钮 */}
+                {/* 导出操作按钮 */}
                 <div className="flex items-center gap-1.5 ml-auto sm:ml-0">
                   <button
                     type="button"
-                    onClick={handlePrint}
-                    disabled={selectedWordsCount === 0}
-                    className="px-3 py-1.5 rounded-xl bg-[#FAF5EE] hover:bg-[#EFE5D5] border border-[#DDD0BC] text-xs font-bold text-black flex items-center gap-1 cursor-pointer disabled:opacity-40"
-                  >
-                    <Printer className="w-3.5 h-3.5" />
-                    <span>打印</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleCopyFirstPageImage}
-                    disabled={selectedWordsCount === 0 || isExporting}
-                    className="px-3 py-1.5 rounded-xl bg-[#FAF5EE] hover:bg-[#EFE5D5] border border-[#DDD0BC] text-xs font-bold text-black flex items-center gap-1 cursor-pointer disabled:opacity-40"
-                  >
-                    {copiedToast ? (
-                      <Check className="w-3.5 h-3.5 text-emerald-600" />
-                    ) : (
-                      <Copy className="w-3.5 h-3.5" />
-                    )}
-                    <span>{copiedToast ? '已复制' : '复制图'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleDownloadImages}
+                    onClick={() => handleDownloadImages('page')}
                     disabled={selectedWordsCount === 0 || isExporting}
                     className="px-3.5 py-1.5 rounded-xl bg-black hover:bg-neutral-800 text-white text-xs font-bold flex items-center gap-1 shadow-sm cursor-pointer disabled:opacity-40"
                   >
                     <Download className="w-3.5 h-3.5" />
-                    <span>{isExporting ? '生成中...' : '导出4K图'}</span>
+                    <span>{isExporting ? '生成中...' : '导出此页'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadImages('all')}
+                    disabled={selectedWordsCount === 0 || isExporting}
+                    className="px-3.5 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-900 text-white text-xs font-bold flex items-center gap-1 shadow-sm cursor-pointer disabled:opacity-40"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>导出全部</span>
                   </button>
                 </div>
               </div>
