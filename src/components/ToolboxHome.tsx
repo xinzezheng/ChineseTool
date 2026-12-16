@@ -18,6 +18,8 @@ import {
   FileCheck,
   FlaskConical,
   BookMarked,
+  ClipboardList,
+  BookText,
   Sun,
   Moon
 } from 'lucide-react';
@@ -30,6 +32,8 @@ export type ToolType =
   | 'english'
   | 'english-reading-vocab'
   | 'daofa-choice'
+  | 'daofa-essay'
+  | 'daofa-outline'
   | 'timeline'
   | 'history-territory'
   | 'history-system'
@@ -167,6 +171,38 @@ const ALL_TOOLS: ToolDefinition[] = [
     subjectName: '道法',
     actionText: '开始练习',
     icon: Scale,
+    accentColor: {
+      bg: 'bg-blue-50',
+      border: 'border-blue-200',
+      text: 'text-blue-700',
+      hoverBorder: 'hover:border-blue-600',
+      badge: 'bg-blue-50 text-blue-700 border-blue-200',
+      actionText: 'text-blue-700 group-hover:text-blue-800',
+    },
+  },
+  {
+    id: 'daofa-essay',
+    title: '道法大题',
+    subject: 'politics',
+    subjectName: '道法',
+    actionText: '查看大题',
+    icon: ClipboardList,
+    accentColor: {
+      bg: 'bg-blue-50',
+      border: 'border-blue-200',
+      text: 'text-blue-700',
+      hoverBorder: 'hover:border-blue-600',
+      badge: 'bg-blue-50 text-blue-700 border-blue-200',
+      actionText: 'text-blue-700 group-hover:text-blue-800',
+    },
+  },
+  {
+    id: 'daofa-outline',
+    title: '道法知识提纲',
+    subject: 'politics',
+    subjectName: '道法',
+    actionText: '查阅提纲',
+    icon: BookText,
     accentColor: {
       bg: 'bg-blue-50',
       border: 'border-blue-200',

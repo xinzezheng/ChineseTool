@@ -7279,5 +7279,6472 @@ export const WENYAN_ZICI_QUIZ_BANK: ZiciChoiceQuestion[] = [
     ],
     "answerBrief": "同“毋”，不要",
     "isTongjia": true
-  }
+  },
+  {
+    "id": "zc-q-415",
+    "word": "差",
+    "articleId": "g7-v1-01",
+    "articleTitle": "陈太丘与友期行",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "撒盐空中【差】可拟",
+    "options": [
+      "大体",
+      "如",
+      "乘着",
+      "舍弃",
+      "拉",
+      "正午"
+    ],
+    "answerBrief": "大体"
+  },
+  {
+    "id": "zc-q-416",
+    "word": "拟",
+    "articleId": "g7-v1-01",
+    "articleTitle": "陈太丘与友期行",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "撒盐空中差可【拟】",
+    "options": [
+      "相比",
+      "乘着",
+      "舍弃",
+      "拉",
+      "正午",
+      "大体"
+    ],
+    "answerBrief": "相比"
+  },
+  {
+    "id": "zc-q-417",
+    "word": "若",
+    "articleId": "g7-v1-01",
+    "articleTitle": "陈太丘与友期行",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "未【若】柳絮因风起",
+    "options": [
+      "如",
+      "舍弃",
+      "拉",
+      "正午",
+      "大体",
+      "相比"
+    ],
+    "answerBrief": "如"
+  },
+  {
+    "id": "zc-q-418",
+    "word": "因",
+    "articleId": "g7-v1-01",
+    "articleTitle": "陈太丘与友期行",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "未若柳絮【因】风起",
+    "options": [
+      "乘着",
+      "拉",
+      "正午",
+      "大体",
+      "相比",
+      "如"
+    ],
+    "answerBrief": "乘着"
+  },
+  {
+    "id": "zc-q-419",
+    "word": "委",
+    "articleId": "g7-v1-01",
+    "articleTitle": "陈太丘与友期行",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "与人期行，相【委】而去",
+    "options": [
+      "舍弃",
+      "正午",
+      "大体",
+      "相比",
+      "如",
+      "乘着"
+    ],
+    "answerBrief": "舍弃"
+  },
+  {
+    "id": "zc-q-420",
+    "word": "引",
+    "articleId": "g7-v1-01",
+    "articleTitle": "陈太丘与友期行",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "友人惭，下车【引】之。元方入门不顾",
+    "options": [
+      "拉",
+      "大体",
+      "相比",
+      "如",
+      "乘着",
+      "舍弃"
+    ],
+    "answerBrief": "拉"
+  },
+  {
+    "id": "zc-q-421",
+    "word": "日中",
+    "articleId": "g7-v1-01",
+    "articleTitle": "陈太丘与友期行",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "【日中】不至，则是无信；对子骂父，则是无礼",
+    "options": [
+      "正午",
+      "相比",
+      "如",
+      "乘着",
+      "舍弃",
+      "拉"
+    ],
+    "answerBrief": "正午"
+  },
+  {
+    "id": "zc-q-422",
+    "word": "时",
+    "articleId": "g7-v1-02",
+    "articleTitle": "〈论语〉十二章",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "学而【时】习之，不亦说乎",
+    "options": [
+      "按时",
+      "凭",
+      "舍弃",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "按时"
+  },
+  {
+    "id": "zc-q-423",
+    "word": "知",
+    "articleId": "g7-v1-02",
+    "articleTitle": "〈论语〉十二章",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "人不【知】而不愠，不亦君子乎",
+    "options": [
+      "了解",
+      "在其中",
+      "平民",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "了解"
+  },
+  {
+    "id": "zc-q-424",
+    "word": "新",
+    "articleId": "g7-v1-02",
+    "articleTitle": "〈论语〉十二章",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "温故而知【新】，可以为师矣",
+    "options": [
+      "新的理解体会",
+      "优点",
+      "志向",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "新的理解体会"
+  },
+  {
+    "id": "zc-q-425",
+    "word": "以",
+    "articleId": "g7-v1-02",
+    "articleTitle": "〈论语〉十二章",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "温故而知新，可【以】为师矣",
+    "options": [
+      "凭",
+      "学习",
+      "恳切",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "凭"
+  },
+  {
+    "id": "zc-q-426",
+    "word": "焉",
+    "articleId": "g7-v1-02",
+    "articleTitle": "〈论语〉十二章",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "三人行，必有我师【焉】。择其善者而从之，其不善者而改之",
+    "options": [
+      "在其中",
+      "改正",
+      "当前",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "在其中"
+  },
+  {
+    "id": "zc-q-427",
+    "word": "善",
+    "articleId": "g7-v1-02",
+    "articleTitle": "〈论语〉十二章",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "三人行，必有我师焉。择其【善】者而从之，其不善者而改之",
+    "options": [
+      "优点",
+      "流逝",
+      "按时",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "优点"
+  },
+  {
+    "id": "zc-q-428",
+    "word": "从",
+    "articleId": "g7-v1-02",
+    "articleTitle": "〈论语〉十二章",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "三人行，必有我师焉。择其善者而【从】之，其不善者而改之",
+    "options": [
+      "学习",
+      "这",
+      "了解",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "学习"
+  },
+  {
+    "id": "zc-q-429",
+    "word": "改",
+    "articleId": "g7-v1-02",
+    "articleTitle": "〈论语〉十二章",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "三人行，必有我师焉。择其善者而从之，其不善者而【改】之",
+    "options": [
+      "改正",
+      "舍弃",
+      "新的理解体会",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "改正"
+  },
+  {
+    "id": "zc-q-430",
+    "word": "逝",
+    "articleId": "g7-v1-02",
+    "articleTitle": "〈论语〉十二章",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "【逝】者如斯夫，不舍昼夜",
+    "options": [
+      "流逝",
+      "平民",
+      "凭",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "流逝"
+  },
+  {
+    "id": "zc-q-431",
+    "word": "斯",
+    "articleId": "g7-v1-02",
+    "articleTitle": "〈论语〉十二章",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "逝者如【斯】夫，不舍昼夜",
+    "options": [
+      "这",
+      "志向",
+      "在其中",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "这"
+  },
+  {
+    "id": "zc-q-432",
+    "word": "舍",
+    "articleId": "g7-v1-02",
+    "articleTitle": "〈论语〉十二章",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "逝者如斯夫，不【舍】昼夜",
+    "options": [
+      "舍弃",
+      "恳切",
+      "优点",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "舍弃"
+  },
+  {
+    "id": "zc-q-433",
+    "word": "匹夫",
+    "articleId": "g7-v1-02",
+    "articleTitle": "〈论语〉十二章",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "三军可夺帅也，【匹夫】不可夺志也",
+    "options": [
+      "平民",
+      "当前",
+      "学习",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "平民"
+  },
+  {
+    "id": "zc-q-434",
+    "word": "志",
+    "articleId": "g7-v1-02",
+    "articleTitle": "〈论语〉十二章",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "三军可夺帅也，匹夫不可夺【志】也",
+    "options": [
+      "志向",
+      "按时",
+      "改正",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "志向"
+  },
+  {
+    "id": "zc-q-435",
+    "word": "切",
+    "articleId": "g7-v1-02",
+    "articleTitle": "〈论语〉十二章",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "博学而笃志，【切】问而近思，仁在其中矣",
+    "options": [
+      "恳切",
+      "了解",
+      "流逝",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "恳切"
+  },
+  {
+    "id": "zc-q-436",
+    "word": "近",
+    "articleId": "g7-v1-02",
+    "articleTitle": "〈论语〉十二章",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "博学而笃志，切问而【近】思，仁在其中矣",
+    "options": [
+      "当前",
+      "新的理解体会",
+      "这",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "当前"
+  },
+  {
+    "id": "zc-q-437",
+    "word": "以",
+    "articleId": "g7-v1-03",
+    "articleTitle": "诫子书",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "静【以】修身，俭以养德",
+    "options": [
+      "来",
+      "振奋",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "来"
+  },
+  {
+    "id": "zc-q-438",
+    "word": "淡泊",
+    "articleId": "g7-v1-03",
+    "articleTitle": "诫子书",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "非【淡泊】无以明志，非宁静无以致远",
+    "options": [
+      "内心恬淡",
+      "消失",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "内心恬淡"
+  },
+  {
+    "id": "zc-q-439",
+    "word": "明",
+    "articleId": "g7-v1-03",
+    "articleTitle": "诫子书",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "非淡泊无以【明】志，非宁静无以致远",
+    "options": [
+      "明确",
+      "最终",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "明确"
+  },
+  {
+    "id": "zc-q-440",
+    "word": "致远",
+    "articleId": "g7-v1-03",
+    "articleTitle": "诫子书",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "非淡泊无以明志，非宁静无以【致远】",
+    "options": [
+      "达到远大目标",
+      "凋落衰残",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "达到远大目标"
+  },
+  {
+    "id": "zc-q-441",
+    "word": "励",
+    "articleId": "g7-v1-03",
+    "articleTitle": "诫子书",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "淫慢则不能【励】精，险躁则不能治性",
+    "options": [
+      "振奋",
+      "来",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "振奋"
+  },
+  {
+    "id": "zc-q-442",
+    "word": "去",
+    "articleId": "g7-v1-03",
+    "articleTitle": "诫子书",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "年与时驰，意与日【去】，遂成枯落",
+    "options": [
+      "消失",
+      "内心恬淡",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "消失"
+  },
+  {
+    "id": "zc-q-443",
+    "word": "遂",
+    "articleId": "g7-v1-03",
+    "articleTitle": "诫子书",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "年与时驰，意与日去，【遂】成枯落",
+    "options": [
+      "最终",
+      "明确",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "最终"
+  },
+  {
+    "id": "zc-q-444",
+    "word": "枯落",
+    "articleId": "g7-v1-03",
+    "articleTitle": "诫子书",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "年与时驰，意与日去，遂成【枯落】",
+    "options": [
+      "凋落衰残",
+      "达到远大目标",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "凋落衰残"
+  },
+  {
+    "id": "zc-q-445",
+    "word": "少时",
+    "articleId": "g7-v1-04",
+    "articleTitle": "狼",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "【少时】，一狼径去，其一犬坐于前",
+    "options": [
+      "一会儿",
+      "悠闲",
+      "闭眼",
+      "径直",
+      "欺骗手段",
+      "打洞"
+    ],
+    "answerBrief": "一会儿"
+  },
+  {
+    "id": "zc-q-446",
+    "word": "径",
+    "articleId": "g7-v1-04",
+    "articleTitle": "狼",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "少时，一狼【径】去，其一犬坐于前",
+    "options": [
+      "径直",
+      "打洞",
+      "神情",
+      "像狗似的",
+      "罢了",
+      "从通道"
+    ],
+    "answerBrief": "径直"
+  },
+  {
+    "id": "zc-q-447",
+    "word": "犬",
+    "articleId": "g7-v1-04",
+    "articleTitle": "狼",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "少时，一狼径去，其一【犬】坐于前",
+    "options": [
+      "像狗似的",
+      "从通道",
+      "悠闲",
+      "闭眼",
+      "一会儿",
+      "欺骗手段"
+    ],
+    "answerBrief": "像狗似的"
+  },
+  {
+    "id": "zc-q-448",
+    "word": "瞑",
+    "articleId": "g7-v1-04",
+    "articleTitle": "狼",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "目似【瞑】，意暇甚",
+    "options": [
+      "闭眼",
+      "欺骗手段",
+      "打洞",
+      "神情",
+      "径直",
+      "罢了"
+    ],
+    "answerBrief": "闭眼"
+  },
+  {
+    "id": "zc-q-449",
+    "word": "意",
+    "articleId": "g7-v1-04",
+    "articleTitle": "狼",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "目似瞑，【意】暇甚",
+    "options": [
+      "神情",
+      "罢了",
+      "从通道",
+      "悠闲",
+      "像狗似的",
+      "一会儿"
+    ],
+    "answerBrief": "神情"
+  },
+  {
+    "id": "zc-q-450",
+    "word": "暇",
+    "articleId": "g7-v1-04",
+    "articleTitle": "狼",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "目似瞑，意【暇】甚",
+    "options": [
+      "悠闲",
+      "一会儿",
+      "欺骗手段",
+      "打洞",
+      "闭眼",
+      "径直"
+    ],
+    "answerBrief": "悠闲"
+  },
+  {
+    "id": "zc-q-451",
+    "word": "洞",
+    "articleId": "g7-v1-04",
+    "articleTitle": "狼",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "一狼【洞】其中，意将隧入以攻其后也",
+    "options": [
+      "打洞",
+      "径直",
+      "罢了",
+      "从通道",
+      "神情",
+      "像狗似的"
+    ],
+    "answerBrief": "打洞"
+  },
+  {
+    "id": "zc-q-452",
+    "word": "隧",
+    "articleId": "g7-v1-04",
+    "articleTitle": "狼",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "一狼洞其中，意将【隧】入以攻其后也",
+    "options": [
+      "从通道",
+      "像狗似的",
+      "一会儿",
+      "欺骗手段",
+      "悠闲",
+      "闭眼"
+    ],
+    "answerBrief": "从通道"
+  },
+  {
+    "id": "zc-q-453",
+    "word": "变诈",
+    "articleId": "g7-v1-04",
+    "articleTitle": "狼",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "禽兽之【变诈】几何哉？止增笑耳",
+    "options": [
+      "欺骗手段",
+      "闭眼",
+      "径直",
+      "罢了",
+      "打洞",
+      "神情"
+    ],
+    "answerBrief": "欺骗手段"
+  },
+  {
+    "id": "zc-q-454",
+    "word": "耳",
+    "articleId": "g7-v1-04",
+    "articleTitle": "狼",
+    "gradeLabel": "七年级上册",
+    "sentenceWithMark": "禽兽之变诈几何哉？止增笑【耳】",
+    "options": [
+      "罢了",
+      "神情",
+      "像狗似的",
+      "一会儿",
+      "从通道",
+      "悠闲"
+    ],
+    "answerBrief": "罢了"
+  },
+  {
+    "id": "zc-q-455",
+    "word": "卿",
+    "articleId": "g7-v2-01",
+    "articleTitle": "孙权劝学",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "【卿】今当涂掌事，不可不学",
+    "options": [
+      "你",
+      "用新眼光看待",
+      "不再是",
+      "才干谋略",
+      "罢了",
+      "历史"
+    ],
+    "answerBrief": "你"
+  },
+  {
+    "id": "zc-q-456",
+    "word": "当涂",
+    "articleId": "g7-v2-01",
+    "articleTitle": "孙权劝学",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "卿今【当涂】掌事，不可不学",
+    "options": [
+      "当权",
+      "你",
+      "用新眼光看待",
+      "不再是",
+      "才干谋略",
+      "罢了"
+    ],
+    "answerBrief": "当权"
+  },
+  {
+    "id": "zc-q-457",
+    "word": "掌事",
+    "articleId": "g7-v2-01",
+    "articleTitle": "孙权劝学",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "卿今当涂【掌事】，不可不学",
+    "options": [
+      "掌事",
+      "当权",
+      "你",
+      "用新眼光看待",
+      "不再是",
+      "才干谋略"
+    ],
+    "answerBrief": "掌事"
+  },
+  {
+    "id": "zc-q-458",
+    "word": "但",
+    "articleId": "g7-v2-01",
+    "articleTitle": "孙权劝学",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "【但】当涉猎，见往事耳",
+    "options": [
+      "只是",
+      "掌事",
+      "当权",
+      "你",
+      "用新眼光看待",
+      "不再是"
+    ],
+    "answerBrief": "只是"
+  },
+  {
+    "id": "zc-q-459",
+    "word": "往事",
+    "articleId": "g7-v2-01",
+    "articleTitle": "孙权劝学",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "但当涉猎，见【往事】耳",
+    "options": [
+      "历史",
+      "只是",
+      "掌事",
+      "当权",
+      "你",
+      "用新眼光看待"
+    ],
+    "answerBrief": "历史"
+  },
+  {
+    "id": "zc-q-460",
+    "word": "耳",
+    "articleId": "g7-v2-01",
+    "articleTitle": "孙权劝学",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "但当涉猎，见往事【耳】",
+    "options": [
+      "罢了",
+      "历史",
+      "只是",
+      "掌事",
+      "当权",
+      "你"
+    ],
+    "answerBrief": "罢了"
+  },
+  {
+    "id": "zc-q-461",
+    "word": "才略",
+    "articleId": "g7-v2-01",
+    "articleTitle": "孙权劝学",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "卿今者【才略】，非复吴下阿蒙",
+    "options": [
+      "才干谋略",
+      "罢了",
+      "历史",
+      "只是",
+      "掌事",
+      "当权"
+    ],
+    "answerBrief": "才干谋略"
+  },
+  {
+    "id": "zc-q-462",
+    "word": "非复",
+    "articleId": "g7-v2-01",
+    "articleTitle": "孙权劝学",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "卿今者才略，【非复】吴下阿蒙",
+    "options": [
+      "不再是",
+      "才干谋略",
+      "罢了",
+      "历史",
+      "只是",
+      "掌事"
+    ],
+    "answerBrief": "不再是"
+  },
+  {
+    "id": "zc-q-463",
+    "word": "刮目相待",
+    "articleId": "g7-v2-01",
+    "articleTitle": "孙权劝学",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "士别三日，即更【刮目相待】",
+    "options": [
+      "用新眼光看待",
+      "不再是",
+      "才干谋略",
+      "罢了",
+      "历史",
+      "只是"
+    ],
+    "answerBrief": "用新眼光看待"
+  },
+  {
+    "id": "zc-q-464",
+    "word": "戎机",
+    "articleId": "g7-v2-02",
+    "articleTitle": "木兰诗",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "万里赴【戎机】，关山度若飞",
+    "options": [
+      "战事",
+      "身经百战",
+      "北方",
+      "铠甲",
+      "越过",
+      "打更声"
+    ],
+    "answerBrief": "战事"
+  },
+  {
+    "id": "zc-q-465",
+    "word": "度",
+    "articleId": "g7-v2-02",
+    "articleTitle": "木兰诗",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "万里赴戎机，关山【度】若飞",
+    "options": [
+      "越过",
+      "战事",
+      "打更声",
+      "身经百战",
+      "北方",
+      "铠甲"
+    ],
+    "answerBrief": "越过"
+  },
+  {
+    "id": "zc-q-466",
+    "word": "朔",
+    "articleId": "g7-v2-02",
+    "articleTitle": "木兰诗",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "【朔】气传金柝，寒光照铁衣",
+    "options": [
+      "北方",
+      "越过",
+      "铠甲",
+      "战事",
+      "打更声",
+      "身经百战"
+    ],
+    "answerBrief": "北方"
+  },
+  {
+    "id": "zc-q-467",
+    "word": "金柝",
+    "articleId": "g7-v2-02",
+    "articleTitle": "木兰诗",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "朔气传【金柝】，寒光照铁衣",
+    "options": [
+      "打更声",
+      "北方",
+      "身经百战",
+      "越过",
+      "铠甲",
+      "战事"
+    ],
+    "answerBrief": "打更声"
+  },
+  {
+    "id": "zc-q-468",
+    "word": "铁衣",
+    "articleId": "g7-v2-02",
+    "articleTitle": "木兰诗",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "朔气传金柝，寒光照【铁衣】",
+    "options": [
+      "铠甲",
+      "打更声",
+      "战事",
+      "北方",
+      "身经百战",
+      "越过"
+    ],
+    "answerBrief": "铠甲"
+  },
+  {
+    "id": "zc-q-469",
+    "word": "百战",
+    "articleId": "g7-v2-02",
+    "articleTitle": "木兰诗",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "将军【百战】死，壮士十年归",
+    "options": [
+      "身经百战",
+      "铠甲",
+      "越过",
+      "打更声",
+      "战事",
+      "北方"
+    ],
+    "answerBrief": "身经百战"
+  },
+  {
+    "id": "zc-q-470",
+    "word": "善",
+    "articleId": "g7-v2-03",
+    "articleTitle": "卖油翁",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "陈康肃公【善】射，当世无双，公亦以此自矜",
+    "options": [
+      "擅长",
+      "只是",
+      "自夸",
+      "没有别的奥妙",
+      "凄凉",
+      "清清楚楚"
+    ],
+    "answerBrief": "擅长"
+  },
+  {
+    "id": "zc-q-471",
+    "word": "自矜",
+    "articleId": "g7-v2-03",
+    "articleTitle": "卖油翁",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "陈康肃公善射，当世无双，公亦以此【自矜】",
+    "options": [
+      "自夸",
+      "擅长",
+      "没有别的奥妙",
+      "只是",
+      "凄清",
+      "像"
+    ],
+    "answerBrief": "自夸"
+  },
+  {
+    "id": "zc-q-472",
+    "word": "无他",
+    "articleId": "g7-v2-03",
+    "articleTitle": "卖油翁",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "【无他】，但手熟尔",
+    "options": [
+      "没有别的奥妙",
+      "自夸",
+      "只是",
+      "擅长",
+      "手艺奇妙精巧",
+      "同“屈”，弯曲"
+    ],
+    "answerBrief": "没有别的奥妙"
+  },
+  {
+    "id": "zc-q-473",
+    "word": "但",
+    "articleId": "g7-v2-03",
+    "articleTitle": "卖油翁",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "无他，【但】手熟尔",
+    "options": [
+      "只是",
+      "没有别的奥妙",
+      "擅长",
+      "自夸",
+      "无不，全都",
+      "同“横”，横着"
+    ],
+    "answerBrief": "只是"
+  },
+  {
+    "id": "zc-q-474",
+    "word": "惟",
+    "articleId": "g7-v2-03",
+    "articleTitle": "卖油翁",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "我亦无他，【惟】手熟尔",
+    "options": [
+      "只是",
+      "擅长",
+      "自夸",
+      "没有别的奥妙",
+      "顺着，就着",
+      "零数，余数"
+    ],
+    "answerBrief": "只是"
+  },
+  {
+    "id": "zc-q-475",
+    "word": "德馨",
+    "articleId": "g7-v2-04",
+    "articleTitle": "陋室铭",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "斯是陋室，惟吾【德馨】",
+    "options": [
+      "品德美好",
+      "劳神伤身",
+      "世俗乐曲",
+      "映入",
+      "蔓延上",
+      "模拟"
+    ],
+    "answerBrief": "品德美好"
+  },
+  {
+    "id": "zc-q-476",
+    "word": "上",
+    "articleId": "g7-v2-04",
+    "articleTitle": "陋室铭",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "苔痕【上】阶绿，草色入帘青",
+    "options": [
+      "蔓延上",
+      "品德美好",
+      "劳神伤身",
+      "世俗乐曲",
+      "映入",
+      "曾经"
+    ],
+    "answerBrief": "蔓延上"
+  },
+  {
+    "id": "zc-q-477",
+    "word": "入",
+    "articleId": "g7-v2-04",
+    "articleTitle": "陋室铭",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "苔痕上阶绿，草色【入】帘青",
+    "options": [
+      "映入",
+      "蔓延上",
+      "品德美好",
+      "劳神伤身",
+      "世俗乐曲",
+      "清清楚楚"
+    ],
+    "answerBrief": "映入"
+  },
+  {
+    "id": "zc-q-478",
+    "word": "丝竹",
+    "articleId": "g7-v2-04",
+    "articleTitle": "陋室铭",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "无【丝竹】之乱耳，无案牍之劳形",
+    "options": [
+      "世俗乐曲",
+      "映入",
+      "蔓延上",
+      "品德美好",
+      "劳神伤身",
+      "像"
+    ],
+    "answerBrief": "世俗乐曲"
+  },
+  {
+    "id": "zc-q-479",
+    "word": "劳形",
+    "articleId": "g7-v2-04",
+    "articleTitle": "陋室铭",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "无丝竹之乱耳，无案牍之【劳形】",
+    "options": [
+      "劳神伤身",
+      "世俗乐曲",
+      "映入",
+      "蔓延上",
+      "品德美好",
+      "同“屈”，弯曲"
+    ],
+    "answerBrief": "劳神伤身"
+  },
+  {
+    "id": "zc-q-480",
+    "word": "予",
+    "articleId": "g7-v2-05",
+    "articleTitle": "爱莲说",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "【予】独爱莲之出淤泥而不染，濯清涟而不妖",
+    "options": [
+      "我",
+      "旁生枝茎",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "我"
+  },
+  {
+    "id": "zc-q-481",
+    "word": "染",
+    "articleId": "g7-v2-05",
+    "articleTitle": "爱莲说",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "予独爱莲之出淤泥而不【染】，濯清涟而不妖",
+    "options": [
+      "沾染污秽",
+      "洁净挺立",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "沾染污秽"
+  },
+  {
+    "id": "zc-q-482",
+    "word": "通",
+    "articleId": "g7-v2-05",
+    "articleTitle": "爱莲说",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "中【通】外直，不蔓不枝，香远益清，亭亭净植",
+    "options": [
+      "内部贯通",
+      "品德高尚的人",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "内部贯通"
+  },
+  {
+    "id": "zc-q-483",
+    "word": "直",
+    "articleId": "g7-v2-05",
+    "articleTitle": "爱莲说",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "中通外【直】，不蔓不枝，香远益清，亭亭净植",
+    "options": [
+      "外部笔直",
+      "我",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "外部笔直"
+  },
+  {
+    "id": "zc-q-484",
+    "word": "蔓",
+    "articleId": "g7-v2-05",
+    "articleTitle": "爱莲说",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "中通外直，不【蔓】不枝，香远益清，亭亭净植",
+    "options": [
+      "横生藤蔓",
+      "沾染污秽",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "横生藤蔓"
+  },
+  {
+    "id": "zc-q-485",
+    "word": "枝",
+    "articleId": "g7-v2-05",
+    "articleTitle": "爱莲说",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "中通外直，不蔓不【枝】，香远益清，亭亭净植",
+    "options": [
+      "旁生枝茎",
+      "内部贯通",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "旁生枝茎"
+  },
+  {
+    "id": "zc-q-486",
+    "word": "亭亭",
+    "articleId": "g7-v2-05",
+    "articleTitle": "爱莲说",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "中通外直，不蔓不枝，香远益清，【亭亭】净植",
+    "options": [
+      "洁净挺立",
+      "外部笔直",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "洁净挺立"
+  },
+  {
+    "id": "zc-q-487",
+    "word": "君子",
+    "articleId": "g7-v2-05",
+    "articleTitle": "爱莲说",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "莲，花之【君子】者也",
+    "options": [
+      "品德高尚的人",
+      "横生藤蔓",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "品德高尚的人"
+  },
+  {
+    "id": "zc-q-488",
+    "word": "尔辈",
+    "articleId": "g7-v2-06",
+    "articleTitle": "河中石兽",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "【尔辈】不能究物理",
+    "options": [
+      "你们",
+      "只",
+      "依据道理",
+      "主观判断",
+      "吗",
+      "推究"
+    ],
+    "answerBrief": "你们"
+  },
+  {
+    "id": "zc-q-489",
+    "word": "究",
+    "articleId": "g7-v2-06",
+    "articleTitle": "河中石兽",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "尔辈不能【究】物理",
+    "options": [
+      "推究",
+      "依据道理",
+      "主观判断",
+      "吗",
+      "你们",
+      "事物道理"
+    ],
+    "answerBrief": "推究"
+  },
+  {
+    "id": "zc-q-490",
+    "word": "物理",
+    "articleId": "g7-v2-06",
+    "articleTitle": "河中石兽",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "尔辈不能究【物理】",
+    "options": [
+      "事物道理",
+      "主观判断",
+      "吗",
+      "你们",
+      "推究",
+      "只"
+    ],
+    "answerBrief": "事物道理"
+  },
+  {
+    "id": "zc-q-491",
+    "word": "但",
+    "articleId": "g7-v2-06",
+    "articleTitle": "河中石兽",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "然则天下之事，【但】知其一，不知其二者多矣，可据理臆断欤",
+    "options": [
+      "只",
+      "吗",
+      "你们",
+      "推究",
+      "事物道理",
+      "依据道理"
+    ],
+    "answerBrief": "只"
+  },
+  {
+    "id": "zc-q-492",
+    "word": "据理",
+    "articleId": "g7-v2-06",
+    "articleTitle": "河中石兽",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "然则天下之事，但知其一，不知其二者多矣，可【据理】臆断欤",
+    "options": [
+      "依据道理",
+      "你们",
+      "推究",
+      "事物道理",
+      "只",
+      "主观判断"
+    ],
+    "answerBrief": "依据道理"
+  },
+  {
+    "id": "zc-q-493",
+    "word": "臆断",
+    "articleId": "g7-v2-06",
+    "articleTitle": "河中石兽",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "然则天下之事，但知其一，不知其二者多矣，可据理【臆断】欤",
+    "options": [
+      "主观判断",
+      "推究",
+      "事物道理",
+      "只",
+      "依据道理",
+      "吗"
+    ],
+    "answerBrief": "主观判断"
+  },
+  {
+    "id": "zc-q-494",
+    "word": "欤",
+    "articleId": "g7-v2-06",
+    "articleTitle": "河中石兽",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "然则天下之事，但知其一，不知其二者多矣，可据理臆断【欤】",
+    "options": [
+      "吗",
+      "事物道理",
+      "只",
+      "依据道理",
+      "主观判断",
+      "你们"
+    ],
+    "answerBrief": "吗"
+  },
+  {
+    "id": "zc-q-495",
+    "word": "毕",
+    "articleId": "g7-v2-07",
+    "articleTitle": "活板",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "此印者才【毕】，则第二板已具，更互用之，瞬息可就",
+    "options": [
+      "完",
+      "烤",
+      "拂",
+      "丝毫",
+      "反思",
+      "女子出嫁"
+    ],
+    "answerBrief": "完"
+  },
+  {
+    "id": "zc-q-496",
+    "word": "讫",
+    "articleId": "g7-v2-07",
+    "articleTitle": "活板",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "用【讫】再火令药镕，以手拂之，其印自落，殊不沾污",
+    "options": [
+      "完",
+      "拂",
+      "丝毫",
+      "烤",
+      "勉励",
+      "以……为亲，意动用法"
+    ],
+    "answerBrief": "完"
+  },
+  {
+    "id": "zc-q-497",
+    "word": "火",
+    "articleId": "g7-v2-07",
+    "articleTitle": "活板",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "用讫再【火】令药镕，以手拂之，其印自落，殊不沾污",
+    "options": [
+      "烤",
+      "丝毫",
+      "完",
+      "拂",
+      "促进",
+      "以……为子，意动用法"
+    ],
+    "answerBrief": "烤"
+  },
+  {
+    "id": "zc-q-498",
+    "word": "拂",
+    "articleId": "g7-v2-07",
+    "articleTitle": "活板",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "用讫再火令药镕，以手【拂】之，其印自落，殊不沾污",
+    "options": [
+      "拂",
+      "完",
+      "烤",
+      "丝毫",
+      "同“敩”，教导",
+      "财物"
+    ],
+    "answerBrief": "拂"
+  },
+  {
+    "id": "zc-q-499",
+    "word": "殊",
+    "articleId": "g7-v2-07",
+    "articleTitle": "活板",
+    "gradeLabel": "七年级下册",
+    "sentenceWithMark": "用讫再火令药镕，以手拂之，其印自落，【殊】不沾污",
+    "options": [
+      "丝毫",
+      "烤",
+      "拂",
+      "完",
+      "同“举”，推举",
+      "同“只”，只、仅"
+    ],
+    "answerBrief": "丝毫"
+  },
+  {
+    "id": "zc-q-500",
+    "word": "略无",
+    "articleId": "g8-v1-01",
+    "articleTitle": "三峡",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "自三峡七百里中，两岸连山，【略无】阙处",
+    "options": [
+      "一点没有",
+      "驾",
+      "像屏障的山峰",
+      "白色",
+      "如果不是",
+      "回旋"
+    ],
+    "answerBrief": "一点没有"
+  },
+  {
+    "id": "zc-q-501",
+    "word": "嶂",
+    "articleId": "g8-v1-01",
+    "articleTitle": "三峡",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "重岩叠【嶂】，隐天蔽日，自非亭午夜分，不见曦月",
+    "options": [
+      "像屏障的山峰",
+      "白色",
+      "如果不是",
+      "回旋",
+      "正午",
+      "清波"
+    ],
+    "answerBrief": "像屏障的山峰"
+  },
+  {
+    "id": "zc-q-502",
+    "word": "自非",
+    "articleId": "g8-v1-01",
+    "articleTitle": "三峡",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "重岩叠嶂，隐天蔽日，【自非】亭午夜分，不见曦月",
+    "options": [
+      "如果不是",
+      "回旋",
+      "正午",
+      "清波",
+      "半夜",
+      "倒映"
+    ],
+    "answerBrief": "如果不是"
+  },
+  {
+    "id": "zc-q-503",
+    "word": "亭午",
+    "articleId": "g8-v1-01",
+    "articleTitle": "三峡",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "重岩叠嶂，隐天蔽日，自非【亭午】夜分，不见曦月",
+    "options": [
+      "正午",
+      "清波",
+      "半夜",
+      "倒映",
+      "上下航行",
+      "茂盛"
+    ],
+    "answerBrief": "正午"
+  },
+  {
+    "id": "zc-q-504",
+    "word": "夜分",
+    "articleId": "g8-v1-01",
+    "articleTitle": "三峡",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "重岩叠嶂，隐天蔽日，自非亭午【夜分】，不见曦月",
+    "options": [
+      "半夜",
+      "倒映",
+      "上下航行",
+      "茂盛",
+      "即使",
+      "很"
+    ],
+    "answerBrief": "半夜"
+  },
+  {
+    "id": "zc-q-505",
+    "word": "沿溯",
+    "articleId": "g8-v1-01",
+    "articleTitle": "三峡",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "至于夏水襄陵，【沿溯】阻绝",
+    "options": [
+      "上下航行",
+      "茂盛",
+      "即使",
+      "很",
+      "驾",
+      "一点没有"
+    ],
+    "answerBrief": "上下航行"
+  },
+  {
+    "id": "zc-q-506",
+    "word": "虽",
+    "articleId": "g8-v1-01",
+    "articleTitle": "三峡",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "【虽】乘奔御风，不以疾也",
+    "options": [
+      "即使",
+      "很",
+      "驾",
+      "一点没有",
+      "白色",
+      "像屏障的山峰"
+    ],
+    "answerBrief": "即使"
+  },
+  {
+    "id": "zc-q-507",
+    "word": "御",
+    "articleId": "g8-v1-01",
+    "articleTitle": "三峡",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "虽乘奔【御】风，不以疾也",
+    "options": [
+      "驾",
+      "一点没有",
+      "白色",
+      "像屏障的山峰",
+      "回旋",
+      "如果不是"
+    ],
+    "answerBrief": "驾"
+  },
+  {
+    "id": "zc-q-508",
+    "word": "素",
+    "articleId": "g8-v1-01",
+    "articleTitle": "三峡",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "【素】湍绿潭，回清倒影",
+    "options": [
+      "白色",
+      "像屏障的山峰",
+      "回旋",
+      "如果不是",
+      "清波",
+      "正午"
+    ],
+    "answerBrief": "白色"
+  },
+  {
+    "id": "zc-q-509",
+    "word": "回",
+    "articleId": "g8-v1-01",
+    "articleTitle": "三峡",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "素湍绿潭，【回】清倒影",
+    "options": [
+      "回旋",
+      "如果不是",
+      "清波",
+      "正午",
+      "倒映",
+      "半夜"
+    ],
+    "answerBrief": "回旋"
+  },
+  {
+    "id": "zc-q-510",
+    "word": "清",
+    "articleId": "g8-v1-01",
+    "articleTitle": "三峡",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "素湍绿潭，回【清】倒影",
+    "options": [
+      "清波",
+      "正午",
+      "倒映",
+      "半夜",
+      "茂盛",
+      "上下航行"
+    ],
+    "answerBrief": "清波"
+  },
+  {
+    "id": "zc-q-511",
+    "word": "倒影",
+    "articleId": "g8-v1-01",
+    "articleTitle": "三峡",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "素湍绿潭，回清【倒影】",
+    "options": [
+      "倒映",
+      "半夜",
+      "茂盛",
+      "上下航行",
+      "很",
+      "即使"
+    ],
+    "answerBrief": "倒映"
+  },
+  {
+    "id": "zc-q-512",
+    "word": "荣",
+    "articleId": "g8-v1-01",
+    "articleTitle": "三峡",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "清【荣】峻茂，良多趣味",
+    "options": [
+      "茂盛",
+      "上下航行",
+      "很",
+      "即使",
+      "一点没有",
+      "驾"
+    ],
+    "answerBrief": "茂盛"
+  },
+  {
+    "id": "zc-q-513",
+    "word": "良",
+    "articleId": "g8-v1-01",
+    "articleTitle": "三峡",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "清荣峻茂，【良】多趣味",
+    "options": [
+      "很",
+      "即使",
+      "一点没有",
+      "驾",
+      "像屏障的山峰",
+      "白色"
+    ],
+    "answerBrief": "很"
+  },
+  {
+    "id": "zc-q-514",
+    "word": "见",
+    "articleId": "g8-v1-02",
+    "articleTitle": "答谢中书书",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "高峰入云，清流【见】底",
+    "options": [
+      "看见",
+      "奇丽景色",
+      "罢了",
+      "只是",
+      "交错",
+      "庭院"
+    ],
+    "answerBrief": "看见"
+  },
+  {
+    "id": "zc-q-515",
+    "word": "竞",
+    "articleId": "g8-v1-02",
+    "articleTitle": "答谢中书书",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "晓雾将歇，猿鸟乱鸣；夕日欲颓，沉鳞【竞】跃",
+    "options": [
+      "争相",
+      "庭院",
+      "看见",
+      "清闲的人",
+      "原来是",
+      "清明"
+    ],
+    "answerBrief": "争相"
+  },
+  {
+    "id": "zc-q-516",
+    "word": "奇",
+    "articleId": "g8-v1-02",
+    "articleTitle": "答谢中书书",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "自康乐以来，未复有能与其【奇】者",
+    "options": [
+      "奇丽景色",
+      "清明",
+      "争相",
+      "罢了",
+      "只是",
+      "交错"
+    ],
+    "answerBrief": "奇丽景色"
+  },
+  {
+    "id": "zc-q-517",
+    "word": "庭下",
+    "articleId": "g8-v1-02",
+    "articleTitle": "答谢中书书",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "【庭下】如积水空明，水中藻、荇交横，盖竹柏影也",
+    "options": [
+      "庭院",
+      "交错",
+      "奇丽景色",
+      "看见",
+      "清闲的人",
+      "原来是"
+    ],
+    "answerBrief": "庭院"
+  },
+  {
+    "id": "zc-q-518",
+    "word": "空明",
+    "articleId": "g8-v1-02",
+    "articleTitle": "答谢中书书",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "庭下如积水【空明】，水中藻、荇交横，盖竹柏影也",
+    "options": [
+      "清明",
+      "原来是",
+      "庭院",
+      "争相",
+      "罢了",
+      "只是"
+    ],
+    "answerBrief": "清明"
+  },
+  {
+    "id": "zc-q-519",
+    "word": "交横",
+    "articleId": "g8-v1-02",
+    "articleTitle": "答谢中书书",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "庭下如积水空明，水中藻、荇【交横】，盖竹柏影也",
+    "options": [
+      "交错",
+      "只是",
+      "清明",
+      "奇丽景色",
+      "看见",
+      "清闲的人"
+    ],
+    "answerBrief": "交错"
+  },
+  {
+    "id": "zc-q-520",
+    "word": "盖",
+    "articleId": "g8-v1-02",
+    "articleTitle": "答谢中书书",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "庭下如积水空明，水中藻、荇交横，【盖】竹柏影也",
+    "options": [
+      "原来是",
+      "清闲的人",
+      "交错",
+      "庭院",
+      "争相",
+      "罢了"
+    ],
+    "answerBrief": "原来是"
+  },
+  {
+    "id": "zc-q-521",
+    "word": "但",
+    "articleId": "g8-v1-02",
+    "articleTitle": "答谢中书书",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "何夜无月？何处无竹柏？【但】少闲人如吾两人者耳",
+    "options": [
+      "只是",
+      "罢了",
+      "原来是",
+      "清明",
+      "奇丽景色",
+      "看见"
+    ],
+    "answerBrief": "只是"
+  },
+  {
+    "id": "zc-q-522",
+    "word": "闲人",
+    "articleId": "g8-v1-02",
+    "articleTitle": "答谢中书书",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "何夜无月？何处无竹柏？但少【闲人】如吾两人者耳",
+    "options": [
+      "清闲的人",
+      "看见",
+      "只是",
+      "交错",
+      "庭院",
+      "争相"
+    ],
+    "answerBrief": "清闲的人"
+  },
+  {
+    "id": "zc-q-523",
+    "word": "耳",
+    "articleId": "g8-v1-02",
+    "articleTitle": "答谢中书书",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "何夜无月？何处无竹柏？但少闲人如吾两人者【耳】",
+    "options": [
+      "罢了",
+      "争相",
+      "清闲的人",
+      "原来是",
+      "清明",
+      "奇丽景色"
+    ],
+    "answerBrief": "罢了"
+  },
+  {
+    "id": "zc-q-524",
+    "word": "净",
+    "articleId": "g8-v1-03",
+    "articleTitle": "与朱元思书",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "风烟俱【净】，天山共色。从流飘荡，任意东西",
+    "options": [
+      "散尽",
+      "见",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "散尽"
+  },
+  {
+    "id": "zc-q-525",
+    "word": "共色",
+    "articleId": "g8-v1-03",
+    "articleTitle": "与朱元思书",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "风烟俱净，天山【共色】。从流飘荡，任意东西",
+    "options": [
+      "同色",
+      "散尽",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "同色"
+  },
+  {
+    "id": "zc-q-526",
+    "word": "从",
+    "articleId": "g8-v1-03",
+    "articleTitle": "与朱元思书",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "风烟俱净，天山共色。【从】流飘荡，任意东西",
+    "options": [
+      "随",
+      "同色",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "随"
+  },
+  {
+    "id": "zc-q-527",
+    "word": "东西",
+    "articleId": "g8-v1-03",
+    "articleTitle": "与朱元思书",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "风烟俱净，天山共色。从流飘荡，任意【东西】",
+    "options": [
+      "任意",
+      "随",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "任意"
+  },
+  {
+    "id": "zc-q-528",
+    "word": "甚",
+    "articleId": "g8-v1-03",
+    "articleTitle": "与朱元思书",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "急湍【甚】箭，猛浪若奔",
+    "options": [
+      "超过",
+      "任意",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "超过"
+  },
+  {
+    "id": "zc-q-529",
+    "word": "息心",
+    "articleId": "g8-v1-03",
+    "articleTitle": "与朱元思书",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "鸢飞戾天者，望峰【息心】；经纶世务者，窥谷忘反",
+    "options": [
+      "平息名利心",
+      "超过",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "平息名利心"
+  },
+  {
+    "id": "zc-q-530",
+    "word": "经纶",
+    "articleId": "g8-v1-03",
+    "articleTitle": "与朱元思书",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "鸢飞戾天者，望峰息心；【经纶】世务者，窥谷忘反",
+    "options": [
+      "治理",
+      "平息名利心",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "治理"
+  },
+  {
+    "id": "zc-q-531",
+    "word": "窥",
+    "articleId": "g8-v1-03",
+    "articleTitle": "与朱元思书",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "鸢飞戾天者，望峰息心；经纶世务者，【窥】谷忘反",
+    "options": [
+      "见",
+      "治理",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "见"
+  },
+  {
+    "id": "zc-q-532",
+    "word": "天时",
+    "articleId": "g8-v1-04",
+    "articleTitle": "富贵不能淫",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "【天时】不如地利，地利不如人和",
+    "options": [
+      "时机",
+      "行仁政",
+      "使不顺",
+      "相当国家",
+      "凭借",
+      "最宽住宅“仁”"
+    ],
+    "answerBrief": "时机"
+  },
+  {
+    "id": "zc-q-533",
+    "word": "地利",
+    "articleId": "g8-v1-04",
+    "articleTitle": "富贵不能淫",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "天时不如【地利】，地利不如人和",
+    "options": [
+      "有利地理",
+      "少",
+      "显露",
+      "外来祸患",
+      "巩固",
+      "“礼”"
+    ],
+    "answerBrief": "有利地理"
+  },
+  {
+    "id": "zc-q-534",
+    "word": "人和",
+    "articleId": "g8-v1-04",
+    "articleTitle": "富贵不能淫",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "天时不如地利，地利不如【人和】",
+    "options": [
+      "人心所向",
+      "住",
+      "了解",
+      "生存",
+      "震慑",
+      "“义”"
+    ],
+    "answerBrief": "人心所向"
+  },
+  {
+    "id": "zc-q-535",
+    "word": "域",
+    "articleId": "g8-v1-04",
+    "articleTitle": "富贵不能淫",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "【域】民不以封疆之界，固国不以山溪之险，威天下不以兵革之利",
+    "options": [
+      "限制",
+      "最宽住宅“仁”",
+      "在国内",
+      "死亡",
+      "武器",
+      "使饥饿"
+    ],
+    "answerBrief": "限制"
+  },
+  {
+    "id": "zc-q-536",
+    "word": "以",
+    "articleId": "g8-v1-04",
+    "articleTitle": "富贵不能淫",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "域民不【以】封疆之界，固国不以山溪之险，威天下不以兵革之利",
+    "options": [
+      "凭借",
+      "“礼”",
+      "守法度大臣",
+      "时机",
+      "行仁政",
+      "使不顺"
+    ],
+    "answerBrief": "凭借"
+  },
+  {
+    "id": "zc-q-537",
+    "word": "固",
+    "articleId": "g8-v1-04",
+    "articleTitle": "富贵不能淫",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "域民不以封疆之界，【固】国不以山溪之险，威天下不以兵革之利",
+    "options": [
+      "巩固",
+      "“义”",
+      "辅君贤士",
+      "有利地理",
+      "少",
+      "显露"
+    ],
+    "answerBrief": "巩固"
+  },
+  {
+    "id": "zc-q-538",
+    "word": "威",
+    "articleId": "g8-v1-04",
+    "articleTitle": "富贵不能淫",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "域民不以封疆之界，固国不以山溪之险，【威】天下不以兵革之利",
+    "options": [
+      "震慑",
+      "使饥饿",
+      "在国外",
+      "人心所向",
+      "住",
+      "了解"
+    ],
+    "answerBrief": "震慑"
+  },
+  {
+    "id": "zc-q-539",
+    "word": "兵革",
+    "articleId": "g8-v1-04",
+    "articleTitle": "富贵不能淫",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "域民不以封疆之界，固国不以山溪之险，威天下不以【兵革】之利",
+    "options": [
+      "武器",
+      "使不顺",
+      "相当国家",
+      "限制",
+      "最宽住宅“仁”",
+      "在国内"
+    ],
+    "answerBrief": "武器"
+  },
+  {
+    "id": "zc-q-540",
+    "word": "得道",
+    "articleId": "g8-v1-04",
+    "articleTitle": "富贵不能淫",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "【得道】者多助，失道者寡助",
+    "options": [
+      "行仁政",
+      "显露",
+      "外来祸患",
+      "凭借",
+      "“礼”",
+      "守法度大臣"
+    ],
+    "answerBrief": "行仁政"
+  },
+  {
+    "id": "zc-q-541",
+    "word": "寡",
+    "articleId": "g8-v1-04",
+    "articleTitle": "富贵不能淫",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "得道者多助，失道者【寡】助",
+    "options": [
+      "少",
+      "了解",
+      "生存",
+      "巩固",
+      "“义”",
+      "辅君贤士"
+    ],
+    "answerBrief": "少"
+  },
+  {
+    "id": "zc-q-542",
+    "word": "居",
+    "articleId": "g8-v1-04",
+    "articleTitle": "富贵不能淫",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "【居】天下之广居，立天下之正位，行天下之大道",
+    "options": [
+      "住",
+      "在国内",
+      "死亡",
+      "震慑",
+      "使饥饿",
+      "在国外"
+    ],
+    "answerBrief": "住"
+  },
+  {
+    "id": "zc-q-543",
+    "word": "广居",
+    "articleId": "g8-v1-04",
+    "articleTitle": "富贵不能淫",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "居天下之【广居】，立天下之正位，行天下之大道",
+    "options": [
+      "最宽住宅“仁”",
+      "守法度大臣",
+      "时机",
+      "武器",
+      "使不顺",
+      "相当国家"
+    ],
+    "answerBrief": "最宽住宅“仁”"
+  },
+  {
+    "id": "zc-q-544",
+    "word": "正位",
+    "articleId": "g8-v1-04",
+    "articleTitle": "富贵不能淫",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "居天下之广居，立天下之【正位】，行天下之大道",
+    "options": [
+      "“礼”",
+      "辅君贤士",
+      "有利地理",
+      "行仁政",
+      "显露",
+      "外来祸患"
+    ],
+    "answerBrief": "“礼”"
+  },
+  {
+    "id": "zc-q-545",
+    "word": "大道",
+    "articleId": "g8-v1-04",
+    "articleTitle": "富贵不能淫",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "居天下之广居，立天下之正位，行天下之【大道】",
+    "options": [
+      "“义”",
+      "在国外",
+      "人心所向",
+      "少",
+      "了解",
+      "生存"
+    ],
+    "answerBrief": "“义”"
+  },
+  {
+    "id": "zc-q-546",
+    "word": "饿",
+    "articleId": "g8-v1-04",
+    "articleTitle": "富贵不能淫",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "故天将降大任于是人也，必先苦其心志，劳其筋骨，【饿】其体肤，空乏其身，行拂乱其所为",
+    "options": [
+      "使饥饿",
+      "相当国家",
+      "限制",
+      "住",
+      "在国内",
+      "死亡"
+    ],
+    "answerBrief": "使饥饿"
+  },
+  {
+    "id": "zc-q-547",
+    "word": "拂乱",
+    "articleId": "g8-v1-04",
+    "articleTitle": "富贵不能淫",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "故天将降大任于是人也，必先苦其心志，劳其筋骨，饿其体肤，空乏其身，行【拂乱】其所为",
+    "options": [
+      "使不顺",
+      "外来祸患",
+      "凭借",
+      "最宽住宅“仁”",
+      "守法度大臣",
+      "时机"
+    ],
+    "answerBrief": "使不顺"
+  },
+  {
+    "id": "zc-q-548",
+    "word": "征",
+    "articleId": "g8-v1-04",
+    "articleTitle": "富贵不能淫",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "困于心，衡于虑，而后作；【征】于色，发于声，而后喻",
+    "options": [
+      "显露",
+      "生存",
+      "巩固",
+      "“礼”",
+      "辅君贤士",
+      "有利地理"
+    ],
+    "answerBrief": "显露"
+  },
+  {
+    "id": "zc-q-549",
+    "word": "喻",
+    "articleId": "g8-v1-04",
+    "articleTitle": "富贵不能淫",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "困于心，衡于虑，而后作；征于色，发于声，而后【喻】",
+    "options": [
+      "了解",
+      "死亡",
+      "震慑",
+      "“义”",
+      "在国外",
+      "人心所向"
+    ],
+    "answerBrief": "了解"
+  },
+  {
+    "id": "zc-q-550",
+    "word": "入",
+    "articleId": "g8-v1-04",
+    "articleTitle": "富贵不能淫",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "【入】则无法家拂士，出则无敌国外患者，国恒亡",
+    "options": [
+      "在国内",
+      "时机",
+      "武器",
+      "使饥饿",
+      "相当国家",
+      "限制"
+    ],
+    "answerBrief": "在国内"
+  },
+  {
+    "id": "zc-q-551",
+    "word": "法家",
+    "articleId": "g8-v1-04",
+    "articleTitle": "富贵不能淫",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "入则无【法家】拂士，出则无敌国外患者，国恒亡",
+    "options": [
+      "守法度大臣",
+      "有利地理",
+      "行仁政",
+      "使不顺",
+      "外来祸患",
+      "凭借"
+    ],
+    "answerBrief": "守法度大臣"
+  },
+  {
+    "id": "zc-q-552",
+    "word": "拂士",
+    "articleId": "g8-v1-04",
+    "articleTitle": "富贵不能淫",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "入则无法家【拂士】，出则无敌国外患者，国恒亡",
+    "options": [
+      "辅君贤士",
+      "人心所向",
+      "少",
+      "显露",
+      "生存",
+      "巩固"
+    ],
+    "answerBrief": "辅君贤士"
+  },
+  {
+    "id": "zc-q-553",
+    "word": "出",
+    "articleId": "g8-v1-04",
+    "articleTitle": "富贵不能淫",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "入则无法家拂士，【出】则无敌国外患者，国恒亡",
+    "options": [
+      "在国外",
+      "限制",
+      "住",
+      "了解",
+      "死亡",
+      "震慑"
+    ],
+    "answerBrief": "在国外"
+  },
+  {
+    "id": "zc-q-554",
+    "word": "敌国",
+    "articleId": "g8-v1-04",
+    "articleTitle": "富贵不能淫",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "入则无法家拂士，出则无【敌国】外患者，国恒亡",
+    "options": [
+      "相当国家",
+      "凭借",
+      "最宽住宅“仁”",
+      "在国内",
+      "时机",
+      "武器"
+    ],
+    "answerBrief": "相当国家"
+  },
+  {
+    "id": "zc-q-555",
+    "word": "外患",
+    "articleId": "g8-v1-04",
+    "articleTitle": "富贵不能淫",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "入则无法家拂士，出则无敌国【外患】者，国恒亡",
+    "options": [
+      "外来祸患",
+      "巩固",
+      "“礼”",
+      "守法度大臣",
+      "有利地理",
+      "行仁政"
+    ],
+    "answerBrief": "外来祸患"
+  },
+  {
+    "id": "zc-q-556",
+    "word": "生",
+    "articleId": "g8-v1-04",
+    "articleTitle": "富贵不能淫",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "然后知【生】于忧患而死于安乐也",
+    "options": [
+      "生存",
+      "震慑",
+      "“义”",
+      "辅君贤士",
+      "人心所向",
+      "少"
+    ],
+    "answerBrief": "生存"
+  },
+  {
+    "id": "zc-q-557",
+    "word": "死",
+    "articleId": "g8-v1-04",
+    "articleTitle": "富贵不能淫",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "然后知生于忧患而【死】于安乐也",
+    "options": [
+      "死亡",
+      "武器",
+      "使饥饿",
+      "在国外",
+      "限制",
+      "住"
+    ],
+    "answerBrief": "死亡"
+  },
+  {
+    "id": "zc-q-558",
+    "word": "塞",
+    "articleId": "g8-v1-05",
+    "articleTitle": "愚公移山",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "惩山北之【塞】，出入之迂也",
+    "options": [
+      "阻塞",
+      "增高",
+      "险山",
+      "穷尽",
+      "愁",
+      "汉水南岸"
+    ],
+    "answerBrief": "阻塞"
+  },
+  {
+    "id": "zc-q-559",
+    "word": "险",
+    "articleId": "g8-v1-05",
+    "articleTitle": "愚公移山",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "吾与汝毕力平【险】，指通豫南，达于汉阴，可乎",
+    "options": [
+      "险山",
+      "愁",
+      "汉水南岸",
+      "增高",
+      "阻塞",
+      "穷尽"
+    ],
+    "answerBrief": "险山"
+  },
+  {
+    "id": "zc-q-560",
+    "word": "汉阴",
+    "articleId": "g8-v1-05",
+    "articleTitle": "愚公移山",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "吾与汝毕力平险，指通豫南，达于【汉阴】，可乎",
+    "options": [
+      "汉水南岸",
+      "阻塞",
+      "穷尽",
+      "愁",
+      "险山",
+      "增高"
+    ],
+    "answerBrief": "汉水南岸"
+  },
+  {
+    "id": "zc-q-561",
+    "word": "匮",
+    "articleId": "g8-v1-05",
+    "articleTitle": "愚公移山",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "子子孙孙无穷【匮】也，而山不加增，何苦而不平",
+    "options": [
+      "穷尽",
+      "险山",
+      "增高",
+      "阻塞",
+      "汉水南岸",
+      "愁"
+    ],
+    "answerBrief": "穷尽"
+  },
+  {
+    "id": "zc-q-562",
+    "word": "加增",
+    "articleId": "g8-v1-05",
+    "articleTitle": "愚公移山",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "子子孙孙无穷匮也，而山不【加增】，何苦而不平",
+    "options": [
+      "增高",
+      "汉水南岸",
+      "愁",
+      "险山",
+      "穷尽",
+      "阻塞"
+    ],
+    "answerBrief": "增高"
+  },
+  {
+    "id": "zc-q-563",
+    "word": "苦",
+    "articleId": "g8-v1-05",
+    "articleTitle": "愚公移山",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "子子孙孙无穷匮也，而山不加增，何【苦】而不平",
+    "options": [
+      "愁",
+      "穷尽",
+      "阻塞",
+      "汉水南岸",
+      "增高",
+      "险山"
+    ],
+    "answerBrief": "愁"
+  },
+  {
+    "id": "zc-q-564",
+    "word": "闻",
+    "articleId": "g8-v1-06",
+    "articleTitle": "周亚夫军细柳",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "军中【闻】将军令，不闻天子之诏",
+    "options": [
+      "听从",
+      "诏令",
+      "真正",
+      "跪拜",
+      "穿戴盔甲",
+      "安身"
+    ],
+    "answerBrief": "听从"
+  },
+  {
+    "id": "zc-q-565",
+    "word": "诏",
+    "articleId": "g8-v1-06",
+    "articleTitle": "周亚夫军细柳",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "军中闻将军令，不闻天子之【诏】",
+    "options": [
+      "诏令",
+      "穿戴盔甲",
+      "听从",
+      "真正",
+      "跪拜",
+      "祭祀用的纯色全体牲畜"
+    ],
+    "answerBrief": "诏令"
+  },
+  {
+    "id": "zc-q-566",
+    "word": "介胄",
+    "articleId": "g8-v1-06",
+    "articleTitle": "周亚夫军细柳",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "【介胄】之士不拜，请以军礼见",
+    "options": [
+      "穿戴盔甲",
+      "跪拜",
+      "诏令",
+      "听从",
+      "真正",
+      "诉讼事件"
+    ],
+    "answerBrief": "穿戴盔甲"
+  },
+  {
+    "id": "zc-q-567",
+    "word": "拜",
+    "articleId": "g8-v1-06",
+    "articleTitle": "周亚夫军细柳",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "介胄之士不【拜】，请以军礼见",
+    "options": [
+      "跪拜",
+      "真正",
+      "穿戴盔甲",
+      "诏令",
+      "听从",
+      "诚心"
+    ],
+    "answerBrief": "跪拜"
+  },
+  {
+    "id": "zc-q-568",
+    "word": "真",
+    "articleId": "g8-v1-06",
+    "articleTitle": "周亚夫军细柳",
+    "gradeLabel": "八年级上册",
+    "sentenceWithMark": "嗟乎，此【真】将军矣",
+    "options": [
+      "真正",
+      "听从",
+      "跪拜",
+      "穿戴盔甲",
+      "诏令",
+      "同“遍”，遍及、普遍"
+    ],
+    "answerBrief": "真正"
+  },
+  {
+    "id": "zc-q-569",
+    "word": "鲜美",
+    "articleId": "g8-v2-01",
+    "articleTitle": "桃花源记",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "芳草【鲜美】，落英缤纷",
+    "options": [
+      "鲜嫩美丽",
+      "类",
+      "落花",
+      "乡邻",
+      "小孩",
+      "田间小路"
+    ],
+    "answerBrief": "鲜嫩美丽"
+  },
+  {
+    "id": "zc-q-570",
+    "word": "落英",
+    "articleId": "g8-v2-01",
+    "articleTitle": "桃花源记",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "芳草鲜美，【落英】缤纷",
+    "options": [
+      "落花",
+      "田间小路",
+      "繁多",
+      "再",
+      "妻子儿女",
+      "老人"
+    ],
+    "answerBrief": "落花"
+  },
+  {
+    "id": "zc-q-571",
+    "word": "缤纷",
+    "articleId": "g8-v2-01",
+    "articleTitle": "桃花源记",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "芳草鲜美，落英【缤纷】",
+    "options": [
+      "繁多",
+      "老人",
+      "类",
+      "鲜嫩美丽",
+      "乡邻",
+      "小孩"
+    ],
+    "answerBrief": "繁多"
+  },
+  {
+    "id": "zc-q-572",
+    "word": "属",
+    "articleId": "g8-v2-01",
+    "articleTitle": "桃花源记",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "土地平旷，屋舍俨然，有良田美池桑竹之【属】",
+    "options": [
+      "类",
+      "小孩",
+      "田间小路",
+      "落花",
+      "再",
+      "妻子儿女"
+    ],
+    "answerBrief": "类"
+  },
+  {
+    "id": "zc-q-573",
+    "word": "阡陌",
+    "articleId": "g8-v2-01",
+    "articleTitle": "桃花源记",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "【阡陌】交通，鸡犬相闻",
+    "options": [
+      "田间小路",
+      "妻子儿女",
+      "老人",
+      "繁多",
+      "鲜嫩美丽",
+      "乡邻"
+    ],
+    "answerBrief": "田间小路"
+  },
+  {
+    "id": "zc-q-574",
+    "word": "黄发",
+    "articleId": "g8-v2-01",
+    "articleTitle": "桃花源记",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "【黄发】垂髫，并怡然自乐",
+    "options": [
+      "老人",
+      "乡邻",
+      "小孩",
+      "类",
+      "落花",
+      "再"
+    ],
+    "answerBrief": "老人"
+  },
+  {
+    "id": "zc-q-575",
+    "word": "垂髫",
+    "articleId": "g8-v2-01",
+    "articleTitle": "桃花源记",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "黄发【垂髫】，并怡然自乐",
+    "options": [
+      "小孩",
+      "再",
+      "妻子儿女",
+      "田间小路",
+      "繁多",
+      "鲜嫩美丽"
+    ],
+    "answerBrief": "小孩"
+  },
+  {
+    "id": "zc-q-576",
+    "word": "妻子",
+    "articleId": "g8-v2-01",
+    "articleTitle": "桃花源记",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "自云先世避秦时乱，率【妻子】邑人来此绝境，不复出焉",
+    "options": [
+      "妻子儿女",
+      "鲜嫩美丽",
+      "乡邻",
+      "老人",
+      "类",
+      "落花"
+    ],
+    "answerBrief": "妻子儿女"
+  },
+  {
+    "id": "zc-q-577",
+    "word": "邑人",
+    "articleId": "g8-v2-01",
+    "articleTitle": "桃花源记",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "自云先世避秦时乱，率妻子【邑人】来此绝境，不复出焉",
+    "options": [
+      "乡邻",
+      "落花",
+      "再",
+      "小孩",
+      "田间小路",
+      "繁多"
+    ],
+    "answerBrief": "乡邻"
+  },
+  {
+    "id": "zc-q-578",
+    "word": "复",
+    "articleId": "g8-v2-01",
+    "articleTitle": "桃花源记",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "自云先世避秦时乱，率妻子邑人来此绝境，不【复】出焉",
+    "options": [
+      "再",
+      "繁多",
+      "鲜嫩美丽",
+      "妻子儿女",
+      "老人",
+      "类"
+    ],
+    "answerBrief": "再"
+  },
+  {
+    "id": "zc-q-579",
+    "word": "篁竹",
+    "articleId": "g8-v2-02",
+    "articleTitle": "小石潭记",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "隔【篁竹】，闻水声，如鸣珮环，心乐之",
+    "options": [
+      "竹林",
+      "像蛇蜿蜒",
+      "像北斗曲折",
+      "映",
+      "依托",
+      "幽深"
+    ],
+    "answerBrief": "竹林"
+  },
+  {
+    "id": "zc-q-580",
+    "word": "依",
+    "articleId": "g8-v2-02",
+    "articleTitle": "小石潭记",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "潭中鱼可百许头，皆若空游无所【依】",
+    "options": [
+      "依托",
+      "时隐时现",
+      "像蛇蜿蜒",
+      "像北斗曲折",
+      "映",
+      "竹林"
+    ],
+    "answerBrief": "依托"
+  },
+  {
+    "id": "zc-q-581",
+    "word": "布",
+    "articleId": "g8-v2-02",
+    "articleTitle": "小石潭记",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "日光下澈，影【布】石上。佁然不动，俶尔远逝，往来翕忽",
+    "options": [
+      "映",
+      "寂静寥落",
+      "时隐时现",
+      "像蛇蜿蜒",
+      "像北斗曲折",
+      "依托"
+    ],
+    "answerBrief": "映"
+  },
+  {
+    "id": "zc-q-582",
+    "word": "斗折",
+    "articleId": "g8-v2-02",
+    "articleTitle": "小石潭记",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "潭西南而望，【斗折】蛇行，明灭可见",
+    "options": [
+      "像北斗曲折",
+      "使寒",
+      "寂静寥落",
+      "时隐时现",
+      "像蛇蜿蜒",
+      "映"
+    ],
+    "answerBrief": "像北斗曲折"
+  },
+  {
+    "id": "zc-q-583",
+    "word": "蛇行",
+    "articleId": "g8-v2-02",
+    "articleTitle": "小石潭记",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "潭西南而望，斗折【蛇行】，明灭可见",
+    "options": [
+      "像蛇蜿蜒",
+      "幽深",
+      "使寒",
+      "寂静寥落",
+      "时隐时现",
+      "像北斗曲折"
+    ],
+    "answerBrief": "像蛇蜿蜒"
+  },
+  {
+    "id": "zc-q-584",
+    "word": "明灭",
+    "articleId": "g8-v2-02",
+    "articleTitle": "小石潭记",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "潭西南而望，斗折蛇行，【明灭】可见",
+    "options": [
+      "时隐时现",
+      "竹林",
+      "幽深",
+      "使寒",
+      "寂静寥落",
+      "像蛇蜿蜒"
+    ],
+    "answerBrief": "时隐时现"
+  },
+  {
+    "id": "zc-q-585",
+    "word": "寂寥",
+    "articleId": "g8-v2-02",
+    "articleTitle": "小石潭记",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "【寂寥】无人，凄神寒骨，悄怆幽邃",
+    "options": [
+      "寂静寥落",
+      "依托",
+      "竹林",
+      "幽深",
+      "使寒",
+      "时隐时现"
+    ],
+    "answerBrief": "寂静寥落"
+  },
+  {
+    "id": "zc-q-586",
+    "word": "寒",
+    "articleId": "g8-v2-02",
+    "articleTitle": "小石潭记",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "寂寥无人，凄神【寒】骨，悄怆幽邃",
+    "options": [
+      "使寒",
+      "映",
+      "依托",
+      "竹林",
+      "幽深",
+      "寂静寥落"
+    ],
+    "answerBrief": "使寒"
+  },
+  {
+    "id": "zc-q-587",
+    "word": "幽邃",
+    "articleId": "g8-v2-02",
+    "articleTitle": "小石潭记",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "寂寥无人，凄神寒骨，悄怆【幽邃】",
+    "options": [
+      "幽深",
+      "像北斗曲折",
+      "映",
+      "依托",
+      "竹林",
+      "使寒"
+    ],
+    "answerBrief": "幽深"
+  },
+  {
+    "id": "zc-q-588",
+    "word": "轩敞",
+    "articleId": "g8-v2-03",
+    "articleTitle": "核舟记",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "中【轩敞】者为舱，箬篷覆之",
+    "options": [
+      "高起宽敞",
+      "竟然",
+      "敞开",
+      "高帽",
+      "满",
+      "抬头"
+    ],
+    "answerBrief": "高起宽敞"
+  },
+  {
+    "id": "zc-q-589",
+    "word": "箬篷",
+    "articleId": "g8-v2-03",
+    "articleTitle": "核舟记",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "中轩敞者为舱，【箬篷】覆之",
+    "options": [
+      "箬竹叶船篷",
+      "满",
+      "抬头",
+      "浓须",
+      "高起宽敞",
+      "不相类似"
+    ],
+    "answerBrief": "箬竹叶船篷"
+  },
+  {
+    "id": "zc-q-590",
+    "word": "覆",
+    "articleId": "g8-v2-03",
+    "articleTitle": "核舟记",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "中轩敞者为舱，箬篷【覆】之",
+    "options": [
+      "覆盖",
+      "高起宽敞",
+      "不相类似",
+      "极像",
+      "箬竹叶船篷",
+      "竟然"
+    ],
+    "answerBrief": "覆盖"
+  },
+  {
+    "id": "zc-q-591",
+    "word": "峨冠",
+    "articleId": "g8-v2-03",
+    "articleTitle": "核舟记",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "中【峨冠】而多髯者为东坡",
+    "options": [
+      "高帽",
+      "箬竹叶船篷",
+      "竟然",
+      "敞开",
+      "覆盖",
+      "满"
+    ],
+    "answerBrief": "高帽"
+  },
+  {
+    "id": "zc-q-592",
+    "word": "髯",
+    "articleId": "g8-v2-03",
+    "articleTitle": "核舟记",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "中峨冠而多【髯】者为东坡",
+    "options": [
+      "浓须",
+      "覆盖",
+      "满",
+      "抬头",
+      "高帽",
+      "高起宽敞"
+    ],
+    "answerBrief": "浓须"
+  },
+  {
+    "id": "zc-q-593",
+    "word": "绝类",
+    "articleId": "g8-v2-03",
+    "articleTitle": "核舟记",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "佛印【绝类】弥勒，袒胸露乳，矫首昂视，神情与苏、黄不属",
+    "options": [
+      "极像",
+      "高帽",
+      "高起宽敞",
+      "不相类似",
+      "浓须",
+      "箬竹叶船篷"
+    ],
+    "answerBrief": "极像"
+  },
+  {
+    "id": "zc-q-594",
+    "word": "袒",
+    "articleId": "g8-v2-03",
+    "articleTitle": "核舟记",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "佛印绝类弥勒，【袒】胸露乳，矫首昂视，神情与苏、黄不属",
+    "options": [
+      "敞开",
+      "浓须",
+      "箬竹叶船篷",
+      "竟然",
+      "极像",
+      "覆盖"
+    ],
+    "answerBrief": "敞开"
+  },
+  {
+    "id": "zc-q-595",
+    "word": "矫首",
+    "articleId": "g8-v2-03",
+    "articleTitle": "核舟记",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "佛印绝类弥勒，袒胸露乳，【矫首】昂视，神情与苏、黄不属",
+    "options": [
+      "抬头",
+      "极像",
+      "覆盖",
+      "满",
+      "敞开",
+      "高帽"
+    ],
+    "answerBrief": "抬头"
+  },
+  {
+    "id": "zc-q-596",
+    "word": "不属",
+    "articleId": "g8-v2-03",
+    "articleTitle": "核舟记",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "佛印绝类弥勒，袒胸露乳，矫首昂视，神情与苏、黄【不属】",
+    "options": [
+      "不相类似",
+      "敞开",
+      "高帽",
+      "高起宽敞",
+      "抬头",
+      "浓须"
+    ],
+    "answerBrief": "不相类似"
+  },
+  {
+    "id": "zc-q-597",
+    "word": "曾",
+    "articleId": "g8-v2-03",
+    "articleTitle": "核舟记",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "而计其长【曾】不盈寸",
+    "options": [
+      "竟然",
+      "抬头",
+      "浓须",
+      "箬竹叶船篷",
+      "不相类似",
+      "极像"
+    ],
+    "answerBrief": "竟然"
+  },
+  {
+    "id": "zc-q-598",
+    "word": "盈",
+    "articleId": "g8-v2-03",
+    "articleTitle": "核舟记",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "而计其长曾不【盈】寸",
+    "options": [
+      "满",
+      "不相类似",
+      "极像",
+      "覆盖",
+      "竟然",
+      "敞开"
+    ],
+    "answerBrief": "满"
+  },
+  {
+    "id": "zc-q-599",
+    "word": "冥",
+    "articleId": "g8-v2-04",
+    "articleTitle": "北冥有鱼",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "北【冥】有鱼，其名为鲲。鲲之大，不知其几千里也",
+    "options": [
+      "海",
+      "水桥",
+      "知道",
+      "怎么",
+      "你",
+      "旋风"
+    ],
+    "answerBrief": "海"
+  },
+  {
+    "id": "zc-q-600",
+    "word": "名",
+    "articleId": "g8-v2-04",
+    "articleTitle": "北冥有鱼",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "北冥有鱼，其【名】为鲲。鲲之大，不知其几千里也",
+    "options": [
+      "名字",
+      "海",
+      "水桥",
+      "知道",
+      "怎么",
+      "你"
+    ],
+    "answerBrief": "名字"
+  },
+  {
+    "id": "zc-q-601",
+    "word": "垂天",
+    "articleId": "g8-v2-04",
+    "articleTitle": "北冥有鱼",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "鹏之背，不知其几千里也；怒而飞，其翼若【垂天】之云",
+    "options": [
+      "悬挂天空",
+      "名字",
+      "海",
+      "水桥",
+      "知道",
+      "怎么"
+    ],
+    "answerBrief": "悬挂天空"
+  },
+  {
+    "id": "zc-q-602",
+    "word": "击",
+    "articleId": "g8-v2-04",
+    "articleTitle": "北冥有鱼",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "水【击】三千里，抟扶摇而上者九万里",
+    "options": [
+      "拍打",
+      "悬挂天空",
+      "名字",
+      "海",
+      "水桥",
+      "知道"
+    ],
+    "answerBrief": "拍打"
+  },
+  {
+    "id": "zc-q-603",
+    "word": "扶摇",
+    "articleId": "g8-v2-04",
+    "articleTitle": "北冥有鱼",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "水击三千里，抟【扶摇】而上者九万里",
+    "options": [
+      "旋风",
+      "拍打",
+      "悬挂天空",
+      "名字",
+      "海",
+      "水桥"
+    ],
+    "answerBrief": "旋风"
+  },
+  {
+    "id": "zc-q-604",
+    "word": "子",
+    "articleId": "g8-v2-04",
+    "articleTitle": "北冥有鱼",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "【子】非鱼，安知鱼之乐",
+    "options": [
+      "你",
+      "旋风",
+      "拍打",
+      "悬挂天空",
+      "名字",
+      "海"
+    ],
+    "answerBrief": "你"
+  },
+  {
+    "id": "zc-q-605",
+    "word": "安",
+    "articleId": "g8-v2-04",
+    "articleTitle": "北冥有鱼",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "子非鱼，【安】知鱼之乐",
+    "options": [
+      "怎么",
+      "你",
+      "旋风",
+      "拍打",
+      "悬挂天空",
+      "名字"
+    ],
+    "answerBrief": "怎么"
+  },
+  {
+    "id": "zc-q-606",
+    "word": "知",
+    "articleId": "g8-v2-04",
+    "articleTitle": "北冥有鱼",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "子非鱼，安【知】鱼之乐",
+    "options": [
+      "知道",
+      "怎么",
+      "你",
+      "旋风",
+      "拍打",
+      "悬挂天空"
+    ],
+    "answerBrief": "知道"
+  },
+  {
+    "id": "zc-q-607",
+    "word": "濠",
+    "articleId": "g8-v2-04",
+    "articleTitle": "北冥有鱼",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "我知之【濠】上也",
+    "options": [
+      "水桥",
+      "知道",
+      "怎么",
+      "你",
+      "旋风",
+      "拍打"
+    ],
+    "answerBrief": "水桥"
+  },
+  {
+    "id": "zc-q-608",
+    "word": "虽",
+    "articleId": "g8-v2-05",
+    "articleTitle": "虽有嘉肴",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "【虽】有嘉肴，弗食，不知其旨也",
+    "options": [
+      "即使",
+      "发生",
+      "公共",
+      "大门",
+      "培养",
+      "理想社会"
+    ],
+    "answerBrief": "即使"
+  },
+  {
+    "id": "zc-q-609",
+    "word": "嘉肴",
+    "articleId": "g8-v2-05",
+    "articleTitle": "虽有嘉肴",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "虽有【嘉肴】，弗食，不知其旨也",
+    "options": [
+      "美味菜",
+      "大门",
+      "培养",
+      "理想社会",
+      "安享晚年",
+      "即使"
+    ],
+    "answerBrief": "美味菜"
+  },
+  {
+    "id": "zc-q-610",
+    "word": "弗",
+    "articleId": "g8-v2-05",
+    "articleTitle": "虽有嘉肴",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "虽有嘉肴，【弗】食，不知其旨也",
+    "options": [
+      "不",
+      "理想社会",
+      "安享晚年",
+      "即使",
+      "效力",
+      "美味菜"
+    ],
+    "answerBrief": "不"
+  },
+  {
+    "id": "zc-q-611",
+    "word": "是故",
+    "articleId": "g8-v2-05",
+    "articleTitle": "虽有嘉肴",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "【是故】学然后知不足，教然后知困",
+    "options": [
+      "所以",
+      "即使",
+      "效力",
+      "美味菜",
+      "奸诈之心",
+      "不"
+    ],
+    "answerBrief": "所以"
+  },
+  {
+    "id": "zc-q-612",
+    "word": "大道",
+    "articleId": "g8-v2-05",
+    "articleTitle": "虽有嘉肴",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "【大道】之行也，天下为公，选贤与能，讲信修睦",
+    "options": [
+      "儒家政治理想",
+      "美味菜",
+      "奸诈之心",
+      "不",
+      "闭塞",
+      "所以"
+    ],
+    "answerBrief": "儒家政治理想"
+  },
+  {
+    "id": "zc-q-613",
+    "word": "公",
+    "articleId": "g8-v2-05",
+    "articleTitle": "虽有嘉肴",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "大道之行也，天下为【公】，选贤与能，讲信修睦",
+    "options": [
+      "公共",
+      "不",
+      "闭塞",
+      "所以",
+      "发生",
+      "儒家政治理想"
+    ],
+    "answerBrief": "公共"
+  },
+  {
+    "id": "zc-q-614",
+    "word": "修",
+    "articleId": "g8-v2-05",
+    "articleTitle": "虽有嘉肴",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "大道之行也，天下为公，选贤与能，讲信【修】睦",
+    "options": [
+      "培养",
+      "所以",
+      "发生",
+      "儒家政治理想",
+      "大门",
+      "公共"
+    ],
+    "answerBrief": "培养"
+  },
+  {
+    "id": "zc-q-615",
+    "word": "终",
+    "articleId": "g8-v2-05",
+    "articleTitle": "虽有嘉肴",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "使老有所【终】，壮有所用，幼有所长",
+    "options": [
+      "安享晚年",
+      "儒家政治理想",
+      "大门",
+      "公共",
+      "理想社会",
+      "培养"
+    ],
+    "answerBrief": "安享晚年"
+  },
+  {
+    "id": "zc-q-616",
+    "word": "用",
+    "articleId": "g8-v2-05",
+    "articleTitle": "虽有嘉肴",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "使老有所终，壮有所【用】，幼有所长",
+    "options": [
+      "效力",
+      "公共",
+      "理想社会",
+      "培养",
+      "即使",
+      "安享晚年"
+    ],
+    "answerBrief": "效力"
+  },
+  {
+    "id": "zc-q-617",
+    "word": "谋",
+    "articleId": "g8-v2-05",
+    "articleTitle": "虽有嘉肴",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "是故【谋】闭而不兴，盗窃乱贼而不作，故外户而不闭，是谓大同",
+    "options": [
+      "奸诈之心",
+      "培养",
+      "即使",
+      "安享晚年",
+      "美味菜",
+      "效力"
+    ],
+    "answerBrief": "奸诈之心"
+  },
+  {
+    "id": "zc-q-618",
+    "word": "闭",
+    "articleId": "g8-v2-05",
+    "articleTitle": "虽有嘉肴",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "是故谋【闭】而不兴，盗窃乱贼而不作，故外户而不闭，是谓大同",
+    "options": [
+      "闭塞",
+      "安享晚年",
+      "美味菜",
+      "效力",
+      "不",
+      "奸诈之心"
+    ],
+    "answerBrief": "闭塞"
+  },
+  {
+    "id": "zc-q-619",
+    "word": "兴",
+    "articleId": "g8-v2-05",
+    "articleTitle": "虽有嘉肴",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "是故谋闭而不【兴】，盗窃乱贼而不作，故外户而不闭，是谓大同",
+    "options": [
+      "发生",
+      "效力",
+      "不",
+      "奸诈之心",
+      "所以",
+      "闭塞"
+    ],
+    "answerBrief": "发生"
+  },
+  {
+    "id": "zc-q-620",
+    "word": "作",
+    "articleId": "g8-v2-05",
+    "articleTitle": "虽有嘉肴",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "是故谋闭而不兴，盗窃乱贼而不【作】，故外户而不闭，是谓大同",
+    "options": [
+      "发生",
+      "奸诈之心",
+      "所以",
+      "闭塞",
+      "儒家政治理想",
+      "大门"
+    ],
+    "answerBrief": "发生"
+  },
+  {
+    "id": "zc-q-621",
+    "word": "外户",
+    "articleId": "g8-v2-05",
+    "articleTitle": "虽有嘉肴",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "是故谋闭而不兴，盗窃乱贼而不作，故【外户】而不闭，是谓大同",
+    "options": [
+      "大门",
+      "闭塞",
+      "儒家政治理想",
+      "发生",
+      "公共",
+      "理想社会"
+    ],
+    "answerBrief": "大门"
+  },
+  {
+    "id": "zc-q-622",
+    "word": "大同",
+    "articleId": "g8-v2-05",
+    "articleTitle": "虽有嘉肴",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "是故谋闭而不兴，盗窃乱贼而不作，故外户而不闭，是谓【大同】",
+    "options": [
+      "理想社会",
+      "发生",
+      "公共",
+      "大门",
+      "培养",
+      "即使"
+    ],
+    "answerBrief": "理想社会"
+  },
+  {
+    "id": "zc-q-623",
+    "word": "伯乐",
+    "articleId": "g8-v2-06",
+    "articleTitle": "马说",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "世有【伯乐】，然后有千里马。千里马常有，而伯乐不常有",
+    "options": [
+      "擅长相马的人",
+      "恐怕",
+      "通晓",
+      "粮食",
+      "吃尽",
+      "吃一顿"
+    ],
+    "answerBrief": "擅长相马的人"
+  },
+  {
+    "id": "zc-q-624",
+    "word": "辱",
+    "articleId": "g8-v2-06",
+    "articleTitle": "马说",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "祗【辱】于奴隶人之手，骈死于槽枥之间，不以千里称也",
+    "options": [
+      "屈辱",
+      "擅长相马的人",
+      "恐怕",
+      "通晓",
+      "粮食",
+      "吃尽"
+    ],
+    "answerBrief": "屈辱"
+  },
+  {
+    "id": "zc-q-625",
+    "word": "槽枥",
+    "articleId": "g8-v2-06",
+    "articleTitle": "马说",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "祗辱于奴隶人之手，骈死于【槽枥】之间，不以千里称也",
+    "options": [
+      "马厩",
+      "屈辱",
+      "擅长相马的人",
+      "恐怕",
+      "通晓",
+      "粮食"
+    ],
+    "answerBrief": "马厩"
+  },
+  {
+    "id": "zc-q-626",
+    "word": "称",
+    "articleId": "g8-v2-06",
+    "articleTitle": "马说",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "祗辱于奴隶人之手，骈死于槽枥之间，不以千里【称】也",
+    "options": [
+      "著称",
+      "马厩",
+      "屈辱",
+      "擅长相马的人",
+      "恐怕",
+      "通晓"
+    ],
+    "answerBrief": "著称"
+  },
+  {
+    "id": "zc-q-627",
+    "word": "一食",
+    "articleId": "g8-v2-06",
+    "articleTitle": "马说",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "马之千里者，【一食】或尽粟一石",
+    "options": [
+      "吃一顿",
+      "著称",
+      "马厩",
+      "屈辱",
+      "擅长相马的人",
+      "恐怕"
+    ],
+    "answerBrief": "吃一顿"
+  },
+  {
+    "id": "zc-q-628",
+    "word": "尽",
+    "articleId": "g8-v2-06",
+    "articleTitle": "马说",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "马之千里者，一食或【尽】粟一石",
+    "options": [
+      "吃尽",
+      "吃一顿",
+      "著称",
+      "马厩",
+      "屈辱",
+      "擅长相马的人"
+    ],
+    "answerBrief": "吃尽"
+  },
+  {
+    "id": "zc-q-629",
+    "word": "粟",
+    "articleId": "g8-v2-06",
+    "articleTitle": "马说",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "马之千里者，一食或尽【粟】一石",
+    "options": [
+      "粮食",
+      "吃尽",
+      "吃一顿",
+      "著称",
+      "马厩",
+      "屈辱"
+    ],
+    "answerBrief": "粮食"
+  },
+  {
+    "id": "zc-q-630",
+    "word": "通",
+    "articleId": "g8-v2-06",
+    "articleTitle": "马说",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "策之不以其道，食之不能尽其材，鸣之而不能【通】其意",
+    "options": [
+      "通晓",
+      "粮食",
+      "吃尽",
+      "吃一顿",
+      "著称",
+      "马厩"
+    ],
+    "answerBrief": "通晓"
+  },
+  {
+    "id": "zc-q-631",
+    "word": "其",
+    "articleId": "g8-v2-06",
+    "articleTitle": "马说",
+    "gradeLabel": "八年级下册",
+    "sentenceWithMark": "【其】真无马邪？其真不知马也",
+    "options": [
+      "恐怕",
+      "通晓",
+      "粮食",
+      "吃尽",
+      "吃一顿",
+      "著称"
+    ],
+    "answerBrief": "恐怕"
+  },
+  {
+    "id": "zc-q-632",
+    "word": "兴",
+    "articleId": "g9-v1-01",
+    "articleTitle": "岳阳楼记",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "政通人和，百废具【兴】",
+    "options": [
+      "兴办",
+      "观赏",
+      "探求",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "兴办"
+  },
+  {
+    "id": "zc-q-633",
+    "word": "大观",
+    "articleId": "g9-v1-01",
+    "articleTitle": "岳阳楼记",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "此则岳阳楼之【大观】也，前人之述备矣",
+    "options": [
+      "壮丽景象",
+      "恐怕",
+      "表现",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "壮丽景象"
+  },
+  {
+    "id": "zc-q-634",
+    "word": "备",
+    "articleId": "g9-v1-01",
+    "articleTitle": "岳阳楼记",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "此则岳阳楼之大观也，前人之述【备】矣",
+    "options": [
+      "详尽",
+      "离开国都",
+      "朝堂",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "详尽"
+  },
+  {
+    "id": "zc-q-635",
+    "word": "览",
+    "articleId": "g9-v1-01",
+    "articleTitle": "岳阳楼记",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "【览】物之情，得无异乎",
+    "options": [
+      "观赏",
+      "担心被说坏话",
+      "偏远江湖",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "观赏"
+  },
+  {
+    "id": "zc-q-636",
+    "word": "得无",
+    "articleId": "g9-v1-01",
+    "articleTitle": "岳阳楼记",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "览物之情，【得无】异乎",
+    "options": [
+      "恐怕",
+      "讥讽",
+      "在之前",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "恐怕"
+  },
+  {
+    "id": "zc-q-637",
+    "word": "去国",
+    "articleId": "g9-v1-01",
+    "articleTitle": "岳阳楼记",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "则有【去国】怀乡，忧谗畏讥，满目萧然，感极而悲者矣",
+    "options": [
+      "离开国都",
+      "萧条",
+      "兴办",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "离开国都"
+  },
+  {
+    "id": "zc-q-638",
+    "word": "忧谗",
+    "articleId": "g9-v1-01",
+    "articleTitle": "岳阳楼记",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "则有去国怀乡，【忧谗】畏讥，满目萧然，感极而悲者矣",
+    "options": [
+      "担心被说坏话",
+      "感慨到极点",
+      "壮丽景象",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "担心被说坏话"
+  },
+  {
+    "id": "zc-q-639",
+    "word": "讥",
+    "articleId": "g9-v1-01",
+    "articleTitle": "岳阳楼记",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "则有去国怀乡，忧谗畏【讥】，满目萧然，感极而悲者矣",
+    "options": [
+      "讥讽",
+      "探求",
+      "详尽",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "讥讽"
+  },
+  {
+    "id": "zc-q-640",
+    "word": "萧然",
+    "articleId": "g9-v1-01",
+    "articleTitle": "岳阳楼记",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "则有去国怀乡，忧谗畏讥，满目【萧然】，感极而悲者矣",
+    "options": [
+      "萧条",
+      "表现",
+      "观赏",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "萧条"
+  },
+  {
+    "id": "zc-q-641",
+    "word": "感极",
+    "articleId": "g9-v1-01",
+    "articleTitle": "岳阳楼记",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "则有去国怀乡，忧谗畏讥，满目萧然，【感极】而悲者矣",
+    "options": [
+      "感慨到极点",
+      "朝堂",
+      "恐怕",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "感慨到极点"
+  },
+  {
+    "id": "zc-q-642",
+    "word": "求",
+    "articleId": "g9-v1-01",
+    "articleTitle": "岳阳楼记",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "予尝【求】古仁人之心，或异二者之为，何哉",
+    "options": [
+      "探求",
+      "偏远江湖",
+      "离开国都",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "探求"
+  },
+  {
+    "id": "zc-q-643",
+    "word": "为",
+    "articleId": "g9-v1-01",
+    "articleTitle": "岳阳楼记",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "予尝求古仁人之心，或异二者之【为】，何哉",
+    "options": [
+      "表现",
+      "在之前",
+      "担心被说坏话",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "表现"
+  },
+  {
+    "id": "zc-q-644",
+    "word": "庙堂",
+    "articleId": "g9-v1-01",
+    "articleTitle": "岳阳楼记",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "居【庙堂】之高则忧其民，处江湖之远则忧其君",
+    "options": [
+      "朝堂",
+      "兴办",
+      "讥讽",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "朝堂"
+  },
+  {
+    "id": "zc-q-645",
+    "word": "江湖",
+    "articleId": "g9-v1-01",
+    "articleTitle": "岳阳楼记",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "居庙堂之高则忧其民，处【江湖】之远则忧其君",
+    "options": [
+      "偏远江湖",
+      "壮丽景象",
+      "萧条",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "偏远江湖"
+  },
+  {
+    "id": "zc-q-646",
+    "word": "先",
+    "articleId": "g9-v1-01",
+    "articleTitle": "岳阳楼记",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "【先】天下之忧而忧，后天下之乐而乐",
+    "options": [
+      "在之前",
+      "详尽",
+      "感慨到极点",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "在之前"
+  },
+  {
+    "id": "zc-q-647",
+    "word": "霏",
+    "articleId": "g9-v1-02",
+    "articleTitle": "醉翁亭记",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "若夫日出而林【霏】开，云归而岩穴暝",
+    "options": [
+      "雾气",
+      "音乐",
+      "记述",
+      "绿荫",
+      "以游人的快乐为快乐",
+      "昏暗"
+    ],
+    "answerBrief": "雾气"
+  },
+  {
+    "id": "zc-q-648",
+    "word": "暝",
+    "articleId": "g9-v1-02",
+    "articleTitle": "醉翁亭记",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "若夫日出而林霏开，云归而岩穴【暝】",
+    "options": [
+      "昏暗",
+      "以游人的快乐为快乐",
+      "雾气",
+      "音乐",
+      "记述",
+      "绿荫"
+    ],
+    "answerBrief": "昏暗"
+  },
+  {
+    "id": "zc-q-649",
+    "word": "阴",
+    "articleId": "g9-v1-02",
+    "articleTitle": "醉翁亭记",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "野芳发而幽香，佳木秀而繁【阴】",
+    "options": [
+      "绿荫",
+      "记述",
+      "昏暗",
+      "以游人的快乐为快乐",
+      "雾气",
+      "音乐"
+    ],
+    "answerBrief": "绿荫"
+  },
+  {
+    "id": "zc-q-650",
+    "word": "丝竹",
+    "articleId": "g9-v1-02",
+    "articleTitle": "醉翁亭记",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "【丝竹】宴酣之乐，非丝非竹",
+    "options": [
+      "音乐",
+      "雾气",
+      "绿荫",
+      "记述",
+      "昏暗",
+      "以游人的快乐为快乐"
+    ],
+    "answerBrief": "音乐"
+  },
+  {
+    "id": "zc-q-651",
+    "word": "乐其乐",
+    "articleId": "g9-v1-02",
+    "articleTitle": "醉翁亭记",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "人知从太守游而乐，而不知太守之【乐其乐】也",
+    "options": [
+      "以游人的快乐为快乐",
+      "昏暗",
+      "音乐",
+      "雾气",
+      "绿荫",
+      "记述"
+    ],
+    "answerBrief": "以游人的快乐为快乐"
+  },
+  {
+    "id": "zc-q-652",
+    "word": "述",
+    "articleId": "g9-v1-02",
+    "articleTitle": "醉翁亭记",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "醉能同其乐，醒能【述】以文者，太守也",
+    "options": [
+      "记述",
+      "绿荫",
+      "以游人的快乐为快乐",
+      "昏暗",
+      "音乐",
+      "雾气"
+    ],
+    "answerBrief": "记述"
+  },
+  {
+    "id": "zc-q-653",
+    "word": "绝",
+    "articleId": "g9-v1-03",
+    "articleTitle": "湖心亭看雪",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "大雪三日，湖中人鸟声俱【绝】",
+    "options": [
+      "消失",
+      "穿",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "消失"
+  },
+  {
+    "id": "zc-q-654",
+    "word": "更定",
+    "articleId": "g9-v1-03",
+    "articleTitle": "湖心亭看雪",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "是日【更定】矣，余拿一小舟，拥毳衣炉火，独往湖心亭看雪",
+    "options": [
+      "晚上八时左右",
+      "毛皮衣",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "晚上八时左右"
+  },
+  {
+    "id": "zc-q-655",
+    "word": "拿",
+    "articleId": "g9-v1-03",
+    "articleTitle": "湖心亭看雪",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "是日更定矣，余【拿】一小舟，拥毳衣炉火，独往湖心亭看雪",
+    "options": [
+      "撑",
+      "冰花",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "撑"
+  },
+  {
+    "id": "zc-q-656",
+    "word": "拥",
+    "articleId": "g9-v1-03",
+    "articleTitle": "湖心亭看雪",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "是日更定矣，余拿一小舟，【拥】毳衣炉火，独往湖心亭看雪",
+    "options": [
+      "穿",
+      "白茫茫一片",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "穿"
+  },
+  {
+    "id": "zc-q-657",
+    "word": "毳衣",
+    "articleId": "g9-v1-03",
+    "articleTitle": "湖心亭看雪",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "是日更定矣，余拿一小舟，拥【毳衣】炉火，独往湖心亭看雪",
+    "options": [
+      "毛皮衣",
+      "痴迷",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "毛皮衣"
+  },
+  {
+    "id": "zc-q-658",
+    "word": "雾凇",
+    "articleId": "g9-v1-03",
+    "articleTitle": "湖心亭看雪",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "【雾凇】沆砀，天与云与山与水，上下一白",
+    "options": [
+      "冰花",
+      "消失",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "冰花"
+  },
+  {
+    "id": "zc-q-659",
+    "word": "一白",
+    "articleId": "g9-v1-03",
+    "articleTitle": "湖心亭看雪",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "雾凇沆砀，天与云与山与水，上下【一白】",
+    "options": [
+      "白茫茫一片",
+      "晚上八时左右",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "白茫茫一片"
+  },
+  {
+    "id": "zc-q-660",
+    "word": "痴",
+    "articleId": "g9-v1-03",
+    "articleTitle": "湖心亭看雪",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "莫说相公【痴】，更有痴似相公者",
+    "options": [
+      "痴迷",
+      "撑",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "痴迷"
+  },
+  {
+    "id": "zc-q-661",
+    "word": "肉食者",
+    "articleId": "g9-v1-04",
+    "articleTitle": "曹刿论战",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "【肉食者】鄙，未能远谋",
+    "options": [
+      "当权者",
+      "击鼓",
+      "尽",
+      "车轮印",
+      "倒下",
+      "追击"
+    ],
+    "answerBrief": "当权者"
+  },
+  {
+    "id": "zc-q-662",
+    "word": "谋",
+    "articleId": "g9-v1-04",
+    "articleTitle": "曹刿论战",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "肉食者鄙，未能远【谋】",
+    "options": [
+      "深谋远虑",
+      "尽",
+      "车轮印",
+      "倒下",
+      "追击",
+      "当权者"
+    ],
+    "answerBrief": "深谋远虑"
+  },
+  {
+    "id": "zc-q-663",
+    "word": "鼓",
+    "articleId": "g9-v1-04",
+    "articleTitle": "曹刿论战",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "一【鼓】作气，再而衰，三而竭",
+    "options": [
+      "击鼓",
+      "车轮印",
+      "倒下",
+      "追击",
+      "当权者",
+      "深谋远虑"
+    ],
+    "answerBrief": "击鼓"
+  },
+  {
+    "id": "zc-q-664",
+    "word": "竭",
+    "articleId": "g9-v1-04",
+    "articleTitle": "曹刿论战",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "一鼓作气，再而衰，三而【竭】",
+    "options": [
+      "尽",
+      "倒下",
+      "追击",
+      "当权者",
+      "深谋远虑",
+      "击鼓"
+    ],
+    "answerBrief": "尽"
+  },
+  {
+    "id": "zc-q-665",
+    "word": "辙",
+    "articleId": "g9-v1-04",
+    "articleTitle": "曹刿论战",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "吾视其【辙】乱，望其旗靡，故逐之",
+    "options": [
+      "车轮印",
+      "追击",
+      "当权者",
+      "深谋远虑",
+      "击鼓",
+      "尽"
+    ],
+    "answerBrief": "车轮印"
+  },
+  {
+    "id": "zc-q-666",
+    "word": "靡",
+    "articleId": "g9-v1-04",
+    "articleTitle": "曹刿论战",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "吾视其辙乱，望其旗【靡】，故逐之",
+    "options": [
+      "倒下",
+      "当权者",
+      "深谋远虑",
+      "击鼓",
+      "尽",
+      "车轮印"
+    ],
+    "answerBrief": "倒下"
+  },
+  {
+    "id": "zc-q-667",
+    "word": "逐",
+    "articleId": "g9-v1-04",
+    "articleTitle": "曹刿论战",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "吾视其辙乱，望其旗靡，故【逐】之",
+    "options": [
+      "追击",
+      "深谋远虑",
+      "击鼓",
+      "尽",
+      "车轮印",
+      "倒下"
+    ],
+    "answerBrief": "追击"
+  },
+  {
+    "id": "zc-q-668",
+    "word": "孰与",
+    "articleId": "g9-v1-05",
+    "articleTitle": "邹忌讽齐王纳谏",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "谓其妻曰：“我【孰与】城北徐公美？”",
+    "options": [
+      "与相比",
+      "害怕",
+      "在朝廷上战胜",
+      "集市",
+      "想要",
+      "流逝"
+    ],
+    "answerBrief": "与相比"
+  },
+  {
+    "id": "zc-q-669",
+    "word": "畏",
+    "articleId": "g9-v1-05",
+    "articleTitle": "邹忌讽齐王纳谏",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "吾妻之美我者，私我也；妾之美我者，【畏】我也；客之美我者，欲有求于我也",
+    "options": [
+      "害怕",
+      "想要",
+      "与相比",
+      "在朝廷上战胜",
+      "集市",
+      "这"
+    ],
+    "answerBrief": "害怕"
+  },
+  {
+    "id": "zc-q-670",
+    "word": "欲",
+    "articleId": "g9-v1-05",
+    "articleTitle": "邹忌讽齐王纳谏",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "吾妻之美我者，私我也；妾之美我者，畏我也；客之美我者，【欲】有求于我也",
+    "options": [
+      "想要",
+      "集市",
+      "害怕",
+      "与相比",
+      "在朝廷上战胜",
+      "平民"
+    ],
+    "answerBrief": "想要"
+  },
+  {
+    "id": "zc-q-671",
+    "word": "市",
+    "articleId": "g9-v1-05",
+    "articleTitle": "邹忌讽齐王纳谏",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "令初下，群臣进谏，门庭若【市】",
+    "options": [
+      "集市",
+      "在朝廷上战胜",
+      "想要",
+      "害怕",
+      "与相比",
+      "志向"
+    ],
+    "answerBrief": "集市"
+  },
+  {
+    "id": "zc-q-672",
+    "word": "战胜于朝廷",
+    "articleId": "g9-v1-05",
+    "articleTitle": "邹忌讽齐王纳谏",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "燕、赵、韩、魏闻之，皆朝于齐。此所谓【战胜于朝廷】",
+    "options": [
+      "在朝廷上战胜",
+      "与相比",
+      "集市",
+      "想要",
+      "害怕",
+      "恳切"
+    ],
+    "answerBrief": "在朝廷上战胜"
+  },
+  {
+    "id": "zc-q-673",
+    "word": "嗟乎",
+    "articleId": "g9-v1-06",
+    "articleTitle": "陈涉世家",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "【嗟乎】！燕雀安知鸿鹄之志哉",
+    "options": [
+      "唉",
+      "误期",
+      "怎么",
+      "为国事而死",
+      "苦于",
+      "远大志向"
+    ],
+    "answerBrief": "唉"
+  },
+  {
+    "id": "zc-q-674",
+    "word": "安",
+    "articleId": "g9-v1-06",
+    "articleTitle": "陈涉世家",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "嗟乎！燕雀【安】知鸿鹄之志哉",
+    "options": [
+      "怎么",
+      "苦于",
+      "远大志向",
+      "难道",
+      "起义",
+      "估计"
+    ],
+    "answerBrief": "怎么"
+  },
+  {
+    "id": "zc-q-675",
+    "word": "鸿鹄",
+    "articleId": "g9-v1-06",
+    "articleTitle": "陈涉世家",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "嗟乎！燕雀安知【鸿鹄】之志哉",
+    "options": [
+      "远大志向",
+      "起义",
+      "估计",
+      "天生贵种",
+      "同样",
+      "误期"
+    ],
+    "answerBrief": "远大志向"
+  },
+  {
+    "id": "zc-q-676",
+    "word": "度",
+    "articleId": "g9-v1-06",
+    "articleTitle": "陈涉世家",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "会天大雨，道不通，【度】已失期。失期，法皆斩",
+    "options": [
+      "估计",
+      "同样",
+      "误期",
+      "唉",
+      "为国事而死",
+      "苦于"
+    ],
+    "answerBrief": "估计"
+  },
+  {
+    "id": "zc-q-677",
+    "word": "失期",
+    "articleId": "g9-v1-06",
+    "articleTitle": "陈涉世家",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "会天大雨，道不通，度已【失期】。失期，法皆斩",
+    "options": [
+      "误期",
+      "为国事而死",
+      "苦于",
+      "怎么",
+      "难道",
+      "起义"
+    ],
+    "answerBrief": "误期"
+  },
+  {
+    "id": "zc-q-678",
+    "word": "苦",
+    "articleId": "g9-v1-06",
+    "articleTitle": "陈涉世家",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "天下【苦】秦久矣",
+    "options": [
+      "苦于",
+      "难道",
+      "起义",
+      "远大志向",
+      "天生贵种",
+      "同样"
+    ],
+    "answerBrief": "苦于"
+  },
+  {
+    "id": "zc-q-679",
+    "word": "举大计",
+    "articleId": "g9-v1-06",
+    "articleTitle": "陈涉世家",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "今亡亦死，【举大计】亦死；等死，死国可乎",
+    "options": [
+      "起义",
+      "天生贵种",
+      "同样",
+      "估计",
+      "唉",
+      "为国事而死"
+    ],
+    "answerBrief": "起义"
+  },
+  {
+    "id": "zc-q-680",
+    "word": "等",
+    "articleId": "g9-v1-06",
+    "articleTitle": "陈涉世家",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "今亡亦死，举大计亦死；【等】死，死国可乎",
+    "options": [
+      "同样",
+      "唉",
+      "为国事而死",
+      "误期",
+      "怎么",
+      "难道"
+    ],
+    "answerBrief": "同样"
+  },
+  {
+    "id": "zc-q-681",
+    "word": "死国",
+    "articleId": "g9-v1-06",
+    "articleTitle": "陈涉世家",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "今亡亦死，举大计亦死；等死，【死国】可乎",
+    "options": [
+      "为国事而死",
+      "怎么",
+      "难道",
+      "苦于",
+      "远大志向",
+      "天生贵种"
+    ],
+    "answerBrief": "为国事而死"
+  },
+  {
+    "id": "zc-q-682",
+    "word": "宁",
+    "articleId": "g9-v1-06",
+    "articleTitle": "陈涉世家",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "王侯将相【宁】有种乎",
+    "options": [
+      "难道",
+      "远大志向",
+      "天生贵种",
+      "起义",
+      "估计",
+      "唉"
+    ],
+    "answerBrief": "难道"
+  },
+  {
+    "id": "zc-q-683",
+    "word": "种",
+    "articleId": "g9-v1-06",
+    "articleTitle": "陈涉世家",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "王侯将相宁有【种】乎",
+    "options": [
+      "天生贵种",
+      "估计",
+      "唉",
+      "同样",
+      "误期",
+      "怎么"
+    ],
+    "answerBrief": "天生贵种"
+  },
+  {
+    "id": "zc-q-684",
+    "word": "崩殂",
+    "articleId": "g9-v1-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "先帝创业未半而中道【崩殂】，今天下三分，益州疲弊，此诚危急存亡之秋也",
+    "options": [
+      "去世",
+      "亲近（形容词作动词）",
+      "拜访",
+      "把",
+      "发扬",
+      "无此释义5"
+    ],
+    "answerBrief": "去世"
+  },
+  {
+    "id": "zc-q-685",
+    "word": "疲弊",
+    "articleId": "g9-v1-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "先帝创业未半而中道崩殂，今天下三分，益州【疲弊】，此诚危急存亡之秋也",
+    "options": [
+      "困顿穷乏",
+      "疏远（形容词作动词）",
+      "询问",
+      "重任（托付的事）",
+      "振奋",
+      "无此释义5"
+    ],
+    "answerBrief": "困顿穷乏"
+  },
+  {
+    "id": "zc-q-686",
+    "word": "懈",
+    "articleId": "g9-v1-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "然侍卫之臣不【懈】于内，忠志之士忘身于外者",
+    "options": [
+      "懈怠",
+      "原因",
+      "接受任命",
+      "去世",
+      "提升",
+      "无此释义5"
+    ],
+    "answerBrief": "懈怠"
+  },
+  {
+    "id": "zc-q-687",
+    "word": "于",
+    "articleId": "g9-v1-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "然侍卫之臣不懈【于】内，忠志之士忘身于外者",
+    "options": [
+      "在",
+      "衰败",
+      "奉命出使",
+      "困顿穷乏",
+      "善恶",
+      "无此释义5"
+    ],
+    "answerBrief": "在"
+  },
+  {
+    "id": "zc-q-688",
+    "word": "开张",
+    "articleId": "g9-v1-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "诚宜【开张】圣听，以光先帝遗德，恢弘志士之气",
+    "options": [
+      "扩大",
+      "对",
+      "时候",
+      "懈怠",
+      "不同",
+      "无此释义5"
+    ],
+    "answerBrief": "扩大"
+  },
+  {
+    "id": "zc-q-689",
+    "word": "圣听",
+    "articleId": "g9-v1-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "诚宜开张【圣听】，以光先帝遗德，恢弘志士之气",
+    "options": [
+      "听取意见",
+      "苟且保全",
+      "期间",
+      "在",
+      "奸邪的事（形容词作名词）",
+      "无此释义5"
+    ],
+    "answerBrief": "听取意见"
+  },
+  {
+    "id": "zc-q-690",
+    "word": "光",
+    "articleId": "g9-v1-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "诚宜开张圣听，以【光】先帝遗德，恢弘志士之气",
+    "options": [
+      "发扬",
+      "出名显贵",
+      "托付",
+      "扩大",
+      "忠善的事（形容词作名词）",
+      "无此释义5"
+    ],
+    "answerBrief": "发扬"
+  },
+  {
+    "id": "zc-q-691",
+    "word": "恢弘",
+    "articleId": "g9-v1-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "诚宜开张圣听，以光先帝遗德，【恢弘】志士之气",
+    "options": [
+      "振奋",
+      "拜访",
+      "把",
+      "听取意见",
+      "亲近（形容词作动词）",
+      "无此释义5"
+    ],
+    "answerBrief": "振奋"
+  },
+  {
+    "id": "zc-q-692",
+    "word": "陟",
+    "articleId": "g9-v1-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "【陟】罚臧否，不宜异同",
+    "options": [
+      "提升",
+      "询问",
+      "重任（托付的事）",
+      "发扬",
+      "疏远（形容词作动词）",
+      "无此释义5"
+    ],
+    "answerBrief": "提升"
+  },
+  {
+    "id": "zc-q-693",
+    "word": "臧否",
+    "articleId": "g9-v1-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "陟罚【臧否】，不宜异同",
+    "options": [
+      "善恶",
+      "接受任命",
+      "去世",
+      "振奋",
+      "原因",
+      "无此释义5"
+    ],
+    "answerBrief": "善恶"
+  },
+  {
+    "id": "zc-q-694",
+    "word": "异同",
+    "articleId": "g9-v1-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "陟罚臧否，不宜【异同】",
+    "options": [
+      "不同",
+      "奉命出使",
+      "困顿穷乏",
+      "提升",
+      "衰败",
+      "无此释义5"
+    ],
+    "answerBrief": "不同"
+  },
+  {
+    "id": "zc-q-695",
+    "word": "奸",
+    "articleId": "g9-v1-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "若有作【奸】犯科及为忠善者",
+    "options": [
+      "奸邪的事（形容词作名词）",
+      "时候",
+      "懈怠",
+      "善恶",
+      "对",
+      "无此释义5"
+    ],
+    "answerBrief": "奸邪的事（形容词作名词）"
+  },
+  {
+    "id": "zc-q-696",
+    "word": "忠善",
+    "articleId": "g9-v1-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "若有作奸犯科及为【忠善】者",
+    "options": [
+      "忠善的事（形容词作名词）",
+      "期间",
+      "在",
+      "不同",
+      "苟且保全",
+      "无此释义5"
+    ],
+    "answerBrief": "忠善的事（形容词作名词）"
+  },
+  {
+    "id": "zc-q-697",
+    "word": "亲",
+    "articleId": "g9-v1-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "【亲】贤臣，远小人，此先汉所以兴隆也；亲小人，远贤臣，此后汉所以倾颓也",
+    "options": [
+      "亲近（形容词作动词）",
+      "托付",
+      "扩大",
+      "奸邪的事（形容词作名词）",
+      "出名显贵",
+      "无此释义5"
+    ],
+    "answerBrief": "亲近（形容词作动词）"
+  },
+  {
+    "id": "zc-q-698",
+    "word": "远",
+    "articleId": "g9-v1-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "亲贤臣，【远】小人，此先汉所以兴隆也；亲小人，远贤臣，此后汉所以倾颓也",
+    "options": [
+      "疏远（形容词作动词）",
+      "把",
+      "听取意见",
+      "忠善的事（形容词作名词）",
+      "拜访",
+      "无此释义5"
+    ],
+    "answerBrief": "疏远（形容词作动词）"
+  },
+  {
+    "id": "zc-q-699",
+    "word": "所以",
+    "articleId": "g9-v1-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "亲贤臣，远小人，此先汉【所以】兴隆也；亲小人，远贤臣，此后汉所以倾颓也",
+    "options": [
+      "原因",
+      "重任（托付的事）",
+      "发扬",
+      "亲近（形容词作动词）",
+      "询问",
+      "无此释义5"
+    ],
+    "answerBrief": "原因"
+  },
+  {
+    "id": "zc-q-700",
+    "word": "倾颓",
+    "articleId": "g9-v1-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "亲贤臣，远小人，此先汉所以兴隆也；亲小人，远贤臣，此后汉所以【倾颓】也",
+    "options": [
+      "衰败",
+      "去世",
+      "振奋",
+      "疏远（形容词作动词）",
+      "接受任命",
+      "无此释义5"
+    ],
+    "answerBrief": "衰败"
+  },
+  {
+    "id": "zc-q-701",
+    "word": "苟全",
+    "articleId": "g9-v1-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "【苟全】性命于乱世，不求闻达于诸侯",
+    "options": [
+      "苟且保全",
+      "困顿穷乏",
+      "提升",
+      "原因",
+      "奉命出使",
+      "无此释义5"
+    ],
+    "answerBrief": "苟且保全"
+  },
+  {
+    "id": "zc-q-702",
+    "word": "闻达",
+    "articleId": "g9-v1-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "苟全性命于乱世，不求【闻达】于诸侯",
+    "options": [
+      "出名显贵",
+      "懈怠",
+      "善恶",
+      "衰败",
+      "时候",
+      "无此释义5"
+    ],
+    "answerBrief": "出名显贵"
+  },
+  {
+    "id": "zc-q-703",
+    "word": "顾",
+    "articleId": "g9-v1-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "三【顾】臣于草庐之中，咨臣以当世之事",
+    "options": [
+      "拜访",
+      "在",
+      "不同",
+      "对",
+      "期间",
+      "无此释义5"
+    ],
+    "answerBrief": "拜访"
+  },
+  {
+    "id": "zc-q-704",
+    "word": "咨",
+    "articleId": "g9-v1-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "三顾臣于草庐之中，【咨】臣以当世之事",
+    "options": [
+      "询问",
+      "扩大",
+      "奸邪的事（形容词作名词）",
+      "苟且保全",
+      "托付",
+      "无此释义5"
+    ],
+    "answerBrief": "询问"
+  },
+  {
+    "id": "zc-q-705",
+    "word": "受任",
+    "articleId": "g9-v1-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "【受任】于败军之际，奉命于危难之间",
+    "options": [
+      "接受任命",
+      "听取意见",
+      "忠善的事（形容词作名词）",
+      "出名显贵",
+      "把",
+      "无此释义5"
+    ],
+    "answerBrief": "接受任命"
+  },
+  {
+    "id": "zc-q-706",
+    "word": "奉命",
+    "articleId": "g9-v1-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "受任于败军之际，【奉命】于危难之间",
+    "options": [
+      "奉命出使",
+      "发扬",
+      "亲近（形容词作动词）",
+      "拜访",
+      "重任（托付的事）",
+      "无此释义5"
+    ],
+    "answerBrief": "奉命出使"
+  },
+  {
+    "id": "zc-q-707",
+    "word": "际",
+    "articleId": "g9-v1-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "受任于败军之【际】，奉命于危难之间",
+    "options": [
+      "时候",
+      "振奋",
+      "疏远（形容词作动词）",
+      "询问",
+      "去世",
+      "无此释义5"
+    ],
+    "answerBrief": "时候"
+  },
+  {
+    "id": "zc-q-708",
+    "word": "间",
+    "articleId": "g9-v1-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "受任于败军之际，奉命于危难之【间】",
+    "options": [
+      "期间",
+      "提升",
+      "原因",
+      "接受任命",
+      "困顿穷乏",
+      "无此释义5"
+    ],
+    "answerBrief": "期间"
+  },
+  {
+    "id": "zc-q-709",
+    "word": "寄",
+    "articleId": "g9-v1-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "先帝知臣谨慎，故临崩【寄】臣以大事也",
+    "options": [
+      "托付",
+      "善恶",
+      "衰败",
+      "奉命出使",
+      "懈怠",
+      "无此释义5"
+    ],
+    "answerBrief": "托付"
+  },
+  {
+    "id": "zc-q-710",
+    "word": "托",
+    "articleId": "g9-v1-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "愿陛下【托】臣以讨贼兴复之效",
+    "options": [
+      "托付",
+      "不同",
+      "对",
+      "时候",
+      "在",
+      "无此释义5"
+    ],
+    "answerBrief": "托付"
+  },
+  {
+    "id": "zc-q-711",
+    "word": "以",
+    "articleId": "g9-v1-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "愿陛下托臣【以】讨贼兴复之效",
+    "options": [
+      "把",
+      "奸邪的事（形容词作名词）",
+      "苟且保全",
+      "期间",
+      "扩大",
+      "无此释义5"
+    ],
+    "answerBrief": "把"
+  },
+  {
+    "id": "zc-q-712",
+    "word": "效",
+    "articleId": "g9-v1-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级上册",
+    "sentenceWithMark": "愿陛下托臣以讨贼兴复之【效】",
+    "options": [
+      "重任（托付的事）",
+      "忠善的事（形容词作名词）",
+      "出名显贵",
+      "托付",
+      "听取意见",
+      "无此释义5"
+    ],
+    "answerBrief": "重任（托付的事）"
+  },
+  {
+    "id": "zc-q-713",
+    "word": "欲",
+    "articleId": "g9-v2-01",
+    "articleTitle": "鱼我所欲也",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "生，亦我所【欲】也；义，亦我所欲也。二者不可得兼，舍生而取义者也",
+    "options": [
+      "想要",
+      "吆喝",
+      "同时得到",
+      "不仅",
+      "轻视不肯",
+      "舍弃"
+    ],
+    "answerBrief": "想要"
+  },
+  {
+    "id": "zc-q-714",
+    "word": "兼得",
+    "articleId": "g9-v2-01",
+    "articleTitle": "鱼我所欲也",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "【兼得】生，亦我所欲也；义，亦我所欲也。二者不可得兼，舍生而取义者也",
+    "options": [
+      "同时得到",
+      "轻视不肯",
+      "舍弃",
+      "吆喝",
+      "想要",
+      "不仅"
+    ],
+    "answerBrief": "同时得到"
+  },
+  {
+    "id": "zc-q-715",
+    "word": "舍",
+    "articleId": "g9-v2-01",
+    "articleTitle": "鱼我所欲也",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "生，亦我所欲也；义，亦我所欲也。二者不可得兼，【舍】生而取义者也",
+    "options": [
+      "舍弃",
+      "想要",
+      "不仅",
+      "轻视不肯",
+      "同时得到",
+      "吆喝"
+    ],
+    "answerBrief": "舍弃"
+  },
+  {
+    "id": "zc-q-716",
+    "word": "非独",
+    "articleId": "g9-v2-01",
+    "articleTitle": "鱼我所欲也",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "【非独】贤者有是心也，人皆有之，贤者能勿丧耳",
+    "options": [
+      "不仅",
+      "同时得到",
+      "吆喝",
+      "想要",
+      "舍弃",
+      "轻视不肯"
+    ],
+    "answerBrief": "不仅"
+  },
+  {
+    "id": "zc-q-717",
+    "word": "呼尔",
+    "articleId": "g9-v2-01",
+    "articleTitle": "鱼我所欲也",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "【呼尔】而与之，行道之人弗受；蹴尔而与之，乞人不屑也",
+    "options": [
+      "吆喝",
+      "舍弃",
+      "轻视不肯",
+      "同时得到",
+      "不仅",
+      "想要"
+    ],
+    "answerBrief": "吆喝"
+  },
+  {
+    "id": "zc-q-718",
+    "word": "不屑",
+    "articleId": "g9-v2-01",
+    "articleTitle": "鱼我所欲也",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "呼尔而与之，行道之人弗受；蹴尔而与之，乞人【不屑】也",
+    "options": [
+      "轻视不肯",
+      "不仅",
+      "想要",
+      "舍弃",
+      "吆喝",
+      "同时得到"
+    ],
+    "answerBrief": "轻视不肯"
+  },
+  {
+    "id": "zc-q-719",
+    "word": "布衣",
+    "articleId": "g9-v2-02",
+    "articleTitle": "唐雎不辱使命",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "【布衣】之怒，亦免冠徒跣，以头抢地尔",
+    "options": [
+      "平民",
+      "光脚",
+      "摘帽",
+      "旁生枝茎",
+      "依据道理",
+      "一点没有"
+    ],
+    "answerBrief": "平民"
+  },
+  {
+    "id": "zc-q-720",
+    "word": "免冠",
+    "articleId": "g9-v2-02",
+    "articleTitle": "唐雎不辱使命",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "布衣之怒，亦【免冠】徒跣，以头抢地尔",
+    "options": [
+      "摘帽",
+      "平民",
+      "光脚",
+      "洁净挺立",
+      "主观判断",
+      "像屏障的山峰"
+    ],
+    "answerBrief": "摘帽"
+  },
+  {
+    "id": "zc-q-721",
+    "word": "徒跣",
+    "articleId": "g9-v2-02",
+    "articleTitle": "唐雎不辱使命",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "布衣之怒，亦免冠【徒跣】，以头抢地尔",
+    "options": [
+      "光脚",
+      "摘帽",
+      "平民",
+      "品德高尚的人",
+      "吗",
+      "如果不是"
+    ],
+    "answerBrief": "光脚"
+  },
+  {
+    "id": "zc-q-722",
+    "word": "致",
+    "articleId": "g9-v2-03",
+    "articleTitle": "送东阳马生序",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "余幼时即嗜学。家贫，无从【致】书以观",
+    "options": [
+      "得到",
+      "计算日期",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "得到"
+  },
+  {
+    "id": "zc-q-723",
+    "word": "笔录",
+    "articleId": "g9-v2-03",
+    "articleTitle": "送东阳马生序",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "每假借于藏书之家，手自【笔录】，计日以还",
+    "options": [
+      "抄录",
+      "提出疑难",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "抄录"
+  },
+  {
+    "id": "zc-q-724",
+    "word": "计日",
+    "articleId": "g9-v2-03",
+    "articleTitle": "送东阳马生序",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "每假借于藏书之家，手自笔录，【计日】以还",
+    "options": [
+      "计算日期",
+      "询问道理",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "计算日期"
+  },
+  {
+    "id": "zc-q-725",
+    "word": "援疑",
+    "articleId": "g9-v2-03",
+    "articleTitle": "送东阳马生序",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "余立侍左右，【援疑】质理，俯身倾耳以请",
+    "options": [
+      "提出疑难",
+      "俯身侧耳",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "提出疑难"
+  },
+  {
+    "id": "zc-q-726",
+    "word": "质理",
+    "articleId": "g9-v2-03",
+    "articleTitle": "送东阳马生序",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "余立侍左右，援疑【质理】，俯身倾耳以请",
+    "options": [
+      "询问道理",
+      "因为",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "询问道理"
+  },
+  {
+    "id": "zc-q-727",
+    "word": "俯身倾耳",
+    "articleId": "g9-v2-03",
+    "articleTitle": "送东阳马生序",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "余立侍左右，援疑质理，【俯身倾耳】以请",
+    "options": [
+      "俯身侧耳",
+      "吃穿",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "俯身侧耳"
+  },
+  {
+    "id": "zc-q-728",
+    "word": "以",
+    "articleId": "g9-v2-03",
+    "articleTitle": "送东阳马生序",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "【以】中有足乐者，不知口体之奉不若人也",
+    "options": [
+      "因为",
+      "得到",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "因为"
+  },
+  {
+    "id": "zc-q-729",
+    "word": "口体之奉",
+    "articleId": "g9-v2-03",
+    "articleTitle": "送东阳马生序",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "以中有足乐者，不知【口体之奉】不若人也",
+    "options": [
+      "吃穿",
+      "抄录",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "吃穿"
+  },
+  {
+    "id": "zc-q-730",
+    "word": "肉食者",
+    "articleId": "g9-v2-04",
+    "articleTitle": "曹刿论战",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "【肉食者】鄙，未能远谋",
+    "options": [
+      "当权者",
+      "倒下",
+      "击鼓",
+      "目光短浅",
+      "第二次",
+      "诉讼案件"
+    ],
+    "answerBrief": "当权者"
+  },
+  {
+    "id": "zc-q-731",
+    "word": "鄙",
+    "articleId": "g9-v2-04",
+    "articleTitle": "曹刿论战",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "肉食者【鄙】，未能远谋",
+    "options": [
+      "目光短浅",
+      "追击",
+      "振作",
+      "深谋远虑",
+      "尽",
+      "明察"
+    ],
+    "answerBrief": "目光短浅"
+  },
+  {
+    "id": "zc-q-732",
+    "word": "谋",
+    "articleId": "g9-v2-04",
+    "articleTitle": "曹刿论战",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "肉食者鄙，未能远【谋】",
+    "options": [
+      "深谋远虑",
+      "当权者",
+      "第二次",
+      "诉讼案件",
+      "车轮印",
+      "实情"
+    ],
+    "answerBrief": "深谋远虑"
+  },
+  {
+    "id": "zc-q-733",
+    "word": "狱",
+    "articleId": "g9-v2-04",
+    "articleTitle": "曹刿论战",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "小大之【狱】，虽不能察，必以情",
+    "options": [
+      "诉讼案件",
+      "目光短浅",
+      "尽",
+      "明察",
+      "倒下",
+      "击鼓"
+    ],
+    "answerBrief": "诉讼案件"
+  },
+  {
+    "id": "zc-q-734",
+    "word": "察",
+    "articleId": "g9-v2-04",
+    "articleTitle": "曹刿论战",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "小大之狱，虽不能【察】，必以情",
+    "options": [
+      "明察",
+      "深谋远虑",
+      "车轮印",
+      "实情",
+      "追击",
+      "振作"
+    ],
+    "answerBrief": "明察"
+  },
+  {
+    "id": "zc-q-735",
+    "word": "情",
+    "articleId": "g9-v2-04",
+    "articleTitle": "曹刿论战",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "小大之狱，虽不能察，必以【情】",
+    "options": [
+      "实情",
+      "诉讼案件",
+      "倒下",
+      "击鼓",
+      "当权者",
+      "第二次"
+    ],
+    "answerBrief": "实情"
+  },
+  {
+    "id": "zc-q-736",
+    "word": "鼓",
+    "articleId": "g9-v2-04",
+    "articleTitle": "曹刿论战",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "一【鼓】作气，再而衰，三而竭",
+    "options": [
+      "击鼓",
+      "明察",
+      "追击",
+      "振作",
+      "目光短浅",
+      "尽"
+    ],
+    "answerBrief": "击鼓"
+  },
+  {
+    "id": "zc-q-737",
+    "word": "作",
+    "articleId": "g9-v2-04",
+    "articleTitle": "曹刿论战",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "一鼓【作】气，再而衰，三而竭",
+    "options": [
+      "振作",
+      "实情",
+      "当权者",
+      "第二次",
+      "深谋远虑",
+      "车轮印"
+    ],
+    "answerBrief": "振作"
+  },
+  {
+    "id": "zc-q-738",
+    "word": "再",
+    "articleId": "g9-v2-04",
+    "articleTitle": "曹刿论战",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "一鼓作气，【再】而衰，三而竭",
+    "options": [
+      "第二次",
+      "击鼓",
+      "目光短浅",
+      "尽",
+      "诉讼案件",
+      "倒下"
+    ],
+    "answerBrief": "第二次"
+  },
+  {
+    "id": "zc-q-739",
+    "word": "竭",
+    "articleId": "g9-v2-04",
+    "articleTitle": "曹刿论战",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "一鼓作气，再而衰，三而【竭】",
+    "options": [
+      "尽",
+      "振作",
+      "深谋远虑",
+      "车轮印",
+      "明察",
+      "追击"
+    ],
+    "answerBrief": "尽"
+  },
+  {
+    "id": "zc-q-740",
+    "word": "辙",
+    "articleId": "g9-v2-04",
+    "articleTitle": "曹刿论战",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "吾视其【辙】乱，望其旗靡，故逐之",
+    "options": [
+      "车轮印",
+      "第二次",
+      "诉讼案件",
+      "倒下",
+      "实情",
+      "当权者"
+    ],
+    "answerBrief": "车轮印"
+  },
+  {
+    "id": "zc-q-741",
+    "word": "靡",
+    "articleId": "g9-v2-04",
+    "articleTitle": "曹刿论战",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "吾视其辙乱，望其旗【靡】，故逐之",
+    "options": [
+      "倒下",
+      "尽",
+      "明察",
+      "追击",
+      "击鼓",
+      "目光短浅"
+    ],
+    "answerBrief": "倒下"
+  },
+  {
+    "id": "zc-q-742",
+    "word": "逐",
+    "articleId": "g9-v2-04",
+    "articleTitle": "曹刿论战",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "吾视其辙乱，望其旗靡，故【逐】之",
+    "options": [
+      "追击",
+      "车轮印",
+      "实情",
+      "当权者",
+      "振作",
+      "深谋远虑"
+    ],
+    "answerBrief": "追击"
+  },
+  {
+    "id": "zc-q-743",
+    "word": "修",
+    "articleId": "g9-v2-05",
+    "articleTitle": "邹忌讽齐王纳谏",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "邹忌【修】八尺有余，而形貌昳丽",
+    "options": [
+      "身高",
+      "偏爱",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "身高"
+  },
+  {
+    "id": "zc-q-744",
+    "word": "昳丽",
+    "articleId": "g9-v2-05",
+    "articleTitle": "邹忌讽齐王纳谏",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "邹忌修八尺有余，而形貌【昳丽】",
+    "options": [
+      "光艳美丽",
+      "害怕",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "光艳美丽"
+  },
+  {
+    "id": "zc-q-745",
+    "word": "私",
+    "articleId": "g9-v2-05",
+    "articleTitle": "邹忌讽齐王纳谏",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "吾妻之美我者，【私】我也；妾之美我者，畏我也；客之美我者，欲有求于我也",
+    "options": [
+      "偏爱",
+      "想要",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "偏爱"
+  },
+  {
+    "id": "zc-q-746",
+    "word": "畏",
+    "articleId": "g9-v2-05",
+    "articleTitle": "邹忌讽齐王纳谏",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "吾妻之美我者，私我也；妾之美我者，【畏】我也；客之美我者，欲有求于我也",
+    "options": [
+      "害怕",
+      "集市",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "害怕"
+  },
+  {
+    "id": "zc-q-747",
+    "word": "欲",
+    "articleId": "g9-v2-05",
+    "articleTitle": "邹忌讽齐王纳谏",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "吾妻之美我者，私我也；妾之美我者，畏我也；客之美我者，【欲】有求于我也",
+    "options": [
+      "想要",
+      "朝见",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "想要"
+  },
+  {
+    "id": "zc-q-748",
+    "word": "市",
+    "articleId": "g9-v2-05",
+    "articleTitle": "邹忌讽齐王纳谏",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "令初下，群臣进谏，门庭若【市】",
+    "options": [
+      "集市",
+      "在朝廷上战胜",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "集市"
+  },
+  {
+    "id": "zc-q-749",
+    "word": "朝",
+    "articleId": "g9-v2-05",
+    "articleTitle": "邹忌讽齐王纳谏",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "燕、赵、韩、魏闻之，皆【朝】于齐。此所谓战胜于朝廷",
+    "options": [
+      "朝见",
+      "身高",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "朝见"
+  },
+  {
+    "id": "zc-q-750",
+    "word": "战胜于朝廷",
+    "articleId": "g9-v2-05",
+    "articleTitle": "邹忌讽齐王纳谏",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "燕、赵、韩、魏闻之，皆朝于齐。此所谓【战胜于朝廷】",
+    "options": [
+      "在朝廷上战胜",
+      "光艳美丽",
+      "无此释义2",
+      "无此释义3",
+      "无此释义4",
+      "无此释义5"
+    ],
+    "answerBrief": "在朝廷上战胜"
+  },
+  {
+    "id": "zc-q-751",
+    "word": "嗟乎",
+    "articleId": "g9-v2-06",
+    "articleTitle": "陈涉世家",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "【嗟乎】！燕雀安知鸿鹄之志哉",
+    "options": [
+      "唉",
+      "起义",
+      "苦于",
+      "怎么",
+      "难道",
+      "同样"
+    ],
+    "answerBrief": "唉"
+  },
+  {
+    "id": "zc-q-752",
+    "word": "安",
+    "articleId": "g9-v2-06",
+    "articleTitle": "陈涉世家",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "嗟乎！燕雀【安】知鸿鹄之志哉",
+    "options": [
+      "怎么",
+      "同样",
+      "逃跑",
+      "远大志向",
+      "天生贵种",
+      "为国事而死"
+    ],
+    "answerBrief": "怎么"
+  },
+  {
+    "id": "zc-q-753",
+    "word": "鸿鹄",
+    "articleId": "g9-v2-06",
+    "articleTitle": "陈涉世家",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "嗟乎！燕雀安知【鸿鹄】之志哉",
+    "options": [
+      "远大志向",
+      "为国事而死",
+      "起义",
+      "苦于",
+      "唉",
+      "难道"
+    ],
+    "answerBrief": "远大志向"
+  },
+  {
+    "id": "zc-q-754",
+    "word": "苦",
+    "articleId": "g9-v2-06",
+    "articleTitle": "陈涉世家",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "天下【苦】秦久矣",
+    "options": [
+      "苦于",
+      "难道",
+      "同样",
+      "逃跑",
+      "怎么",
+      "天生贵种"
+    ],
+    "answerBrief": "苦于"
+  },
+  {
+    "id": "zc-q-755",
+    "word": "亡",
+    "articleId": "g9-v2-06",
+    "articleTitle": "陈涉世家",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "今【亡】亦死，举大计亦死；等死，死国可乎",
+    "options": [
+      "逃跑",
+      "天生贵种",
+      "为国事而死",
+      "起义",
+      "远大志向",
+      "唉"
+    ],
+    "answerBrief": "逃跑"
+  },
+  {
+    "id": "zc-q-756",
+    "word": "举大计",
+    "articleId": "g9-v2-06",
+    "articleTitle": "陈涉世家",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "今亡亦死，【举大计】亦死；等死，死国可乎",
+    "options": [
+      "起义",
+      "唉",
+      "难道",
+      "同样",
+      "苦于",
+      "怎么"
+    ],
+    "answerBrief": "起义"
+  },
+  {
+    "id": "zc-q-757",
+    "word": "等",
+    "articleId": "g9-v2-06",
+    "articleTitle": "陈涉世家",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "今亡亦死，举大计亦死；【等】死，死国可乎",
+    "options": [
+      "同样",
+      "怎么",
+      "天生贵种",
+      "为国事而死",
+      "逃跑",
+      "远大志向"
+    ],
+    "answerBrief": "同样"
+  },
+  {
+    "id": "zc-q-758",
+    "word": "死国",
+    "articleId": "g9-v2-06",
+    "articleTitle": "陈涉世家",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "今亡亦死，举大计亦死；等死，【死国】可乎",
+    "options": [
+      "为国事而死",
+      "远大志向",
+      "唉",
+      "难道",
+      "起义",
+      "苦于"
+    ],
+    "answerBrief": "为国事而死"
+  },
+  {
+    "id": "zc-q-759",
+    "word": "宁",
+    "articleId": "g9-v2-06",
+    "articleTitle": "陈涉世家",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "王侯将相【宁】有种乎",
+    "options": [
+      "难道",
+      "苦于",
+      "怎么",
+      "天生贵种",
+      "同样",
+      "逃跑"
+    ],
+    "answerBrief": "难道"
+  },
+  {
+    "id": "zc-q-760",
+    "word": "种",
+    "articleId": "g9-v2-06",
+    "articleTitle": "陈涉世家",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "王侯将相宁有【种】乎",
+    "options": [
+      "天生贵种",
+      "逃跑",
+      "远大志向",
+      "唉",
+      "为国事而死",
+      "起义"
+    ],
+    "answerBrief": "天生贵种"
+  },
+  {
+    "id": "zc-q-761",
+    "word": "崩殂",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "先帝创业未半而中道【崩殂】，今天下三分，益州疲弊，此诚危急存亡之秋也",
+    "options": [
+      "去世",
+      "奸邪的事（形容词作名词）",
+      "对",
+      "时候",
+      "懈怠",
+      "善恶"
+    ],
+    "answerBrief": "去世"
+  },
+  {
+    "id": "zc-q-762",
+    "word": "疲弊",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "先帝创业未半而中道崩殂，今天下三分，益州【疲弊】，此诚危急存亡之秋也",
+    "options": [
+      "困顿穷乏",
+      "忠善的事（形容词作名词）",
+      "苟且保全",
+      "期间",
+      "在",
+      "不同"
+    ],
+    "answerBrief": "困顿穷乏"
+  },
+  {
+    "id": "zc-q-763",
+    "word": "秋",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "先帝创业未半而中道崩殂，今天下三分，益州疲弊，此诚危急存亡之【秋】也",
+    "options": [
+      "时期",
+      "亲近（形容词作动词）",
+      "出名显贵",
+      "托付",
+      "扩大",
+      "奸邪的事（形容词作名词）"
+    ],
+    "answerBrief": "时期"
+  },
+  {
+    "id": "zc-q-764",
+    "word": "懈",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "然侍卫之臣不【懈】于内，忠志之士忘身于外者",
+    "options": [
+      "懈怠",
+      "疏远（形容词作动词）",
+      "拜访",
+      "把",
+      "听取意见",
+      "忠善的事（形容词作名词）"
+    ],
+    "answerBrief": "懈怠"
+  },
+  {
+    "id": "zc-q-765",
+    "word": "于",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "然侍卫之臣不懈【于】内，忠志之士忘身于外者",
+    "options": [
+      "在",
+      "原因",
+      "询问",
+      "重任（托付的事）",
+      "发扬",
+      "亲近（形容词作动词）"
+    ],
+    "answerBrief": "在"
+  },
+  {
+    "id": "zc-q-766",
+    "word": "开张",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "诚宜【开张】圣听，以光先帝遗德，恢弘志士之气",
+    "options": [
+      "扩大",
+      "衰败",
+      "接受任命",
+      "去世",
+      "振奋",
+      "疏远（形容词作动词）"
+    ],
+    "answerBrief": "扩大"
+  },
+  {
+    "id": "zc-q-767",
+    "word": "圣听",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "诚宜开张【圣听】，以光先帝遗德，恢弘志士之气",
+    "options": [
+      "听取意见",
+      "痛心遗憾（古今异义）",
+      "奉命出使",
+      "困顿穷乏",
+      "提升",
+      "原因"
+    ],
+    "answerBrief": "听取意见"
+  },
+  {
+    "id": "zc-q-768",
+    "word": "光",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "诚宜开张圣听，以【光】先帝遗德，恢弘志士之气",
+    "options": [
+      "发扬",
+      "对",
+      "时候",
+      "时期",
+      "善恶",
+      "衰败"
+    ],
+    "answerBrief": "发扬"
+  },
+  {
+    "id": "zc-q-769",
+    "word": "恢弘",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "诚宜开张圣听，以光先帝遗德，【恢弘】志士之气",
+    "options": [
+      "振奋",
+      "苟且保全",
+      "期间",
+      "懈怠",
+      "不同",
+      "痛心遗憾（古今异义）"
+    ],
+    "answerBrief": "振奋"
+  },
+  {
+    "id": "zc-q-770",
+    "word": "陟",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "【陟】罚臧否，不宜异同",
+    "options": [
+      "提升",
+      "出名显贵",
+      "托付",
+      "在",
+      "奸邪的事（形容词作名词）",
+      "对"
+    ],
+    "answerBrief": "提升"
+  },
+  {
+    "id": "zc-q-771",
+    "word": "臧否",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "陟罚【臧否】，不宜异同",
+    "options": [
+      "善恶",
+      "拜访",
+      "把",
+      "扩大",
+      "忠善的事（形容词作名词）",
+      "苟且保全"
+    ],
+    "answerBrief": "善恶"
+  },
+  {
+    "id": "zc-q-772",
+    "word": "异同",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "陟罚臧否，不宜【异同】",
+    "options": [
+      "不同",
+      "询问",
+      "重任（托付的事）",
+      "听取意见",
+      "亲近（形容词作动词）",
+      "出名显贵"
+    ],
+    "answerBrief": "不同"
+  },
+  {
+    "id": "zc-q-773",
+    "word": "奸",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "若有作【奸】犯科及为忠善者",
+    "options": [
+      "奸邪的事（形容词作名词）",
+      "接受任命",
+      "去世",
+      "发扬",
+      "疏远（形容词作动词）",
+      "拜访"
+    ],
+    "answerBrief": "奸邪的事（形容词作名词）"
+  },
+  {
+    "id": "zc-q-774",
+    "word": "忠善",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "若有作奸犯科及为【忠善】者",
+    "options": [
+      "忠善的事（形容词作名词）",
+      "奉命出使",
+      "困顿穷乏",
+      "振奋",
+      "原因",
+      "询问"
+    ],
+    "answerBrief": "忠善的事（形容词作名词）"
+  },
+  {
+    "id": "zc-q-775",
+    "word": "亲",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "【亲】贤臣，远小人，此先汉所以兴隆也；亲小人，远贤臣，此后汉所以倾颓也",
+    "options": [
+      "亲近（形容词作动词）",
+      "时候",
+      "时期",
+      "提升",
+      "衰败",
+      "接受任命"
+    ],
+    "answerBrief": "亲近（形容词作动词）"
+  },
+  {
+    "id": "zc-q-776",
+    "word": "远",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "亲贤臣，【远】小人，此先汉所以兴隆也；亲小人，远贤臣，此后汉所以倾颓也",
+    "options": [
+      "疏远（形容词作动词）",
+      "期间",
+      "懈怠",
+      "善恶",
+      "痛心遗憾（古今异义）",
+      "奉命出使"
+    ],
+    "answerBrief": "疏远（形容词作动词）"
+  },
+  {
+    "id": "zc-q-777",
+    "word": "所以",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "亲贤臣，远小人，此先汉【所以】兴隆也；亲小人，远贤臣，此后汉所以倾颓也",
+    "options": [
+      "原因",
+      "托付",
+      "在",
+      "不同",
+      "对",
+      "时候"
+    ],
+    "answerBrief": "原因"
+  },
+  {
+    "id": "zc-q-778",
+    "word": "倾颓",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "亲贤臣，远小人，此先汉所以兴隆也；亲小人，远贤臣，此后汉所以【倾颓】也",
+    "options": [
+      "衰败",
+      "把",
+      "扩大",
+      "奸邪的事（形容词作名词）",
+      "苟且保全",
+      "期间"
+    ],
+    "answerBrief": "衰败"
+  },
+  {
+    "id": "zc-q-779",
+    "word": "痛恨",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "未尝不叹息【痛恨】于桓、灵也",
+    "options": [
+      "痛心遗憾（古今异义）",
+      "重任（托付的事）",
+      "听取意见",
+      "忠善的事（形容词作名词）",
+      "出名显贵",
+      "托付"
+    ],
+    "answerBrief": "痛心遗憾（古今异义）"
+  },
+  {
+    "id": "zc-q-780",
+    "word": "苟全",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "【苟全】性命于乱世，不求闻达于诸侯",
+    "options": [
+      "苟且保全",
+      "去世",
+      "发扬",
+      "亲近（形容词作动词）",
+      "拜访",
+      "把"
+    ],
+    "answerBrief": "苟且保全"
+  },
+  {
+    "id": "zc-q-781",
+    "word": "闻达",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "苟全性命于乱世，不求【闻达】于诸侯",
+    "options": [
+      "出名显贵",
+      "困顿穷乏",
+      "振奋",
+      "疏远（形容词作动词）",
+      "询问",
+      "重任（托付的事）"
+    ],
+    "answerBrief": "出名显贵"
+  },
+  {
+    "id": "zc-q-782",
+    "word": "顾",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "三【顾】臣于草庐之中，咨臣以当世之事",
+    "options": [
+      "拜访",
+      "时期",
+      "提升",
+      "原因",
+      "接受任命",
+      "去世"
+    ],
+    "answerBrief": "拜访"
+  },
+  {
+    "id": "zc-q-783",
+    "word": "咨",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "三顾臣于草庐之中，【咨】臣以当世之事",
+    "options": [
+      "询问",
+      "懈怠",
+      "善恶",
+      "衰败",
+      "奉命出使",
+      "困顿穷乏"
+    ],
+    "answerBrief": "询问"
+  },
+  {
+    "id": "zc-q-784",
+    "word": "受任",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "【受任】于败军之际，奉命于危难之间",
+    "options": [
+      "接受任命",
+      "在",
+      "不同",
+      "痛心遗憾（古今异义）",
+      "时候",
+      "时期"
+    ],
+    "answerBrief": "接受任命"
+  },
+  {
+    "id": "zc-q-785",
+    "word": "奉命",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "受任于败军之际，【奉命】于危难之间",
+    "options": [
+      "奉命出使",
+      "扩大",
+      "奸邪的事（形容词作名词）",
+      "对",
+      "期间",
+      "懈怠"
+    ],
+    "answerBrief": "奉命出使"
+  },
+  {
+    "id": "zc-q-786",
+    "word": "际",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "受任于败军之【际】，奉命于危难之间",
+    "options": [
+      "时候",
+      "听取意见",
+      "忠善的事（形容词作名词）",
+      "苟且保全",
+      "托付",
+      "在"
+    ],
+    "answerBrief": "时候"
+  },
+  {
+    "id": "zc-q-787",
+    "word": "间",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "受任于败军之际，奉命于危难之【间】",
+    "options": [
+      "期间",
+      "发扬",
+      "亲近（形容词作动词）",
+      "出名显贵",
+      "把",
+      "扩大"
+    ],
+    "answerBrief": "期间"
+  },
+  {
+    "id": "zc-q-788",
+    "word": "寄",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "先帝知臣谨慎，故临崩【寄】臣以大事也",
+    "options": [
+      "托付",
+      "振奋",
+      "疏远（形容词作动词）",
+      "拜访",
+      "重任（托付的事）",
+      "听取意见"
+    ],
+    "answerBrief": "托付"
+  },
+  {
+    "id": "zc-q-789",
+    "word": "托",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "愿陛下【托】臣以讨贼兴复之效",
+    "options": [
+      "托付",
+      "提升",
+      "原因",
+      "询问",
+      "去世",
+      "发扬"
+    ],
+    "answerBrief": "托付"
+  },
+  {
+    "id": "zc-q-790",
+    "word": "以",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "愿陛下托臣【以】讨贼兴复之效",
+    "options": [
+      "把",
+      "善恶",
+      "衰败",
+      "接受任命",
+      "困顿穷乏",
+      "振奋"
+    ],
+    "answerBrief": "把"
+  },
+  {
+    "id": "zc-q-791",
+    "word": "效",
+    "articleId": "g9-v2-07",
+    "articleTitle": "出师表",
+    "gradeLabel": "九年级下册",
+    "sentenceWithMark": "愿陛下托臣以讨贼兴复之【效】",
+    "options": [
+      "重任（托付的事）",
+      "不同",
+      "痛心遗憾（古今异义）",
+      "奉命出使",
+      "时期",
+      "提升"
+    ],
+    "answerBrief": "重任（托付的事）"
+  },
+{"id":"zc-q-792","word":"安","articleId":"g9-v1-04","articleTitle":"曹刿论战","gradeLabel":"九年级上册","sentenceWithMark":"衣食所【安】，弗敢专也，必以分人。","options":["养","浅陋，目光短浅","参与","安身","祭祀用的纯色全体牲畜","诉讼事件"],"answerBrief":"养"},
+  {"id":"zc-q-793","word":"专","articleId":"g9-v1-04","articleTitle":"曹刿论战","gradeLabel":"九年级上册","sentenceWithMark":"衣食所安，弗敢【专】也，必以分人。","options":["独自专有","浅陋，目光短浅","参与","安身","祭祀用的纯色全体牲畜","诉讼事件"],"answerBrief":"独自专有"},
+  {"id":"zc-q-794","word":"孚","articleId":"g9-v1-04","articleTitle":"曹刿论战","gradeLabel":"九年级上册","sentenceWithMark":"小信未【孚】，神弗福也。","options":["使人信服","浅陋，目光短浅","参与","安身","祭祀用的纯色全体牲畜","诉讼事件"],"answerBrief":"使人信服"},
+  {"id":"zc-q-795","word":"福","articleId":"g9-v1-04","articleTitle":"曹刿论战","gradeLabel":"九年级上册","sentenceWithMark":"小信未孚，神弗【福】也。","options":["赐福，保佑（名词作动词）","浅陋，目光短浅","参与","安身","祭祀用的纯色全体牲畜","诉讼事件"],"answerBrief":"赐福，保佑（名词作动词）"},
+  {"id":"zc-q-796","word":"忠","articleId":"g9-v1-04","articleTitle":"曹刿论战","gradeLabel":"九年级上册","sentenceWithMark":"【忠】之属也，可以一战。","options":["尽力做好分内的事","浅陋，目光短浅","参与","安身","祭祀用的纯色全体牲畜","诉讼事件"],"answerBrief":"尽力做好分内的事"},
+  {"id":"zc-q-797","word":"属","articleId":"g9-v1-04","articleTitle":"曹刿论战","gradeLabel":"九年级上册","sentenceWithMark":"忠之【属】也，可以一战。","options":["类","浅陋，目光短浅","参与","安身","祭祀用的纯色全体牲畜","诉讼事件"],"answerBrief":"类"},
+  {"id":"zc-q-798","word":"可以","articleId":"g9-v1-04","articleTitle":"曹刿论战","gradeLabel":"九年级上册","sentenceWithMark":"忠之属也，【可以】一战。","options":["可以凭借（古今异义）","浅陋，目光短浅","参与","安身","祭祀用的纯色全体牲畜","诉讼事件"],"answerBrief":"可以凭借（古今异义）"},
+  {"id":"zc-q-799","word":"令","articleId":"g9-v1-06","articleTitle":"陈涉世家","gradeLabel":"九年级上册","sentenceWithMark":"【令】辱之，以激怒其众。","options":["让，使","曾经","如果","你","适逢，恰巧遇到","逃跑"],"answerBrief":"让，使"},
+  {"id":"zc-q-800","word":"辱","articleId":"g9-v1-06","articleTitle":"陈涉世家","gradeLabel":"九年级上册","sentenceWithMark":"令【辱】之，以激怒其众。","options":["责辱","曾经","如果","你","适逢，恰巧遇到","逃跑"],"answerBrief":"责辱"},
+  {"id":"zc-q-801","word":"以","articleId":"g9-v1-06","articleTitle":"陈涉世家","gradeLabel":"九年级上册","sentenceWithMark":"令辱之，【以】激怒其众。","options":["来，表目的","曾经","如果","你","适逢，恰巧遇到","逃跑"],"answerBrief":"来，表目的"},
+  {"id":"zc-q-802","word":"藉、第、令","articleId":"g9-v1-06","articleTitle":"陈涉世家","gradeLabel":"九年级上册","sentenceWithMark":"【藉】【第】【令】毋斩，而戍死者固十六七。","options":["都是“即使、假若”的意思","曾经","如果","你","适逢，恰巧遇到","逃跑"],"answerBrief":"都是“即使、假若”的意思"},
+  {"id":"zc-q-803","word":"固","articleId":"g9-v1-06","articleTitle":"陈涉世家","gradeLabel":"九年级上册","sentenceWithMark":"藉第令毋斩，而戍死者【固】十六七。","options":["本来","曾经","如果","你","适逢，恰巧遇到","逃跑"],"answerBrief":"本来"},
+  {"id":"zc-q-804","word":"十六七","articleId":"g9-v1-06","articleTitle":"陈涉世家","gradeLabel":"九年级上册","sentenceWithMark":"藉第令毋斩，而戍死者固【十六七】。","options":["十分之六七（古今异义）","曾经","如果","你","适逢，恰巧遇到","逃跑"],"answerBrief":"十分之六七（古今异义）"},
+  {"id":"zc-q-805","word":"举","articleId":"g9-v1-06","articleTitle":"陈涉世家","gradeLabel":"九年级上册","sentenceWithMark":"且壮士不死即已，死即【举】大名耳。","options":["立，成就","曾经","如果","你","适逢，恰巧遇到","逃跑"],"answerBrief":"立，成就"},
+  {"id":"zc-q-806","word":"会计","articleId":"g9-v1-06","articleTitle":"陈涉世家","gradeLabel":"九年级上册","sentenceWithMark":"号令召三老、豪杰与皆来【会计】事。","options":["集会商议（古今异义）","曾经","如果","你","适逢，恰巧遇到","逃跑"],"answerBrief":"集会商议（古今异义）"},
+  {"id":"zc-q-807","word":"亡","articleId":"g9-v1-06","articleTitle":"陈涉世家","gradeLabel":"九年级上册","sentenceWithMark":"今【亡】亦死，举大计亦死；等死，死国可乎？","options":["逃跑","曾经","如果","你","适逢，恰巧遇到","发动"],"answerBrief":"逃跑"},
+  {"id":"zc-q-808","word":"举大计","articleId":"g9-v1-06","articleTitle":"陈涉世家","gradeLabel":"九年级上册","sentenceWithMark":"今亡亦死，【举大计】亦死；等死，死国可乎？","options":["发动起义","曾经","如果","你","适逢，恰巧遇到","逃跑"],"answerBrief":"发动起义"},
+  {"id":"zc-q-809","word":"等","articleId":"g9-v1-06","articleTitle":"陈涉世家","gradeLabel":"九年级上册","sentenceWithMark":"今亡亦死，举大计亦死；【等】死，死国可乎？","options":["同样","曾经","如果","你","适逢，恰巧遇到","逃跑"],"answerBrief":"同样"},
+  {"id":"zc-q-810","word":"死国","articleId":"g9-v1-06","articleTitle":"陈涉世家","gradeLabel":"九年级上册","sentenceWithMark":"今亡亦死，举大计亦死；等死，【死国】可乎？","options":["为国事而死","曾经","如果","你","适逢，恰巧遇到","逃跑"],"answerBrief":"为国事而死"},
+  {"id":"zc-q-811","word":"诚","articleId":"g9-v1-06","articleTitle":"陈涉世家","gradeLabel":"九年级上册","sentenceWithMark":"今【诚】以吾众诈自称公子扶苏、项燕，为天下唱，宜多应者。","options":["果真，如果","曾经","如果","你","适逢，恰巧遇到","逃跑"],"answerBrief":"果真，如果"},
+  {"id":"zc-q-812","word":"诈","articleId":"g9-v1-06","articleTitle":"陈涉世家","gradeLabel":"九年级上册","sentenceWithMark":"今诚以吾众【诈】自称公子扶苏、项燕，为天下唱，宜多应者。","options":["冒充","曾经","如果","你","适逢，恰巧遇到","逃跑"],"answerBrief":"冒充"},
+  {"id":"zc-q-813","word":"唱","articleId":"g9-v1-06","articleTitle":"陈涉世家","gradeLabel":"九年级上册","sentenceWithMark":"今诚以吾众诈自称公子扶苏、项燕，为天下【唱】，宜多应者。","options":["通“倡”，首发，倡导","曾经","如果","你","适逢，恰巧遇到","逃跑"],"answerBrief":"通“倡”，首发，倡导"},
+  {"id":"zc-q-814","word":"指目","articleId":"g9-v1-06","articleTitle":"陈涉世家","gradeLabel":"九年级上册","sentenceWithMark":"旦日，卒中往往语，皆【指目】陈胜。","options":["指指点点，用眼睛看（名词作动词）","曾经","如果","你","适逢，恰巧遇到","逃跑"],"answerBrief":"指指点点，用眼睛看（名词作动词）"},
+  {"id":"zc-q-815","word":"谤讥","articleId":"g9-v1-05","articleTitle":"邹忌讽齐王纳谏","gradeLabel":"九年级上册","sentenceWithMark":"能【谤讥】于市朝，闻寡人之耳者，受下赏。","options":["指责议论","长，指身高","光艳美丽","同“熟”，仔细","偏爱","蒙蔽，所受的蒙蔽"],"answerBrief":"指责议论"},
+  {"id":"zc-q-816","word":"市朝","articleId":"g9-v1-05","articleTitle":"邹忌讽齐王纳谏","gradeLabel":"九年级上册","sentenceWithMark":"能谤讥于【市朝】，闻寡人之耳者，受下赏。","options":["公共场所","长，指身高","光艳美丽","同“熟”，仔细","偏爱","蒙蔽，所受的蒙蔽"],"answerBrief":"公共场所"},
+  {"id":"zc-q-817","word":"闻","articleId":"g9-v1-05","articleTitle":"邹忌讽齐王纳谏","gradeLabel":"九年级上册","sentenceWithMark":"能谤讥于市朝，【闻】寡人之耳者，受下赏。","options":["使……听到（使动用法）","长，指身高","光艳美丽","同“熟”，仔细","偏爱","蒙蔽，所受的蒙蔽"],"answerBrief":"使……听到（使动用法）"},
+  {"id":"zc-q-818","word":"间","articleId":"g9-v1-05","articleTitle":"邹忌讽齐王纳谏","gradeLabel":"九年级上册","sentenceWithMark":"数月之后，时时而【间】进。","options":["间或，偶然","长，指身高","光艳美丽","同“熟”，仔细","偏爱","蒙蔽，所受的蒙蔽"],"answerBrief":"间或，偶然"},
+  {"id":"zc-q-819","word":"期年","articleId":"g9-v1-05","articleTitle":"邹忌讽齐王纳谏","gradeLabel":"九年级上册","sentenceWithMark":"【期年】之后，虽欲言，无可进者。","options":["满一年","长，指身高","光艳美丽","同“熟”，仔细","偏爱","蒙蔽，所受的蒙蔽"],"answerBrief":"满一年"},
+  {"id":"zc-q-820","word":"虽","articleId":"g9-v1-05","articleTitle":"邹忌讽齐王纳谏","gradeLabel":"九年级上册","sentenceWithMark":"期年之后，【虽】欲言，无可进者。","options":["即使","长，指身高","光艳美丽","同“熟”，仔细","偏爱","蒙蔽，所受的蒙蔽"],"answerBrief":"即使"},
+  {"id":"zc-q-821","word":"安","articleId":"g9-v2-04","articleTitle":"曹刿论战","gradeLabel":"九年级下册","sentenceWithMark":"衣食所【安】，弗敢专也，必以分人。","options":["养","当权者","目光短浅","深谋远虑","诉讼案件","明察"],"answerBrief":"养"},
+  {"id":"zc-q-822","word":"专","articleId":"g9-v2-04","articleTitle":"曹刿论战","gradeLabel":"九年级下册","sentenceWithMark":"衣食所安，弗敢【专】也，必以分人。","options":["独自专有","当权者","目光短浅","深谋远虑","诉讼案件","明察"],"answerBrief":"独自专有"},
+  {"id":"zc-q-823","word":"孚","articleId":"g9-v2-04","articleTitle":"曹刿论战","gradeLabel":"九年级下册","sentenceWithMark":"小信未【孚】，神弗福也。","options":["使人信服","当权者","目光短浅","深谋远虑","诉讼案件","明察"],"answerBrief":"使人信服"},
+  {"id":"zc-q-824","word":"福","articleId":"g9-v2-04","articleTitle":"曹刿论战","gradeLabel":"九年级下册","sentenceWithMark":"小信未孚，神弗【福】也。","options":["赐福，保佑（名词作动词）","当权者","目光短浅","深谋远虑","诉讼案件","明察"],"answerBrief":"赐福，保佑（名词作动词）"},
+  {"id":"zc-q-825","word":"忠","articleId":"g9-v2-04","articleTitle":"曹刿论战","gradeLabel":"九年级下册","sentenceWithMark":"【忠】之属也，可以一战。","options":["尽力做好分内的事","当权者","目光短浅","深谋远虑","诉讼案件","明察"],"answerBrief":"尽力做好分内的事"},
+  {"id":"zc-q-826","word":"属","articleId":"g9-v2-04","articleTitle":"曹刿论战","gradeLabel":"九年级下册","sentenceWithMark":"忠之【属】也，可以一战。","options":["类","当权者","目光短浅","深谋远虑","诉讼案件","明察"],"answerBrief":"类"},
+  {"id":"zc-q-827","word":"可以","articleId":"g9-v2-04","articleTitle":"曹刿论战","gradeLabel":"九年级下册","sentenceWithMark":"忠之属也，【可以】一战。","options":["可以凭借（古今异义）","当权者","目光短浅","深谋远虑","诉讼案件","明察"],"answerBrief":"可以凭借（古今异义）"},
+  {"id":"zc-q-828","word":"令","articleId":"g9-v2-06","articleTitle":"陈涉世家","gradeLabel":"九年级下册","sentenceWithMark":"【令】辱之，以激怒其众。","options":["让，使","唉","怎么","远大志向","苦于","逃跑"],"answerBrief":"让，使"},
+  {"id":"zc-q-829","word":"辱","articleId":"g9-v2-06","articleTitle":"陈涉世家","gradeLabel":"九年级下册","sentenceWithMark":"令【辱】之，以激怒其众。","options":["责辱","唉","怎么","远大志向","苦于","逃跑"],"answerBrief":"责辱"},
+  {"id":"zc-q-830","word":"以","articleId":"g9-v2-06","articleTitle":"陈涉世家","gradeLabel":"九年级下册","sentenceWithMark":"令辱之，【以】激怒其众。","options":["来，表目的","唉","怎么","远大志向","苦于","逃跑"],"answerBrief":"来，表目的"},
+  {"id":"zc-q-831","word":"藉、第、令","articleId":"g9-v2-06","articleTitle":"陈涉世家","gradeLabel":"九年级下册","sentenceWithMark":"【藉】【第】【令】毋斩，而戍死者固十六七。","options":["都是“即使、假若”的意思","唉","怎么","远大志向","苦于","逃跑"],"answerBrief":"都是“即使、假若”的意思"},
+  {"id":"zc-q-832","word":"固","articleId":"g9-v2-06","articleTitle":"陈涉世家","gradeLabel":"九年级下册","sentenceWithMark":"藉第令毋斩，而戍死者【固】十六七。","options":["本来","唉","怎么","远大志向","苦于","逃跑"],"answerBrief":"本来"},
+  {"id":"zc-q-833","word":"十六七","articleId":"g9-v2-06","articleTitle":"陈涉世家","gradeLabel":"九年级下册","sentenceWithMark":"藉第令毋斩，而戍死者固【十六七】。","options":["十分之六七（古今异义）","唉","怎么","远大志向","苦于","逃跑"],"answerBrief":"十分之六七（古今异义）"},
+  {"id":"zc-q-834","word":"举","articleId":"g9-v2-06","articleTitle":"陈涉世家","gradeLabel":"九年级下册","sentenceWithMark":"且壮士不死即已，死即【举】大名耳。","options":["立，成就","唉","怎么","远大志向","苦于","逃跑"],"answerBrief":"立，成就"},
+  {"id":"zc-q-835","word":"会计","articleId":"g9-v2-06","articleTitle":"陈涉世家","gradeLabel":"九年级下册","sentenceWithMark":"号令召三老、豪杰与皆来【会计】事。","options":["集会商议（古今异义）","唉","怎么","远大志向","苦于","逃跑"],"answerBrief":"集会商议（古今异义）"},
+  {"id":"zc-q-836","word":"亡","articleId":"g9-v2-06","articleTitle":"陈涉世家","gradeLabel":"九年级下册","sentenceWithMark":"今【亡】亦死，举大计亦死；等死，死国可乎？","options":["逃跑","唉","怎么","远大志向","苦于","起义"],"answerBrief":"逃跑"},
+  {"id":"zc-q-837","word":"举大计","articleId":"g9-v2-06","articleTitle":"陈涉世家","gradeLabel":"九年级下册","sentenceWithMark":"今亡亦死，【举大计】亦死；等死，死国可乎？","options":["发动起义","唉","怎么","远大志向","苦于","逃跑"],"answerBrief":"发动起义"},
+  {"id":"zc-q-838","word":"等","articleId":"g9-v2-06","articleTitle":"陈涉世家","gradeLabel":"九年级下册","sentenceWithMark":"今亡亦死，举大计亦死；【等】死，死国可乎？","options":["同样","唉","怎么","远大志向","苦于","逃跑"],"answerBrief":"同样"},
+  {"id":"zc-q-839","word":"死国","articleId":"g9-v2-06","articleTitle":"陈涉世家","gradeLabel":"九年级下册","sentenceWithMark":"今亡亦死，举大计亦死；等死，【死国】可乎？","options":["为国事而死","唉","怎么","远大志向","苦于","逃跑"],"answerBrief":"为国事而死"},
+  {"id":"zc-q-840","word":"诚","articleId":"g9-v2-06","articleTitle":"陈涉世家","gradeLabel":"九年级下册","sentenceWithMark":"今【诚】以吾众诈自称公子扶苏、项燕，为天下唱，宜多应者。","options":["果真，如果","唉","怎么","远大志向","苦于","逃跑"],"answerBrief":"果真，如果"},
+  {"id":"zc-q-841","word":"诈","articleId":"g9-v2-06","articleTitle":"陈涉世家","gradeLabel":"九年级下册","sentenceWithMark":"今诚以吾众【诈】自称公子扶苏、项燕，为天下唱，宜多应者。","options":["冒充","唉","怎么","远大志向","苦于","逃跑"],"answerBrief":"冒充"},
+  {"id":"zc-q-842","word":"唱","articleId":"g9-v2-06","articleTitle":"陈涉世家","gradeLabel":"九年级下册","sentenceWithMark":"今诚以吾众诈自称公子扶苏、项燕，为天下【唱】，宜多应者。","options":["通“倡”，首发，倡导","唉","怎么","远大志向","苦于","逃跑"],"answerBrief":"通“倡”，首发，倡导"},
+  {"id":"zc-q-843","word":"指目","articleId":"g9-v2-06","articleTitle":"陈涉世家","gradeLabel":"九年级下册","sentenceWithMark":"旦日，卒中往往语，皆【指目】陈胜。","options":["指指点点，用眼睛看（名词作动词）","唉","怎么","远大志向","苦于","逃跑"],"answerBrief":"指指点点，用眼睛看（名词作动词）"},
+  {"id":"zc-q-844","word":"谤讥","articleId":"g9-v2-05","articleTitle":"邹忌讽齐王纳谏","gradeLabel":"九年级下册","sentenceWithMark":"能【谤讥】于市朝，闻寡人之耳者，受下赏。","options":["指责议论","身高","光艳美丽","偏爱","害怕","想要"],"answerBrief":"指责议论"},
+  {"id":"zc-q-845","word":"市朝","articleId":"g9-v2-05","articleTitle":"邹忌讽齐王纳谏","gradeLabel":"九年级下册","sentenceWithMark":"能谤讥于【市朝】，闻寡人之耳者，受下赏。","options":["公共场所","身高","光艳美丽","偏爱","害怕","想要"],"answerBrief":"公共场所"},
+  {"id":"zc-q-846","word":"闻","articleId":"g9-v2-05","articleTitle":"邹忌讽齐王纳谏","gradeLabel":"九年级下册","sentenceWithMark":"能谤讥于市朝，【闻】寡人之耳者，受下赏。","options":["使……听到（使动用法）","身高","光艳美丽","偏爱","害怕","想要"],"answerBrief":"使……听到（使动用法）"},
+  {"id":"zc-q-847","word":"间","articleId":"g9-v2-05","articleTitle":"邹忌讽齐王纳谏","gradeLabel":"九年级下册","sentenceWithMark":"数月之后，时时而【间】进。","options":["间或，偶然","身高","光艳美丽","偏爱","害怕","想要"],"answerBrief":"间或，偶然"},
+  {"id":"zc-q-848","word":"期年","articleId":"g9-v2-05","articleTitle":"邹忌讽齐王纳谏","gradeLabel":"九年级下册","sentenceWithMark":"【期年】之后，虽欲言，无可进者。","options":["满一年","身高","光艳美丽","偏爱","害怕","想要"],"answerBrief":"满一年"},
+  {"id":"zc-q-849","word":"虽","articleId":"g9-v2-05","articleTitle":"邹忌讽齐王纳谏","gradeLabel":"九年级下册","sentenceWithMark":"期年之后，【虽】欲言，无可进者。","options":["即使","身高","光艳美丽","偏爱","害怕","想要"],"answerBrief":"即使"},
 ];

@@ -644,6 +644,19 @@ export const KEY_SENTENCES_DATA: Record<string, KeySentence[]> = {
       original: '吾视其辙乱，望其旗靡，故逐之。',
       translation: '我看到他们的车轮印混乱，望见他们的旗帜倒下了，所以追击他们。',
     },
+  
+    {
+      original: '衣食所安，弗敢专也，必以分人。',
+      translation: '衣食这类用来养生的东西，我不敢独自享用，一定把它分给别人。',
+    },
+    {
+      original: '小信未孚，神弗福也。',
+      translation: '小信用未能使神灵信服，神灵是不会保佑您的。',
+    },
+    {
+      original: '忠之属也，可以一战。',
+      translation: '这是尽了职分的事情，可以凭借这个条件打一仗。',
+    },
   ],
 
   // （五）《邹忌讽齐王纳谏》 -> g9-v1-05 邹忌讽齐王纳谏
@@ -663,6 +676,19 @@ export const KEY_SENTENCES_DATA: Record<string, KeySentence[]> = {
     {
       original: '令初下，群臣进谏，门庭若市。',
       translation: '命令刚下达，群臣都来进谏，门前、院内像集市一样。',
+    },
+  
+    {
+      original: '能谤讥于市朝，闻寡人之耳者，受下赏。',
+      translation: '能在公共场所指责议论我的过失、传到我耳朵里来的，受下等奖赏。',
+    },
+    {
+      original: '数月之后，时时而间进。',
+      translation: '几个月之后，不时地、偶然还有人进谏。',
+    },
+    {
+      original: '期年之后，虽欲言，无可进者。',
+      translation: '满一年之后，即使有人想进言，也没有什么可进谏的了。',
     },
   ],
 
@@ -688,6 +714,35 @@ export const KEY_SENTENCES_DATA: Record<string, KeySentence[]> = {
       original: '苟富贵，无相忘。',
       translation: '如果有谁富贵了，不要互相忘记。',
     },
+  
+    {
+      original: '令辱之，以激怒其众。',
+      translation: '让将尉责辱自己，用来激怒那些戍卒。',
+    },
+    {
+      original: '藉第令毋斩，而戍死者固十六七。',
+      translation: '即使能免于斩刑，而戍守边塞死掉的人本来也有十分之六七。',
+    },
+    {
+      original: '且壮士不死即已，死即举大名耳。',
+      translation: '况且壮士不死便罢，要死就要立下大名。',
+    },
+    {
+      original: '号令召三老、豪杰与皆来会计事。',
+      translation: '号令召集三老、豪杰一起来集会商议大事。',
+    },
+    {
+      original: '今亡亦死，举大计亦死；等死，死国可乎？',
+      translation: '如今逃跑也是死，发动起义也是死，同样是死，为国事而死可以吗？',
+    },
+    {
+      original: '今诚以吾众诈自称公子扶苏、项燕，为天下唱，宜多应者。',
+      translation: '如今果真把我们这些人冒充公子扶苏、项燕的队伍，向天下首发倡导，应当有很多响应的人。',
+    },
+    {
+      original: '旦日，卒中往往语，皆指目陈胜。',
+      translation: '第二天，戍卒中到处谈论这件事，都指指点点，用眼睛注视着陈胜。',
+    },
   ],
 
   // （七）《出师表》 -> g9-v1-07 出师表
@@ -708,6 +763,26 @@ export const KEY_SENTENCES_DATA: Record<string, KeySentence[]> = {
       original: '先帝知臣谨慎，故临崩寄臣以大事也。',
       translation: '先帝深知我做事谨慎，所以在临终前把国家大事托付给我了。',
     },
+    {
+      original: '然侍卫之臣不懈于内，忠志之士忘身于外者',
+      translation: '然而宫廷里侍奉守卫的臣子不敢稍有懈怠，战场上忠诚有志的将士们奋不顾身。',
+    },
+    {
+      original: '若有作奸犯科及为忠善者',
+      translation: '如果有做奸邪事情、犯科条法令和尽忠做善事的人。',
+    },
+    {
+      original: '未尝不叹息痛恨于桓、灵也',
+      translation: '没有一次不对桓帝、灵帝时的情况叹息并感到痛心遗憾。',
+    },
+    {
+      original: '三顾臣于草庐之中，咨臣以当世之事',
+      translation: '三次到草庐中来拜访我，拿当今天下大事询问我。',
+    },
+    {
+      original: '愿陛下托臣以讨贼兴复之效',
+      translation: '希望陛下把讨伐奸贼、复兴汉室的重任交给我。',
+    }
   ],
 
   // 六、九年级下册
@@ -793,6 +868,19 @@ export const KEY_SENTENCES_DATA: Record<string, KeySentence[]> = {
       original: '吾视其辙乱，望其旗靡，故逐之。',
       translation: '我看到他们的车轮碾出的痕迹混乱，望见他们的旗帜倒下了，所以决定追击他们。',
     },
+  
+    {
+      original: '衣食所安，弗敢专也，必以分人。',
+      translation: '衣食这类用来养生的东西，我不敢独自享用，一定把它分给别人。',
+    },
+    {
+      original: '小信未孚，神弗福也。',
+      translation: '小信用未能使神灵信服，神灵是不会保佑您的。',
+    },
+    {
+      original: '忠之属也，可以一战。',
+      translation: '这是尽了职分的事情，可以凭借这个条件打一仗。',
+    },
   ],
 
   // （五）《邹忌讽齐王纳谏》 -> g9-v2-05 邹忌讽齐王纳谏
@@ -813,6 +901,19 @@ export const KEY_SENTENCES_DATA: Record<string, KeySentence[]> = {
       original: '燕、赵、韩、魏闻之，皆朝于齐。此所谓战胜于朝廷。',
       translation: '燕国、赵国、韩国、魏国听说了这件事，都到齐国来朝见。这就是人们所说的在朝廷上战胜别国。',
     },
+  
+    {
+      original: '能谤讥于市朝，闻寡人之耳者，受下赏。',
+      translation: '能在公共场所指责议论我的过失、传到我耳朵里来的，受下等奖赏。',
+    },
+    {
+      original: '数月之后，时时而间进。',
+      translation: '几个月之后，不时地、偶然还有人进谏。',
+    },
+    {
+      original: '期年之后，虽欲言，无可进者。',
+      translation: '满一年之后，即使有人想进言，也没有什么可进谏的了。',
+    },
   ],
 
   // （六）《陈涉世家》 -> g9-v2-06 陈涉世家
@@ -832,6 +933,31 @@ export const KEY_SENTENCES_DATA: Record<string, KeySentence[]> = {
     {
       original: '王侯将相宁有种乎！',
       translation: '王侯将相难道是天生的贵种吗！',
+    },
+  
+    {
+      original: '令辱之，以激怒其众。',
+      translation: '让将尉责辱自己，用来激怒那些戍卒。',
+    },
+    {
+      original: '藉第令毋斩，而戍死者固十六七。',
+      translation: '即使能免于斩刑，而戍守边塞死掉的人本来也有十分之六七。',
+    },
+    {
+      original: '且壮士不死即已，死即举大名耳。',
+      translation: '况且壮士不死便罢，要死就要立下大名。',
+    },
+    {
+      original: '号令召三老、豪杰与皆来会计事。',
+      translation: '号令召集三老、豪杰一起来集会商议大事。',
+    },
+    {
+      original: '今诚以吾众诈自称公子扶苏、项燕，为天下唱，宜多应者。',
+      translation: '如今果真把我们这些人冒充公子扶苏、项燕的队伍，向天下首发倡导，应当有很多响应的人。',
+    },
+    {
+      original: '旦日，卒中往往语，皆指目陈胜。',
+      translation: '第二天，戍卒中到处谈论这件事，都指指点点，用眼睛注视着陈胜。',
     },
   ],
 
@@ -865,6 +991,26 @@ export const KEY_SENTENCES_DATA: Record<string, KeySentence[]> = {
       original: '先帝知臣谨慎，故临崩寄臣以大事也。',
       translation: '先帝知道我做事小心谨慎，所以在临终前把国家大事托付给我。',
     },
+    {
+      original: '然侍卫之臣不懈于内，忠志之士忘身于外者',
+      translation: '然而宫廷里侍奉守卫的臣子不敢稍有懈怠，战场上忠诚有志的将士们奋不顾身。',
+    },
+    {
+      original: '若有作奸犯科及为忠善者',
+      translation: '如果有做奸邪事情、犯科条法令和尽忠做善事的人。',
+    },
+    {
+      original: '未尝不叹息痛恨于桓、灵也',
+      translation: '没有一次不对桓帝、灵帝时的情况叹息并感到痛心遗憾。',
+    },
+    {
+      original: '三顾臣于草庐之中，咨臣以当世之事',
+      translation: '三次到草庐中来拜访我，拿当今天下大事询问我。',
+    },
+    {
+      original: '愿陛下托臣以讨贼兴复之效',
+      translation: '希望陛下把讨伐奸贼、复兴汉室的重任交给我。',
+    }
   ],
 };
 

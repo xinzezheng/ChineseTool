@@ -1,6 +1,5 @@
 import React, { useState, useEffect, Suspense, lazy, ComponentType } from 'react';
 import { ToolboxHome, ToolType, SubjectCategory } from './components/ToolboxHome';
-import { HistoryKnowledgeSummary } from './components/HistoryKnowledgeSummary';
 import { safeStorage } from './utils/safeStorage';
 import { Smartphone, Monitor, ArrowLeft, Loader2, Sun, Moon } from 'lucide-react';
 
@@ -54,7 +53,15 @@ const PeriodicTableTool = lazyWithRetry(() => import('./components/PeriodicTable
 const ChemicalFormulaTool = lazyWithRetry(() => import('./components/ChemicalFormulaTool').then(m => ({ default: m.ChemicalFormulaTool })));
 const ChemistryKnowledgeSummary = lazyWithRetry(() => import('./components/ChemistryKnowledgeSummary').then(m => ({ default: m.ChemistryKnowledgeSummary })));
 const DaofaChoiceTool = lazyWithRetry(() => import('./components/DaofaChoiceTool').then(m => ({ default: m.DaofaChoiceTool })));
+const DaofaEssayTool = lazyWithRetry(() => import('./components/DaofaEssayTool').then(m => ({ default: m.DaofaEssayTool })));
+const DaofaOutlineTool = lazyWithRetry(() => import('./components/DaofaOutlineTool').then(m => ({ default: m.DaofaOutlineTool })));
 const PomodoroTimer = lazyWithRetry(() => import('./components/PomodoroTimer').then(m => ({ default: m.PomodoroTimer })));
+
+// 历史知识点汇总依赖 VisualChartRenderer（内含 mermaid 等大型图表库，数百 KB）。
+// 首屏用不到它，改为懒加载，避免把整个图表库塞进主包拖慢首屏。
+const HistoryKnowledgeSummary = lazyWithRetry(
+  () => import('./components/HistoryKnowledgeSummary').then(m => ({ default: m.HistoryKnowledgeSummary }))
+);
 
 const ToolLoadingFallback = () => (
   <div className="flex-1 w-full min-h-[280px] flex flex-col items-center justify-center p-8 space-y-2.5">
@@ -70,6 +77,8 @@ const TOOL_SUBJECT_MAP: Record<ToolType, SubjectCategory> = {
   'english': 'english',
   'english-reading-vocab': 'english',
   'daofa-choice': 'politics',
+  'daofa-essay': 'politics',
+  'daofa-outline': 'politics',
   'timeline': 'history',
   'history-territory': 'history',
   'history-system': 'history',
@@ -256,6 +265,14 @@ export function App() {
 
             {currentTool === 'daofa-choice' && (
               <DaofaChoiceTool onBack={() => handleBackToToolbox('politics')} deviceMode={deviceMode} />
+            )}
+
+            {currentTool === 'daofa-essay' && (
+              <DaofaEssayTool onBack={() => handleBackToToolbox('politics')} deviceMode={deviceMode} />
+            )}
+
+            {currentTool === 'daofa-outline' && (
+              <DaofaOutlineTool onBack={() => handleBackToToolbox('politics')} deviceMode={deviceMode} />
             )}
 
             {currentTool === 'dictation-sheet' && (

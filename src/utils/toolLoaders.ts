@@ -17,6 +17,12 @@ const loaderMap: Partial<Record<ToolType, () => Promise<unknown>>> = {
   'chemistry-summary': () => import('../components/ChemistryKnowledgeSummary'),
   'dictation-sheet': () => import('../components/DictationCenter'),
   'pomodoro': () => import('../components/PomodoroTimer'),
+  // 历史知识点汇总：从 App 的静态导入改为懒加载后，同样纳入悬停预加载，
+  // 用户鼠标扫过卡片时就开始取 chunk，点进去时通常已就绪。
+  'history-summary': () => import('../components/HistoryKnowledgeSummary'),
+  'daofa-choice': () => import('../components/DaofaChoiceTool'),
+  'daofa-essay': () => import('../components/DaofaEssayTool'),
+  'daofa-outline': () => import('../components/DaofaOutlineTool'),
 };
 
 const preloadedTools = new Set<ToolType>();
